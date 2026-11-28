@@ -23,6 +23,9 @@ const TOUR_LABELS = { 'desert-safari-dubai-in-99-aed': ['bestseller'], 'dhow-cru
 const PICKUP = (t) => (t.cat === 'safari' || t.cat === 'cruise') && !/yacht|love boat/i.test(t.name);
 const PLACE = (t) => /abu dhabi|qasr al watan|al qana|yas |ferrari|warner|seaworld/i.test(t.name) ? 'Abu Dhabi' : /ras al khaimah|jebel jais/i.test(t.name) ? 'Ras Al Khaimah' : /sharjah/i.test(t.name) ? 'Sharjah' : /musandam/i.test(t.name) ? 'Musandam' : 'Dubai';
 TOURS.forEach((t) => { t.place = PLACE(t); t.labels = TOUR_LABELS[t.slug] || []; t.pickup = PICKUP(t); });
+// units checked on the client's own booking form (28 Nov 2026): "Private 4x4 Vehicle (Max 6 Adults per car) AED 699.00"
+const UNIT8 = { 'private-desert-safari': 'per car' };
+TOURS.forEach((t) => { if (UNIT8[t.slug]) t.unit = UNIT8[t.slug]; });
 const CATN = { safari: 'Desert safari', cruise: 'Cruise', tickets: 'Tickets', private: 'City tour', visa: 'Visa' };
 const CATIMG = { safari: 'img/aet-t-desert-safari-dubai-in-99-aed.jpg', cruise: 'img/v8-t-dhow-cruise-marina.jpg', tickets: 'img/aet-t-burj-khalifa-at-the-top-tickets.jpg', private: 'img/v8-t-dubai-city-tour.jpg', abudhabi: 'img/aet-o-abu-dhabi-city-tour.jpg' };
 /* the booking card has one tab more than the categories: Abu Dhabi (by place), so a menu card can open that list */

@@ -68,21 +68,25 @@
 
   <!-- THE BOOKING CARD: beside the text on wide screens (it follows the page), after the facts on phones -->
   <aside class="tbuy" id="buy" aria-label="Reserve this tour">
-    <div class="tbuy__top">
-      <p class="price"><small>from, per person</small><b id="buyPrice"></b><s id="buyOld"></s></p>
-      <span id="buySave"></span>
+    <!-- 28 Nov 2026: the card in the shape of the booking form the client likes (his reference): package cards, a switch for
+         the quad bike, the included box, the date, two guest boxes, the sum, one large button. Colours and type are ours. -->
+    <div class="tbuy__head"><b>Book your safari</b><span id="buySave"></span></div>
+    <div class="pkgs" id="buyPkgs" role="radiogroup" aria-label="Package"></div>
+    <label class="bswitch"><span class="bswitch__ph"><img src="shared/img/tour-add-quad.jpg" alt="" width="42" height="42" loading="lazy"></span><span class="bswitch__t"><b>Add a 30-min quad bike</b><small><em id="buyAddonPrice"></em> · 250cc, inside the zone</small></span><input type="checkbox" id="buyAddon" role="switch" aria-label="Add a quad bike, 30 minutes"><i class="bswitch__k" aria-hidden="true"></i></label>
+    <div class="binc"><p class="blabel">What's included</p><ul id="buyInc"></ul><a class="binc__more" id="buyMore" href="#included"><span id="buyMoreText">See full package details</span><i><svg class="i" aria-hidden="true"><use href="#i-chevron-right"/></svg></i></a></div>
+    <div class="bfield bdate">
+      <span class="bdate__v"><span class="blabel">Date</span><b><svg class="i" aria-hidden="true"><use href="#i-calendar-days"/></svg><span id="buyDateText"></span><svg class="i bdate__c" aria-hidden="true"><use href="#i-chevron-down"/></svg></b></span>
+      <input type="date" id="buyDate" aria-label="Date of the tour">
+      <span class="bdate__q" id="buyDateQ"><button type="button" data-tday="0">Today</button><button type="button" data-tday="1">Tomorrow</button></span>
     </div>
-    <p class="tbuy__label">Date</p>
-    <div class="datechips" id="buyDates"></div>
-    <p class="tbuy__label">Guests</p>
-    <div class="stepper"><span><b>Adults</b></span><span class="ctl"><button type="button" data-step="adults" data-by="-1" aria-label="Fewer adults"><svg class="i" aria-hidden="true"><use href="#i-minus"/></svg></button><b id="buyAdults">2</b><button type="button" class="plus" data-step="adults" data-by="1" aria-label="More adults"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></button></span></div>
-    <div class="stepper"><span><b>Children</b><small>from 3 years</small></span><span class="ctl"><button type="button" data-step="children" data-by="-1" aria-label="Fewer children"><svg class="i" aria-hidden="true"><use href="#i-minus"/></svg></button><b id="buyChildren">0</b><button type="button" class="plus" data-step="children" data-by="1" aria-label="More children"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></button></span></div>
-    <label class="tbuy__addon"><input type="checkbox" id="buyAddon"><span>Add a quad bike, 30 minutes</span><em id="buyAddonPrice"></em></label>
-    <p class="tbuy__pick"><svg class="i" aria-hidden="true"><use href="#i-car"/></svg><span>Pickup by 4x4 from any point in Dubai, 3:00 to 3:30 PM. The time moves with the sunset.</span></p>
+    <div class="bguests">
+      <div class="bfield"><span class="blabel">Adults</span><span class="ctl"><button type="button" data-step="adults" data-by="-1" aria-label="Fewer adults"><svg class="i" aria-hidden="true"><use href="#i-minus"/></svg></button><b id="buyAdults">2</b><button type="button" class="plus" data-step="adults" data-by="1" aria-label="More adults"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></button></span></div>
+      <div class="bfield"><span class="blabel">Children <em>3 to 12</em></span><span class="ctl"><button type="button" data-step="children" data-by="-1" aria-label="Fewer children"><svg class="i" aria-hidden="true"><use href="#i-minus"/></svg></button><b id="buyChildren">0</b><button type="button" class="plus" data-step="children" data-by="1" aria-label="More children"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></button></span></div>
+    </div>
     <div class="tbuy__total"><span id="buyTotalLabel"></span><b id="buyTotal"></b></div>
-    <button class="btn btn--orange" type="button" data-book>Reserve, pay on arrival <svg class="i" aria-hidden="true"><use href="#i-arrow-right"/></svg></button>
+    <button class="btn btn--orange" type="button" data-book>Book now · pay on arrival</button>
     <a class="btn btn--wa" id="buyWa" href="https://wa.me/971581320909" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#i-whatsapp"/></svg> Ask on WhatsApp</a>
-    <ul class="ticks"><li>No card needed to hold your seat</li><li>Free cancellation up to 24 hours before pickup</li><li>Voucher and driver's contact on WhatsApp</li></ul>
+    <p class="tbuy__note">No payment now · free cancellation 24h · pickup included</p>
   </aside>
 
   <div class="tbody">
@@ -125,10 +129,12 @@
     </section>
 
     <section class="tsec" id="questions">
-      <p class="eyebrow">Before you book</p>
-      <h2 class="h2">The questions guests ask about this safari.</h2>
+      <!-- 28 Nov 2026 (client): the WhatsApp button stands beside the heading; the "Anything else?" line under the list is gone -->
+      <div class="tfaq__head">
+        <div><p class="eyebrow">Before you book</p><h2 class="h2">The questions guests ask about this safari.</h2></div>
+        <a class="btn btn--green btn--s tfaq__wa" href="https://wa.me/971581320909?text=Hi%2C%20I%20have%20a%20question%20about%20the%20Desert%20Safari%20Dubai%20in%2099%20AED" target="_blank" rel="noopener" aria-label="Ask us on WhatsApp"><svg class="i" aria-hidden="true"><use href="#i-whatsapp"/></svg><span class="w-l">Ask on WhatsApp</span><span class="w-s">Ask us</span></a>
+      </div>
       <div class="faq__list tfaq" id="tFaq"></div>
-      <p class="tfaq__more">Anything else? <a class="btn btn--green btn--s" href="https://wa.me/971581320909?text=Hi%2C%20I%20have%20a%20question%20about%20the%20Desert%20Safari%20Dubai%20in%2099%20AED" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#i-whatsapp"/></svg> Ask on WhatsApp</a></p>
     </section>
 
     <!-- the long text of the current page stays on the page (search engines read it), folded away for the visitor -->

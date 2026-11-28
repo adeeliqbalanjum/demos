@@ -37,7 +37,7 @@ const FACTS = [
   ['baby', 'Children', 'From 3 years'],
 ];
 const HIGHLIGHTS = ['20 to 30 minutes of dune driving in the Al Lahbab red sand desert', 'Camel ride, sand skiing and the falcon photo point at sunset', 'Buffet dinner and BBQ, with vegetarian options', 'Fire show, Tanura show and belly dancing at the camp'];
-const INCLUDED = ['Pickup by 4x4 (Land Cruiser or Nissan Patrol) from any point in Dubai', 'Drive through the desert along Al Awir Road', '20 to 30 minutes of dune driving in the Al Lahbab red sand desert', 'Sunset view and falcon photo point', 'Camel rides', 'Sand skiing', 'Fire show', 'Traditional Tanura show', 'Belly dancing (not during Ramadan)', 'Henna painting', 'Shisha, free in the shisha corner', 'Arabic coffee (Gahwa) and fresh dates', 'Traditional costumes for photos', 'Unlimited soft drinks, tea, coffee and mineral water', 'Buffet dinner and BBQ, vegetarian options available', 'Separate washrooms for men and women'];
+const INCLUDED = ['Pickup by 4x4 (Land Cruiser or Nissan Patrol) from any point in Dubai', 'Drive through the desert along Al Awir Road', '20 to 30 minutes of dune driving in the Al Lahbab red sand desert', 'Sunset view and falcon photo point', 'Camel rides', 'Sand skiing', 'Fire show', 'Traditional Tanura show', 'Belly dancing (not during Ramadan)', 'Henna painting', 'Shisha, free in the shisha corner', 'Arabic coffee (Gahwa) and fresh dates', 'Traditional costumes for photos', 'Unlimited soft drinks, tea, coffee and mineral water', 'Buffet dinner and BBQ, vegetarian options available', 'Separate washrooms for men and women', 'Free Wi-Fi on board'];
 const EXCLUDED = ['Quad biking (additional charge)', 'Dune buggy riding (additional charge)', 'Drinks from the bar (on payment)', 'Shisha at your table (on payment)', 'Private photography', 'Personal expenses'];
 const ADDONS = [
   { img: 'img/tour-add-quad.jpg', alt: 'A yellow quad bike on the sand', h: 'Quad bike (ATV)', p: 'Thirty minutes on your own machine. 250cc inside the zone, 350cc for adults outside it.',
@@ -48,8 +48,19 @@ const ADDONS = [
 const KNOW = [
   ['users', 'Who can join', ['No minimum number: even one person can book', 'A group of 7 gets a car to itself, without sharing', 'Car seats for children are provided', 'Not recommended for pregnant women or guests with back problems: a private car straight to the camp is available']],
   ['shield-check', 'Safety', ['Professional, licensed drivers, trained in first aid', 'Roll cages and seat belts for every passenger', 'All passengers are insured during the tour']],
-  ['sun', 'What to bring', ['Light, breathable clothing and closed shoes', 'Sunglasses and a scarf for the sand', 'A charged phone or camera for the sunset', 'Tell us in advance about special dietary needs']],
+  ['sun', 'What to bring', ['Sunglasses and a scarf for the sand', 'A charged phone or camera for the sunset', 'Tell us in advance about special dietary needs']],
+  // 28 Nov 2026 (client): a box of its own. The lines are the company's own advice on its safari pages.
+  ['shirt', 'What to wear', ['Light, breathable clothing in light colours', 'Closed, comfortable shoes for the sand', 'Leave jewellery and expensive watches at the hotel']],
 ];
+/* the packages of the booking card (28 Nov 2026, in the shape of the form the client likes). Prices and units are from the
+   company's own booking forms: Adult and Children (3 to 12) AED 99 / AED 249 per person; "Private 4x4 Vehicle (Max 6 Adults
+   per car)" AED 699. The four lines per package are from the inclusion lists of its three tour pages. */
+const PKGS = [
+  { slug: THIS, k: 'Standard', tag: 'Bestseller', u: '/ person', inc: ['Pickup and drop-off by 4x4', '20 to 30 min dune driving', 'Camel ride and sand skiing', 'BBQ dinner and live shows'] },
+  { slug: 'premium-desert-safari', k: 'Premium', u: '/ person', inc: ['Everything in Standard', '30 minutes of dune driving', 'VIP camp, sofa seating', 'Starter served, VIP service'] },
+  { slug: 'private-desert-safari', k: 'Private', u: '/ car, up to 6', inc: ['A 4x4 for your group only', '30 minutes of dune driving', 'Starter served at the camp', 'BBQ dinner and live shows'] },
+].filter((p) => bySlug(p.slug));
+const pkgOf = (slug) => PKGS.filter((p) => p.slug === slug)[0];
 const QA = [
   ['Is the 99 AED desert safari child-friendly?', 'Yes, it is safe for children over 3 years. Car seats for children are provided.'],
   ['Is there any additional cost?', 'No, the 99 AED covers the activities and dinner. Upgrades like quad bikes or private cars are extra.'],
@@ -96,27 +107,40 @@ lb.addEventListener('click', (e) => { if (e.target === lb || e.target.id === 'lb
 $('#tName').textContent = NAME; $('#crumbName').textContent = NAME;
 $('#tLabels').innerHTML = T.labels.map((k) => '<span class="lab lab--' + k + '">' + ICO(LABELS[k][1]) + LABELS[k][0] + '</span>').join('') + (T.save ? '<span class="lab lab--save">' + ICO('badge-percent') + 'Save ' + T.save + '%</span>' : '') + '<span class="lab lab--place">' + ICO('map-pin') + esc(T.place) + '</span>';
 $('#tFacts').innerHTML = FACTS.map(([ic, s, b]) => '<li class="tfact"><i class="ic">' + ICO(ic) + '</i><span><small>' + s + '</small><b>' + b + '</b></span></li>').join('');
-['row', 'buy'].forEach((k) => { $('#' + k + 'Price').innerHTML = money(T.price); $('#' + k + 'Old').innerHTML = T.old ? money(T.old) : ''; });
+$('#rowPrice').innerHTML = money(T.price); $('#rowOld').innerHTML = T.old ? money(T.old) : '';
 $('#buySave').innerHTML = T.save ? '<span class="lab lab--save">' + ICO('badge-percent') + 'Save ' + T.save + '%</span>' : '';
 $('#tHl').innerHTML = HIGHLIGHTS.map((x) => '<li>' + ICO('circle-check') + '<span>' + esc(x) + '</span></li>').join('');
 $('#tShare').addEventListener('click', async () => { const url = location.href.split('#')[0];
   try { if (navigator.share) { await navigator.share({ title: NAME + ' · Al Emirates Tours', url }); return; } await navigator.clipboard.writeText(url); toast('Link copied. Paste it to share this tour.'); } catch (e) { if (e && e.name !== 'AbortError') toast('Copy the address of this page to share the tour.'); } });
 
-/* ---------- the booking card: date, guests, one add-on, total. "Reserve" opens the reserve panel of the home page ---------- */
+/* ---------- the booking card (28 Nov 2026, in the shape of the form the client likes): package, quad bike switch, what is in
+   the package, date, guests, the sum. "Book now" opens the reserve panel of the home page with the same choices ---------- */
 A.pick(THIS);
-const buyDates = $('#buyDates');
-A.onRender((S, t) => { if (t.slug !== THIS) return;
-  const n = diff(S.date), third = n > 1 ? S.date : A.addDays(2);
-  buyDates.innerHTML = [A.addDays(0), A.addDays(1), third].map((d) => '<button type="button" class="dchip' + (diff(d) === n ? ' is-on' : '') + '" data-tday="' + diff(d) + '"><small>' + (diff(d) === 0 ? 'Today' : diff(d) === 1 ? 'Tmrw' : WD[d.getDay()]) + '</small><b>' + d.getDate() + ' ' + MO[d.getMonth()] + '</b></button>').join('') + '<label class="dchip dchip--pick"><small>Other</small><b>' + ICO('calendar-days') + ' Pick</b><input type="date" id="buyDateOther" min="' + A.iso(A.addDays(0)) + '" aria-label="Pick another date"></label>';
-  $('#buyAdults').textContent = S.adults; $('#buyChildren').textContent = S.children; $('#buyAddon').checked = S.addon; $('#buyAddonPrice').textContent = '+ ' + AED(150);
-  $('#buyTotalLabel').textContent = 'Total, ' + A.gWord() + (S.addon ? ' + quad bike' : '') + (A.cur === 'AED' ? '' : ' · you pay ' + A.AEDS(A.total())); $('#buyTotal').textContent = AED(A.total());
-  const d = S.date; $('#buyWa').href = waLink('Hi, I would like to book the ' + NAME + '\nDate: ' + WD[d.getDay()] + ', ' + d.getDate() + ' ' + MO[d.getMonth()] + '\nGuests: ' + A.gWord() + (S.addon ? '\nWith a quad bike, 30 minutes' : ''));
+let sel = THIS;                                    // the package chosen in the card
+const buy = $('#buy'), buyPkgs = $('#buyPkgs'), buyDate = $('#buyDate');
+buyDate.min = A.iso(A.addDays(0));
+A.onRender((S, t) => { const pk = pkgOf(t.slug); if (!pk) return;
+  const d = S.date, n = diff(d), per = t.unit === 'per person', g = S.adults + S.children;
+  buyPkgs.innerHTML = PKGS.map((p) => { const pt = bySlug(p.slug), on = p.slug === t.slug; return '<button type="button" class="pkg' + (on ? ' is-on' : '') + '" role="radio" aria-checked="' + on + '" data-pkg="' + p.slug + '">' + (p.tag ? '<i class="pkg__tag">' + p.tag + '</i>' : '') + '<small>' + p.k + '</small><b>' + AED(pt.price) + '</b><span>' + p.u + '</span></button>'; }).join('');
+  $('#buyInc').innerHTML = pk.inc.map((x) => '<li>' + ICO('check') + '<span>' + esc(x) + '</span></li>').join('');
+  const own = t.slug === THIS; $('#buyMore').setAttribute('href', own ? '#included' : HOME + '?f=safari#booked'); $('#buyMoreText').textContent = own ? 'See full package details' : 'See all desert safaris';
+  $('#buyDateText').textContent = WD[d.getDay()] + ', ' + d.getDate() + ' ' + MO[d.getMonth()]; buyDate.value = A.iso(d);
+  $$('[data-tday]', buy).forEach((b) => { const on = +b.dataset.tday === n; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', String(on)); });
+  $('#buyAdults').textContent = S.adults; $('#buyChildren').textContent = S.children; $('#buyAddon').checked = S.addon; $('#buyAddonPrice').textContent = '+' + AED(150);
+  $('#buyTotalLabel').textContent = (per ? g + ' × ' + AED(t.price) : g > 6 ? 'One car takes up to 6 adults: ask us about a second car' : 'One private car, ' + A.gWord()) + (S.addon ? ' + quad bike ' + AED(150) : '') + (A.cur === 'AED' ? '' : ' · you pay ' + A.AEDS(A.total()));
+  $('#buyTotal').textContent = AED(A.total());
+  $('#buyWa').href = waLink('Hi, I would like to book the ' + (own ? NAME : t.name) + '\nDate: ' + WD[d.getDay()] + ', ' + d.getDate() + ' ' + MO[d.getMonth()] + '\nGuests: ' + A.gWord() + (S.addon ? '\nWith a quad bike, 30 minutes' : ''));
   $$('[data-addon-toggle]').forEach((b) => { b.classList.toggle('is-on', S.addon); b.innerHTML = S.addon ? ICO('check') + 'Added' : ICO('plus') + 'Add'; b.setAttribute('aria-pressed', String(S.addon)); }); });
-buyDates.addEventListener('click', (e) => { const b = e.target.closest('[data-tday]'); if (b) A.set({ date: A.addDays(+b.dataset.tday) }); });
-buyDates.addEventListener('change', (e) => { if (e.target.id !== 'buyDateOther' || !e.target.value) return; const p = e.target.value.split('-').map(Number); const d = new Date(p[0], p[1] - 1, p[2]); if (d >= A.addDays(0)) A.set({ date: d }); });
+buyPkgs.addEventListener('click', (e) => { const b = e.target.closest('[data-pkg]'); if (!b) return; sel = b.dataset.pkg; A.pick(sel); const f = $('[data-pkg="' + sel + '"]', buyPkgs); if (f) f.focus({ preventScroll: true }); });
+buy.addEventListener('click', (e) => { const b = e.target.closest('[data-tday]'); if (b) A.set({ date: A.addDays(+b.dataset.tday) }); });
+buyDate.addEventListener('change', () => { if (!buyDate.value) return; const p = buyDate.value.split('-').map(Number); const d = new Date(p[0], p[1] - 1, p[2]); if (d >= A.addDays(0)) A.set({ date: d }); });
+buyDate.addEventListener('click', () => { try { buyDate.showPicker(); } catch (e) { /* the browser opens its own picker */ } });
 $('#buyAddon').addEventListener('change', (e) => A.set({ addon: e.target.checked }));
-// a tour booked from "More desert safaris" uses the same panel: when it closes, this page is about its own tour again
-let pWas = false; new MutationObserver(() => { const on = document.body.classList.contains('panel-open'); if (pWas && !on && A.S.slug !== THIS) A.pick(THIS); pWas = on; }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+// a tour booked from "More desert safaris" uses the same panel: when it closes, this page is about its own package again
+let pWas = false; new MutationObserver(() => { const on = document.body.classList.contains('panel-open'); if (pWas && !on && A.S.slug !== sel) A.pick(sel); pWas = on; }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+// wide screens: the card follows the page. When it is taller than the window it sticks by its lower edge, so the button is never cut off
+(function () { const wide = matchMedia('(min-width:1000px)'); const fit = () => { buy.style.top = wide.matches ? Math.min(92, innerHeight - buy.offsetHeight - 14) + 'px' : ''; };
+  if (window.ResizeObserver) new ResizeObserver(fit).observe(buy); addEventListener('resize', fit); fit(); })();
 
 /* ---------- the evening: one picture, five moments (the home page section) ---------- */
 const TL = A.TIMELINE, evePh = $('#evePh'), eveList = $('#eveList');
