@@ -203,3 +203,42 @@ body.lb-open .sticky{display:none}
 @media (max-width:339px){.tshare{display:none}.bdate{padding-inline:10px;gap:6px}.bdate__v b>.i:first-child{display:none}.bdate__q{gap:4px}.bdate__q button{padding:0 7px;font-size:11px}}
 /* short phones: less picture, so the price and Book stay in the first screen */
 @media (max-width:999px) and (max-height:620px){.tgal__track{height:44svh;min-height:230px}.tlead{padding-top:14px}.th1{margin:10px 0 12px}.tbuyrow{margin-top:12px}}
+
+/* ---------- 30 Nov 2026: one template for every tour. A tour with one picture has no arrows and dots; a tour without a picture
+   gets a quiet navy panel with its kind and name (never a photo of something else). The included box of the booking card is one
+   column where the lines are the tour's own, longer lines. ---------- */
+.tgal--one .tgal__nav,.tgal--one .tgal__dots,.tgal--one .tgal__all{display:none}
+.tgal--none .tgal__track{display:none}.tgal--none::before,.tgal--none::after{display:none}
+.tgal__none{display:grid;align-content:center;justify-items:center;gap:9px;min-height:250px;padding:84px 22px 34px;text-align:center;color:#fff;background:radial-gradient(120% 140% at 82% 0%,#2a2f8a 0%,var(--navy) 55%,#03041f 100%)}
+.tgal__none .i{width:44px;height:44px;color:var(--gold);stroke-width:1.4}
+.tgal__none small{font-family:Inter,system-ui,sans-serif;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.78)}
+.tgal__none b{max-width:22ch;font-size:clamp(22px,3.2vw,34px);line-height:1.1;letter-spacing:-.02em;text-wrap:balance}
+@media (min-width:1000px){.tgal__none{min-height:0;aspect-ratio:16/7;padding:34px 22px}}
+.binc--one ul{grid-template-columns:1fr}
+/* a part that a tour does not have is hidden for good, whatever its own display rule says */
+.tourp main [hidden]{display:none!important}
+.tgal--sq .tgal__it:first-child img{object-position:50% 32%}
+
+/* ---------- 30 Nov 2026: the form follows the tour's own form on the live site: times, more ticket lines, extras ---------- */
+.btimes{min-width:0}
+.btimes__row{display:flex;gap:6px;margin-top:7px;padding-bottom:2px;overflow-x:auto;scrollbar-width:none}.btimes__row::-webkit-scrollbar{display:none}
+.tchip{flex:none;height:34px;padding:0 13px;border-radius:99px;border:1px solid var(--line);background:#fff;font-family:Inter,system-ui,sans-serif;font-size:12.5px;font-weight:700;color:var(--navy);white-space:nowrap;transition:background .2s,border-color .2s}
+.tchip:hover{border-color:var(--navy)}
+.tchip.is-on,.tchip.is-on:hover{background:var(--orange-s);border-color:var(--orange);box-shadow:inset 0 0 0 1px var(--orange)}
+.tchip[tabindex="-1"]{pointer-events:none}
+.blines{display:grid;gap:8px;min-width:0}
+.blines>.blabel{margin-top:2px}
+.bline{display:flex;justify-content:space-between;align-items:center;gap:10px;min-width:0;padding:9px 10px 9px 13px;border:1px solid var(--line);border-radius:14px;background:#fff;transition:background .2s,border-color .2s}
+.bline.is-on{background:var(--orange-s);border-color:var(--orange)}
+.bline__t{min-width:0}.bline__t b{display:block;font-size:14px;line-height:1.25;color:var(--navy)}
+.bline__t small{display:block;margin-top:2px;font-family:Inter,system-ui,sans-serif;font-size:11.5px;font-weight:600;line-height:1.3;color:#C24400}
+.bline .ctl{flex:none;gap:9px}.bline .ctl b{min-width:20px;text-align:center;font-size:17px;line-height:1;color:var(--navy)}
+.tbuy .ctl button:disabled{opacity:.35;cursor:default}
+.tbuy>.btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+.blabel em[hidden]{display:none}
+.bask{display:grid;gap:6px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--sand)}
+.bask b{font-size:18px;letter-spacing:-.01em;color:var(--navy)}.bask span{font-family:Inter,system-ui,sans-serif;font-size:13px;line-height:1.45;color:var(--soft)}
+.tbuy>.btn--green{color:#fff}
+@media (max-width:380px){.bline{padding:8px 8px 8px 11px}.bline__t b{font-size:13.5px}.bline .ctl{gap:6px}}
+/* many times (Burj Khalifa has 14): a strip to swipe on a phone, rows on a wide screen where there is no swipe */
+@media (min-width:1000px){.btimes__row{flex-wrap:wrap;overflow:visible}}

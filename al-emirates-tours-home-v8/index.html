@@ -40,7 +40,7 @@
 <header class="rnav" id="nav">
   <div class="rnav__left">
     <a class="rnav__logo" href="#top" aria-label="Al Emirates Tours, to the top"><img src="shared/img/logo-official.png" alt="Al Emirates Tours and Travels" width="172" height="47"></a>
-    <nav class="rnav__links" aria-label="Main"><a href="#booked" data-filter="all">Tours</a><a href="#book">Book</a><a href="#proof">Reviews</a><a href="#questions">Questions</a></nav>
+    <nav class="rnav__links" aria-label="Main"><a href="category.html">Tours</a><a href="#book">Book</a><a href="#proof">Reviews</a><a href="#questions">Questions</a></nav>
   </div>
   <div class="rnav__right">
     <button class="rnav__cur" id="curBtn" aria-label="Language and currency" aria-haspopup="dialog"><svg class="i" aria-hidden="true"><use href="#i-globe"/></svg><span><b id="curLang">EN</b><i></i><b id="curCode">AED</b></span></button>
@@ -66,14 +66,14 @@
   </div>
   <div class="rhero__under">
     <p class="rhero__now" id="heroNow" aria-live="polite"></p>
-    <button class="rhero__go" id="heroGo" data-book="desert-safari-dubai-in-99-aed"><svg class="i" aria-hidden="true"><use href="#i-calendar-days"/></svg> Book now</button>
+    <a class="rhero__go" id="heroGo" href="tour.html"><svg class="i" aria-hidden="true"><use href="#i-calendar-days"/></svg> Book now</a>
   </div>
 </section>
 
 <!-- WHERE: Dubai, Abu Dhabi, Private, Airport -->
 <section class="sec bsec" id="worlds">
   <div class="wrap">
-    <div class="head head--row reveal"><div><p class="eyebrow">Start with a place</p><h2 class="h2">Where do you want to be tonight?</h2><p class="lede">Four ways in, one pickup. Each one filters the tours below.</p></div><a class="btn btn--ghost btn--s" href="#booked" data-filter="all">All tours <svg class="i" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></div>
+    <div class="head head--row reveal"><div><p class="eyebrow">Start with a place</p><h2 class="h2">Where do you want to be tonight?</h2><p class="lede">Four ways in, one pickup. Each one opens its own page of tours.</p></div><a class="btn btn--ghost btn--s" href="category.html">All tours <svg class="i" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></div>
     <div class="bento" id="bento"></div>
   </div>
 </section>
@@ -81,10 +81,10 @@
 <!-- MOST BOOKED -->
 <section class="sec bsec bsec--white" id="booked">
   <div class="wrap">
-    <div class="head reveal"><p class="eyebrow">Most booked this month</p><h2 class="h2">The ones people actually pick.</h2><p class="lede">Prices are per person. Hotel pickup is shown on the tours that include it. Tap Book and the reserve panel opens over the page.</p></div>
+    <div class="head reveal"><p class="eyebrow">Most booked this month</p><h2 class="h2">The ones people actually pick.</h2><p class="lede">Prices are per person. Hotel pickup is shown on the tours that include it. Tap a tour to open its page: the details, what is included and the booking form.</p></div>
     <div class="chips reveal" id="chips" role="tablist" aria-label="Filter tours"></div>
     <div class="cards" id="cards"></div>
-    <p class="cards__more reveal"><button class="btn btn--ghost" id="moreBtn">Show more tours</button><span id="cardsCount"></span></p>
+    <p class="cards__more reveal"><button class="btn btn--ghost" id="moreBtn">Show more tours</button><a class="btn btn--ghost" href="category.html">See all tours <svg class="i" aria-hidden="true"><use href="#i-arrow-right"/></svg></a><span id="cardsCount"></span></p>
   </div>
 </section>
 
@@ -108,7 +108,7 @@
 <section class="sec bsec" id="evening">
   <div class="wrap">
     <div class="head head--row reveal"><div><p class="eyebrow">The evening desert safari</p><h2 class="h2">Your evening, <span class="soft">hour by hour.</span></h2></div>
-      <div class="evening__cta"><span><small>from, per person</small><b data-aed="99">AED 99</b></span><button class="btn btn--orange" data-book="desert-safari-dubai-in-99-aed">Book this evening <svg class="i" aria-hidden="true"><use href="#i-arrow-right"/></svg></button></div></div>
+      <div class="evening__cta"><span><small>from, per person</small><b data-aed="99">AED 99</b></span><a class="btn btn--orange" href="tour.html">Book this evening <svg class="i" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></div></div>
     <div class="eve reveal" id="eve"><div class="eve__ph" id="evePh"></div><ol class="eve__list" id="eveList"></ol></div>
     <div class="inc reveal"><h3 class="inc__h"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>What's included</h3><ul class="inc__list" id="included"></ul></div>
     <!-- 27 Nov: the way to the tour page -->
@@ -122,7 +122,7 @@
   <div class="wrap">
     <div class="why__head reveal"><h2 class="h2 h2--light">Why travellers choose Al Emirates Tours</h2><p>A Dubai tour operator since 2021, with more than 10,000 guests driven. Desert safaris, dhow cruises, city tours, tickets and visas: reserved in a minute, confirmed on WhatsApp, paid when the driver arrives.</p></div>
     <ul class="why__grid">
-      <li class="reveal"><i><svg class="i" aria-hidden="true"><use href="#i-map-pin"/></svg></i><b>Pickup from your hotel</b><span></span><p>Included on safaris and cruises, from any hotel or address in Dubai.</p></li>
+      <li class="reveal"><i><svg class="i" aria-hidden="true"><use href="#i-map-pin"/></svg></i><b>Pickup from your hotel</b><span></span><p>Included on every desert safari and on each tour that shows it, from any hotel or address in Dubai.</p></li>
       <li class="reveal"><i><svg class="i" aria-hidden="true"><use href="#i-banknote"/></svg></i><b>Pay on arrival</b><span></span><p>Reserve now and pay the driver in cash, or pay by card online. No card to hold a seat.</p></li>
       <li class="reveal"><i><svg class="i" aria-hidden="true"><use href="#i-whatsapp"/></svg></i><b>A person on WhatsApp</b><span></span><p>One number, 24/7. Your voucher, pickup time and driver's contact arrive there.</p></li>
       <li class="reveal"><i><svg class="i" aria-hidden="true"><use href="#i-google"/></svg></i><b>Rated 5.0 on Google</b><span></span><p>57 reviews on the public profile, with our guides named by name.</p></li>
@@ -189,7 +189,7 @@
   <div class="drawer__body">
     <div class="dgrid" id="dGrid"></div>
     <nav class="dlist" aria-label="More">
-      <a href="#booked" data-filter="privatecar">Private tours and transfers <svg class="i" aria-hidden="true"><use href="#i-chevron-right"/></svg></a>
+      <a href="category.html?c=privatecar">Private tours and transfers <svg class="i" aria-hidden="true"><use href="#i-chevron-right"/></svg></a>
       <a href="https://wa.me/971581320909?text=Hi%2C%20I%20need%20an%20airport%20transfer" target="_blank" rel="noopener">Airport transfer <svg class="i" aria-hidden="true"><use href="#i-chevron-right"/></svg></a>
       <a href="#proof">Reviews <svg class="i" aria-hidden="true"><use href="#i-chevron-right"/></svg></a>
       <a href="#why">About <svg class="i" aria-hidden="true"><use href="#i-chevron-right"/></svg></a>
@@ -228,6 +228,10 @@
 <script src="shared/data.js"></script>
 <script src="shared/sprite.js"></script>
 <script src="shared/sprite-v8.js"></script>
+<script src="shared/sprite-tour.js"></script>
+<script src="shared/pages.js"></script>
+<script src="shared/forms.js"></script>
+<script src="shared/only.js"></script>
 <script src="shared/core.js"></script>
 <script src="v8.js"></script>
 </body>

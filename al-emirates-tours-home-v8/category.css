@@ -1,0 +1,44 @@
+/* Al Emirates Tours · category page (30 Nov 2026). Loads after shared/base.css, v8.css and tour.css: the header, the path, the
+   headline, the chips, the tour cards, the footer box and the side menu are the styles of the home and tour pages.
+   This file only adds the page head, the count and sort row, the grid of cards and the help band. Phones first. */
+.cat{padding-top:96px;padding-bottom:clamp(40px,6vw,64px)}
+.cat .tcrumb{margin-bottom:14px}
+.cat__head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-bottom:22px}
+.cat__head>div{min-width:0}
+.cat .th1{margin:0 0 12px}
+.cat .lede{max-width:62ch;font-size:16px}
+.cat__rate{flex:none;gap:8px;margin-bottom:4px;background:#fff;border:1px solid var(--line);color:var(--navy);font-weight:700;white-space:nowrap}
+.cat__rate .i{width:16px;height:16px}.cat__rate .stars .i{width:13px;height:13px}
+.cat .chips{margin-bottom:18px}
+.cat .chip{display:inline-flex;align-items:center}
+.cat .chip:hover{border-color:var(--navy)}
+/* count on the left, sort on the right */
+.catbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px;padding:10px 10px 10px 16px;border-radius:16px;background:#fff;border:1px solid var(--line2)}
+.catbar p{font-family:Inter,system-ui,sans-serif;font-size:13.5px;color:var(--soft)}.catbar p b{color:var(--navy);font-weight:700}
+.catsort{position:relative;display:flex;align-items:center;gap:8px;font-family:Inter,system-ui,sans-serif;font-size:12.5px;color:var(--soft)}
+.catsort select{appearance:none;-webkit-appearance:none;height:40px;padding:0 36px 0 14px;border-radius:999px;border:1px solid var(--line);background:#fff;font-family:Inter,system-ui,sans-serif;font-size:13px;font-weight:700;color:var(--navy);cursor:pointer;transition:border-color .2s}
+.catsort select:hover,.catsort select:focus-visible{border-color:var(--navy)}
+.catsort .i{position:absolute;right:13px;top:50%;width:15px;height:15px;margin-top:-7.5px;color:var(--navy);pointer-events:none}
+/* the cards: a grid at every width (the home page lets them slide sideways on a phone; here the list is the page) */
+.catcards.cards{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;overflow:visible;margin-inline:0;padding:0;scroll-snap-type:none}
+.catcards .card{flex:none;min-width:0}
+.catmore{justify-content:center;margin-top:26px}
+@media (min-width:560px){.catcards.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:900px){.catcards.cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}}
+@media (min-width:1180px){.catcards.cards{grid-template-columns:repeat(4,minmax(0,1fr));gap:22px}}
+/* help band */
+.cathelp{padding-bottom:clamp(44px,6vw,72px)}
+.cathelp__box{display:flex;justify-content:space-between;align-items:center;gap:24px;padding:clamp(22px,3.4vw,38px);border-radius:28px;color:#fff;background:radial-gradient(120% 160% at 88% 0%,#2a2f8a 0%,var(--navy) 55%,#03041f 100%)}
+.cathelp__box .eyebrow{margin-bottom:10px}
+.cathelp__box .h2{font-size:clamp(22px,2.6vw,32px);max-width:24ch;text-wrap:balance}
+.cathelp__acts{flex:none;display:flex;flex-wrap:wrap;gap:10px}
+.cathelp__acts .btn .i{width:18px;height:18px}
+@media (max-width:860px){
+  .cat{padding-top:88px}
+  .cat__head{display:block;margin-bottom:18px}.cat__rate{display:none}
+  .cat .th1{font-size:clamp(30px,9vw,40px)}.cat .lede{font-size:15px}
+  .cat .chips{margin-inline:-20px;padding-inline:20px}
+  .catbar{padding:8px 8px 8px 14px}.catsort>span{display:none}
+  .cathelp__box{display:block}.cathelp__acts{margin-top:18px}.cathelp__acts .btn{flex:1 1 auto;justify-content:center}
+}
+@media (max-width:380px){.catbar p{font-size:12.5px}.catsort select{padding:0 32px 0 12px;font-size:12.5px}}

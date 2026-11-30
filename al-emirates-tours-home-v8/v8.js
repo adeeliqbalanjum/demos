@@ -15,8 +15,10 @@ const money = (v, pre, post) => '<span data-aed="' + v + '"' + (pre ? ' data-pre
 /* ---------- hero: four pictures, each with its own words (the four scenes the client chose from V6, 24 Nov) ----------
    Each picture carries a time line, a headline, a text and one card: a "what it really looks like" ticket, a price box or two tours. */
 const priceOf = (slug) => (bySlug(slug) || {}).price;
-const ticket = (slug, b, em) => { const t = bySlug(slug); return '<button class="ticket" data-book="' + slug + '"><img src="' + t.img + '" alt="" width="88" height="66"><span><small>What it really looks like</small><b>' + b + '</b><em>' + em + '</em></span><i>' + ICO('arrow-right') + '</i></button>'; };
-const row = (slug, b, s) => '<li><button data-book="' + slug + '"><span><b>' + b + '</b><small>' + s + '</small></span><i>' + money(priceOf(slug), 'from ') + ' ' + ICO('arrow-right') + '</i></button></li>';
+/* 30 Nov 2026 (Adeel): a tour named on the home page opens its own page. The reserve panel opens from the tour page, the booking bar and the sticky bar. */
+const go = (slug, cls) => A.hasPage(slug) ? ['<a class="' + cls + '" href="' + A.pageOf(slug) + '">', '</a>'] : ['<button class="' + cls + '" data-book="' + slug + '">', '</button>'];
+const ticket = (slug, b, em) => { const t = bySlug(slug), g = go(slug, 'ticket'); return g[0] + '<img src="' + t.img + '" alt="" width="88" height="66"><span><small>What it really looks like</small><b>' + b + '</b><em>' + em + '</em></span><i>' + ICO('arrow-right') + '</i>' + g[1]; };
+const row = (slug, b, s) => '<li>' + go(slug, 'rows__a')[0] + '<span><b>' + b + '</b><small>' + s + '</small></span><i>' + money(priceOf(slug), 'from ') + ' ' + ICO('arrow-right') + '</i>' + go(slug, 'rows__a')[1] + '</li>';
 const SLIDES = [
   { slug: 'desert-safari-dubai-in-99-aed', img: 'img/v8-film-convoy.jpg', pos: '62% 50%', name: 'Dune bashing', eb: '4:30 PM · Dune bashing', h: 'Tyres deflate. The dunes begin.',
     p: 'Thirty minutes on the red sand behind the lead car. Your driver is also your guide. Stop at the top, sandboard down, watch the convoy take the next ridge.',
@@ -26,7 +28,7 @@ const SLIDES = [
     box: () => ticket('desert-safari-with-falcon-photo', 'Camel ride and falcon photo', 'Evening safari with falcon photo, ' + money(priceOf('desert-safari-with-falcon-photo'), 'from ')) },
   { slug: 'desert-safari-dubai-in-99-aed', img: 'img/v8-film-tanoura.jpg', pos: '64% 50%', name: 'Arabian camp', eb: '7:30 PM · Arabian camp', h: 'Dinner under the stars. Three shows.',
     p: 'BBQ buffet, Arabic coffee and henna, then belly dance, Tanoura and the fire show. Back at your hotel by ten.',
-    box: () => '<div class="offerbox"><div><small>Evening desert safari</small><b>' + money(priceOf('desert-safari-dubai-in-99-aed'), 'from ') + '</b><em>per person · pay on arrival</em></div><button class="btn btn--orange" data-book="desert-safari-dubai-in-99-aed">Book this evening ' + ICO('arrow-right') + '</button></div>' },
+    box: () => '<div class="offerbox"><div><small>Evening desert safari</small><b>' + money(priceOf('desert-safari-dubai-in-99-aed'), 'from ') + '</b><em>per person · pay on arrival</em></div><a class="btn btn--orange" href="' + A.pageOf('desert-safari-dubai-in-99-aed') + '">Book this evening ' + ICO('arrow-right') + '</a></div>' },
   { slug: 'dhow-cruise-marina', img: 'img/v8-film-marina.jpg', pos: '50% 50%', name: 'Dubai Marina', eb: 'Another evening · Dubai Marina', h: 'The city looks better from a dhow.',
     p: 'A wooden boat, string lights, dinner on board and the Marina towers sliding past.',
     box: () => '<ul class="rows">' + row('dinner-dhow-cruise-canal', 'Dinner Dhow Cruise, Canal', 'Dubai Canal · 3 hours') + row('dhow-cruise-marina', 'Dhow Cruise, Marina', 'Dubai Marina · 3 hours') + '</ul>' },
@@ -39,7 +41,7 @@ function showSlide(i) { const first = hi < 0; hi = i; const s = SLIDES[i], t = b
   slideEls.forEach((el, k) => el.classList.toggle('is-on', k === i));
   dotEls.forEach((el, k) => { el.classList.toggle('is-on', k === i); el.setAttribute('aria-selected', String(k === i)); });
   hTx.innerHTML = '<p class="eyebrow eyebrow--film">' + esc(s.eb) + '</p><' + (i ? 'h2' : 'h1') + ' class="h1 h1--m">' + esc(s.h) + '</' + (i ? 'h2' : 'h1') + '><p class="sub">' + esc(s.p) + '</p>' + s.box();
-  $('#heroGo').dataset.book = s.slug;
+  $('#heroGo').href = A.pageOf(A.hasPage(s.slug) ? s.slug : A.FLAGSHIP);
   $('#heroNow').innerHTML = '<b>' + pad(i + 1) + ' / ' + pad(SLIDES.length) + '</b> · ' + esc(s.name) + '<span> · ' + AED(t.price) + '</span>';
   if (!first) { hTx.classList.remove('is-swap'); void hTx.offsetWidth; hTx.classList.add('is-swap'); } }
 const hc = A.cycle(SLIDES.length, 7500, showSlide);
@@ -61,11 +63,11 @@ const WORLDS = [
   { cls: '', k: 'privatecar', img: 'img/v8-w-private.jpg', s: 'Private', b: 'Your own car and guide.', em: money(low('privatecar'), 'from ') },
   { cls: '', k: null, img: 'img/aet-cat-city.jpg', s: 'Airport', b: 'Transfers to and from the airport.', em: 'Price on WhatsApp' },
 ];
-$('#bento').innerHTML = WORLDS.map((w) => '<a class="world' + w.cls + ' reveal" ' + (w.k ? 'href="#booked" data-filter="' + w.k + '"' : 'href="' + waLink('Hi, I need an airport transfer') + '" target="_blank" rel="noopener"') + '><img src="' + P(w.img) + '" alt="" loading="lazy"><i class="world__go">' + ICO(w.k ? 'arrow-right' : 'whatsapp') + '</i><span class="world__tx"><small>' + w.s + '</small><b>' + w.b + '</b><em>' + w.em + '</em></span></a>').join('');
+$('#bento').innerHTML = WORLDS.map((w) => '<a class="world' + w.cls + ' reveal" ' + (w.k ? 'href="' + A.catPage(w.k) + '"' : 'href="' + waLink('Hi, I need an airport transfer') + '" target="_blank" rel="noopener"') + '><img src="' + P(w.img) + '" alt="" loading="lazy"><i class="world__go">' + ICO(w.k ? 'arrow-right' : 'whatsapp') + '</i><span class="world__tx"><small>' + w.s + '</small><b>' + w.b + '</b><em>' + w.em + '</em></span></a>').join('');
 
 /* ---------- four days out: panels that open ---------- */
 const xp = $('#xp');
-xp.innerHTML = OFFERS.map((o, i) => { const t = bySlug(o.slug); return '<article class="xp__item" data-xp="' + i + '" tabindex="0" aria-label="' + esc(o.name) + '"><img src="' + o.img + '" alt="' + esc(o.alt) + '" loading="lazy" draggable="false"><span class="xp__seal">' + esc(o.seal.join(' ')) + '</span><div class="xp__tab" aria-hidden="true"><small>' + pad(i + 1) + '</small><b>' + esc(o.name) + '</b></div><div class="xp__body"><p class="slide__meta">' + o.meta.map((m) => '<span>' + ICO(m[0]) + esc(m[1]) + '</span>').join('') + '</p><h3 class="xp__name">' + esc(o.name) + '</h3><p>' + esc(o.p) + '</p><div class="xp__buy"><div class="xp__price"><small>from, ' + t.unit + '</small><b>' + money(t.price) + '</b>' + (t.old ? '<s>' + money(t.old) + '</s>' : '') + '</div><button class="btn btn--orange btn--chip" data-book="' + o.slug + '">Book now <i>' + ICO('arrow-right') + '</i></button></div></div><i class="xp__bar"></i></article>'; }).join('');
+xp.innerHTML = OFFERS.map((o, i) => { const t = bySlug(o.slug); return '<article class="xp__item" data-xp="' + i + '" tabindex="0" aria-label="' + esc(o.name) + '"><img src="' + o.img + '" alt="' + esc(o.alt) + '" loading="lazy" draggable="false"><span class="xp__seal">' + esc(o.seal.join(' ')) + '</span><div class="xp__tab" aria-hidden="true"><small>' + pad(i + 1) + '</small><b>' + esc(o.name) + '</b></div><div class="xp__body"><p class="slide__meta">' + o.meta.map((m) => '<span>' + ICO(m[0]) + esc(m[1]) + '</span>').join('') + '</p><h3 class="xp__name">' + (A.hasPage(o.slug) ? '<a href="' + A.pageOf(o.slug) + '">' + esc(o.name) + '</a>' : esc(o.name)) + '</h3><p>' + esc(o.p) + '</p><div class="xp__buy"><div class="xp__price"><small>from, ' + t.unit + '</small><b>' + money(t.price) + '</b>' + (t.old ? '<s>' + money(t.old) + '</s>' : '') + '</div>' + go(o.slug, 'btn btn--orange btn--chip')[0] + 'Book now <i>' + ICO('arrow-right') + '</i>' + go(o.slug, 'btn btn--orange btn--chip')[1] + '</div></div><i class="xp__bar"></i></article>'; }).join('');
 const items = $$('.xp__item', xp);
 function openXp(i) { items.forEach((it, k) => { it.classList.toggle('is-on', k === i); it.style.setProperty('--p', 0); $('.xp__body', it).inert = k !== i; }); $('#xpCount').textContent = pad(i + 1) + ' / ' + pad(items.length); }
 const xc = A.cycle(items.length, 6000, openXp); xc.onProgress = (p, i) => items[i].style.setProperty('--p', p.toFixed(3));
@@ -127,8 +129,8 @@ A.mountFaq($('#faq')); A.mountFoot($('#foot'));
 /* ---------- side menu, with quick booking ---------- */
 const drawer = $('#drawer'), dScrim = $('#dScrim'), menuBtn = $('#menuBtn'); let dLast = null;
 const DCARDS = [['safari', 'Desert Safari', 'img/aet-o-desert-safari.jpg'], ['cruise', 'Dhow Cruises', 'img/aet-o-dhow-cruise.jpg'], ['private', 'City Tours', 'img/aet-o-dubai-city-tour.jpg'], ['abudhabi', 'Abu Dhabi', 'img/aet-o-abu-dhabi-city-tour.jpg']];
-$('#dGrid').innerHTML = DCARDS.map(([k, l, img]) => '<a class="dcard" href="#book" data-booktab="' + k + '"><img src="' + P(img) + '" alt="" loading="lazy"><b>' + l + '</b><small>' + money(low(k), 'from ') + '</small></a>').join('');
-// each card goes to "Book in three taps" and opens the list of that kind of tour there
+$('#dGrid').innerHTML = DCARDS.map(([k, l, img]) => '<a class="dcard" href="' + A.catPage(k) + '"><img src="' + P(img) + '" alt="" loading="lazy"><b>' + l + '</b><small>' + money(low(k), 'from ') + '</small></a>').join('');
+// 30 Nov 2026: each card opens its category page (before: the list of that kind in "Book in three taps"; the handler stays for old links)
 document.addEventListener('click', (e) => { const a = e.target.closest('[data-booktab]'); if (a) setTimeout(() => A.openTab(a.dataset.booktab), RM ? 60 : 520); });
 $('#dSocial').innerHTML = A.socialHTML();
 function openDrawer() { dLast = document.activeElement; drawer.hidden = false; dScrim.hidden = false; requestAnimationFrame(() => { drawer.classList.add('is-on'); dScrim.classList.add('is-on'); document.body.classList.add('menu-open'); menuBtn.setAttribute('aria-expanded', 'true'); syncAll(); }); $('#dClose').focus(); }

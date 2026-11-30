@@ -88,7 +88,9 @@ select,textarea{font:inherit;color:inherit}
 .trip:hover{transform:scale(1.1)}.trip img{width:27px;height:auto;display:block}
 .lab--place{background:#fff;border:1.5px solid var(--navy);color:var(--navy);padding:4.5px 9px 4.5px 7px}.lab--place .i{color:var(--orange)}
 /* 27 Nov: a tour with its own page: the picture and the name of the card are links to it */
-.card__link{display:block;height:100%}.card__name a:hover{color:#C24400}
+.card__link{display:block;height:100%}.card__ph .ph-label{align-content:center;gap:10px}.card__ph .ph-label .i{width:30px;height:30px;margin-inline:auto;color:var(--gold);stroke-width:1.6}.card__link:hover .ph-label{color:#fff}
+/* 30 Nov 2026: the hero rows and the "Book now" under the pictures are links to the tour pages */
+.rows a,.rows button{display:flex;justify-content:space-between;align-items:center;gap:16px;width:100%;padding:11px 10px;border-radius:12px;text-align:left;color:#fff;transition:background .2s}.rows a:hover{background:rgba(255,255,255,.1)}@media (max-width:700px){.rows a{padding:9px 8px}}.xp__name a:hover{text-decoration:underline;text-underline-offset:4px}.cards__more .btn .i{width:15px;height:15px}.cards__more{flex-wrap:wrap;gap:12px 16px}.card__name a:hover{color:#C24400}
 .eve__more{margin-top:18px}
 .card__pick{display:flex;align-items:center;gap:7px;font-family:Inter,system-ui,sans-serif;font-size:12.5px;font-weight:600;color:#0C6F64}.card__pick .i{width:16px;height:16px}
 

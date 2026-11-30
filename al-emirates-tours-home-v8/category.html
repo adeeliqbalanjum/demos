@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>All tours · Al Emirates Tours · category page concept</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Concept prototype for Al Emirates Tours: the category page in the look of Home V8, with every tour of one kind and a link to each tour's own page.">
+<meta name="theme-color" content="#05073C">
+<link rel="icon" href="shared/img/favicon.png">
+<link rel="stylesheet" href="shared/base.css">
+<link rel="stylesheet" href="v8.css">
+<link rel="stylesheet" href="tour.css">
+<link rel="stylesheet" href="category.css">
+</head>
+<body class="v8 tourp catp">
+
+<!-- CATEGORY PAGE (30 Nov 2026): the page behind every kind of tour on the home page (the four places, the menu cards, the footer
+     lists, "Tours" in the header). One template: category.html = all tours, category.html?c=safari | cruise | private | tickets |
+     dubai | abudhabi | privatecar. Every card opens the tour's own page (tour.html?t=<slug>). In WordPress this is the tour archive. -->
+
+<header class="rnav is-solid" id="nav">
+  <div class="rnav__left">
+    <a class="rnav__logo" href="index.html" aria-label="Al Emirates Tours, home"><img src="shared/img/logo-official.png" alt="Al Emirates Tours and Travels" width="172" height="47"></a>
+    <nav class="rnav__links" aria-label="Main"><a href="category.html">Tours</a><a href="index.html#book">Book</a><a href="index.html#proof">Reviews</a><a href="index.html#questions">Questions</a></nav>
+  </div>
+  <div class="rnav__right">
+    <button class="rnav__cur" id="curBtn" aria-label="Language and currency" aria-haspopup="dialog"><svg class="i" aria-hidden="true"><use href="#i-globe"/></svg><span><b id="curLang">EN</b><i></i><b id="curCode">AED</b></span></button>
+    <a class="wapill rnav__wa" href="https://wa.me/971581320909" target="_blank" rel="noopener" aria-label="Chat on WhatsApp, we are online"><i class="wapill__dot"></i><svg class="i" aria-hidden="true"><use href="#i-whatsapp"/></svg><span>WhatsApp</span></a>
+    <button class="rnav__btn" id="menuBtn" aria-label="Open the menu" aria-controls="drawer" aria-expanded="false"><svg class="i" aria-hidden="true"><use href="#i-menu"/></svg></button>
+  </div>
+</header>
+
+<main id="top">
+
+<section class="wrap cat" id="cat">
+  <nav class="tcrumb" aria-label="You are here"><a href="index.html">Home</a><svg class="i" aria-hidden="true"><use href="#i-chevron-right"/></svg><a href="category.html" id="crumbAll">Tours</a><svg class="i" aria-hidden="true" id="crumbSep"><use href="#i-chevron-right"/></svg><b id="crumbName"></b></nav>
+  <div class="cat__head">
+    <div>
+      <h1 class="th1" id="catName"></h1>
+      <p class="lede" id="catLede"></p>
+    </div>
+    <a class="pill cat__rate" href="index.html#proof" aria-label="Rated 5.0 on Google from 57 reviews. Read the reviews"><svg class="i" aria-hidden="true"><use href="#i-google"/></svg><span class="stars" aria-hidden="true"></span> 5.0 · 57 reviews</a>
+  </div>
+  <nav class="chips" id="catChips" aria-label="Kinds of tours"></nav>
+  <div class="catbar">
+    <p id="catCount" aria-live="polite"></p>
+    <label class="catsort"><span>Sort by</span><select id="catSort" aria-label="Sort the tours"><option value="top">Most booked first</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option></select><svg class="i" aria-hidden="true"><use href="#i-chevron-down"/></svg></label>
+  </div>
+  <div class="cards catcards" id="catCards"></div>
+  <p class="cards__more catmore"><button class="btn btn--ghost" id="catMore" type="button">Show more tours</button><span id="catShown"></span></p>
+</section>
+
+<!-- HELP: one line and the WhatsApp button -->
+<section class="wrap cathelp">
+  <div class="cathelp__box">
+    <div><p class="eyebrow eyebrow--gold">Not sure which one?</p><h2 class="h2 h2--light">Say the day you want. We answer with a plan and a price.</h2></div>
+    <div class="cathelp__acts"><a class="btn btn--green" id="catWa" href="https://wa.me/971581320909" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#i-whatsapp"/></svg> Ask on WhatsApp</a><a class="btn btn--glass" href="index.html#plan">Plan it for me</a></div>
+  </div>
+</section>
+
+</main>
+<footer id="foot"></footer>
+
+<!-- SIDE MENU (the same as on the home page) -->
+<div class="dscrim" id="dScrim" hidden></div>
+<aside class="drawer" id="drawer" aria-label="Menu" hidden>
+  <div class="drawer__head"><img src="shared/img/logo-official.png" alt="Al Emirates Tours and Travels" width="150" height="41"><button id="dClose" aria-label="Close the menu"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <div class="drawer__body">
+    <div class="dgrid" id="dGrid"></div>
+    <nav class="dlist" aria-label="More">
+      <a href="index.html">Home <svg class="i" aria-hidden="true"><use href="#i-chevron-right"/></svg></a>
+      <a href="category.html?c=privatecar">Private tours and transfers <svg class="i" aria-hidden="true"><use href="#i-chevron-right"/></svg></a>
+      <a href="https://wa.me/971581320909?text=Hi%2C%20I%20need%20an%20airport%20transfer" target="_blank" rel="noopener">Airport transfer <svg class="i" aria-hidden="true"><use href="#i-chevron-right"/></svg></a>
+      <a href="index.html#proof">Reviews <svg class="i" aria-hidden="true"><use href="#i-chevron-right"/></svg></a>
+      <a href="index.html#why">About <svg class="i" aria-hidden="true"><use href="#i-chevron-right"/></svg></a>
+      <a href="index.html#plan">Contact <svg class="i" aria-hidden="true"><use href="#i-chevron-right"/></svg></a>
+    </nav>
+    <form class="qb" id="qb" onsubmit="return false" aria-label="Quick booking">
+      <p class="dlabel">Quick booking</p>
+      <label class="qb__f"><i class="ic"><svg class="i" aria-hidden="true"><use href="#i-compass"/></svg></i><span><small>Experience</small><select id="qbTour" aria-label="Experience"></select></span></label>
+      <div class="qb__row">
+        <label class="qb__f"><i class="ic"><svg class="i" aria-hidden="true"><use href="#i-calendar-days"/></svg></i><span><small>Date</small><input type="date" id="qbDate" aria-label="Date"></span></label>
+        <label class="qb__f"><i class="ic"><svg class="i" aria-hidden="true"><use href="#i-users"/></svg></i><span><small>Guests</small><select id="qbGuests" aria-label="Guests"></select></span></label>
+      </div>
+      <button class="btn btn--orange" type="button" id="qbGo">Check availability <svg class="i" aria-hidden="true"><use href="#i-arrow-right"/></svg></button>
+    </form>
+    <div class="dsel">
+      <div><p class="dlabel">Currency</p><button type="button" data-sheet><b id="dCur">AED</b><span id="dCurName">UAE Dirham</span><svg class="i" aria-hidden="true"><use href="#i-chevron-down"/></svg></button></div>
+      <div><p class="dlabel">Language</p><button type="button" data-sheet><b>EN</b><span>English</span><svg class="i" aria-hidden="true"><use href="#i-chevron-down"/></svg></button></div>
+    </div>
+    <div id="dSocial"></div>
+  </div>
+</aside>
+
+<!-- LANGUAGE AND CURRENCY -->
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" hidden>
+  <div class="sheet__head"><b id="sheetTitle">Language &amp; currency</b><button id="sClose" aria-label="Close"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <p class="dlabel">Language</p>
+  <div class="lgrid" id="langGrid"></div>
+  <p class="sheet__note" id="langNote" hidden></p>
+  <p class="dlabel">Currency</p>
+  <div class="lgrid" id="curGrid"></div>
+  <p class="sheet__note">Prices in US Dollar and Euro are converted for guidance. You always pay in AED.</p>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="shared/data.js"></script>
+<script src="shared/sprite.js"></script>
+<script src="shared/sprite-v8.js"></script>
+<script src="shared/sprite-tour.js"></script>
+<script src="shared/pages.js"></script>
+<script src="shared/forms.js"></script>
+<script src="shared/only.js"></script>
+<script src="shared/core.js"></script>
+<script src="category.js"></script>
+</body>
+</html>

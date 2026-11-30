@@ -8,13 +8,16 @@
 <meta name="description" content="Concept prototype for Al Emirates Tours: the tour page in the look of Home V8, with the real details of the 99 AED evening desert safari.">
 <meta name="theme-color" content="#05073C">
 <link rel="icon" href="shared/img/favicon.png">
-<link rel="preload" as="image" href="shared/img/v8-hero-desert.jpg">
+<script>if (!/[?&]t=/.test(location.search)) document.head.insertAdjacentHTML('beforeend', '<link rel="preload" as="image" href="shared/img/v8-hero-desert.jpg">');</script>
 <link rel="stylesheet" href="shared/base.css">
 <link rel="stylesheet" href="v8.css">
 <link rel="stylesheet" href="tour.css">
 </head>
 <body class="v8 tourp">
 
+<!-- 30 Nov 2026: ONE TEMPLATE FOR EVERY TOUR. tour.html = the 99 AED evening safari (its own, full content, written below and in tour.js);
+     tour.html?t=<slug> = any other tour: the same page, filled by tour.js from the tour's data (shared/data.js) and from what its
+     page on the live site says (shared/pages.js). A part without content for a tour is not shown. -->
 <!-- TOUR PAGE (27 Nov 2026): the page a visitor opens from a tour card. Built in the look the client settled on in Home V8:
      glass header, rounded picture card, the reference-style labels, the green "included" box, #FFF1E8 for what is selected,
      the white footer box. Every fact on it is from the live page /to_book/desert-safari-dubai-in-99-aed/ (read 27 Nov 2026).
@@ -23,7 +26,7 @@
 <header class="rnav" id="nav">
   <div class="rnav__left">
     <a class="rnav__logo" href="index.html" aria-label="Al Emirates Tours, home"><img src="shared/img/logo-official.png" alt="Al Emirates Tours and Travels" width="172" height="47"></a>
-    <nav class="rnav__links" aria-label="Main"><a href="index.html#booked">Tours</a><a href="#buy">Book</a><a href="#proof">Reviews</a><a href="#questions">Questions</a></nav>
+    <nav class="rnav__links" aria-label="Main"><a href="category.html">Tours</a><a href="#buy">Book</a><a href="#proof">Reviews</a><a href="#questions">Questions</a></nav>
   </div>
   <div class="rnav__right">
     <button class="rnav__cur" id="curBtn" aria-label="Language and currency" aria-haspopup="dialog"><svg class="i" aria-hidden="true"><use href="#i-globe"/></svg><span><b id="curLang">EN</b><i></i><b id="curCode">AED</b></span></button>
@@ -50,7 +53,7 @@
 
   <!-- NAME, LABELS, RATING, FACTS -->
   <section class="tlead" id="lead">
-    <nav class="tcrumb" aria-label="You are here"><a href="index.html">Home</a><svg class="i" aria-hidden="true"><use href="#i-chevron-right"/></svg><a href="index.html?f=safari#booked">Desert safari</a><svg class="i" aria-hidden="true"><use href="#i-chevron-right"/></svg><b id="crumbName"></b></nav>
+    <nav class="tcrumb" aria-label="You are here"><a href="index.html">Home</a><svg class="i" aria-hidden="true"><use href="#i-chevron-right"/></svg><a id="crumbCat" href="category.html?c=safari">Desert safaris</a><svg class="i" aria-hidden="true"><use href="#i-chevron-right"/></svg><b id="crumbName"></b></nav>
     <p class="card__tags" id="tLabels"></p>
     <h1 class="th1" id="tName"></h1>
     <p class="tmeta">
@@ -60,7 +63,7 @@
     </p>
     <!-- phones and tablets: the price and a Book button in the first screen (on wide screens the booking card stands beside the text) -->
     <div class="tbuyrow">
-      <p class="price"><small>from, per person</small><b id="rowPrice"></b><s id="rowOld"></s></p>
+      <p class="price"><small id="rowUnit">from, per person</small><b id="rowPrice"></b><s id="rowOld"></s></p>
       <a class="btn btn--orange" href="#buy">Book now <svg class="i" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
     </div>
     <ul class="tfacts" id="tFacts"></ul>
@@ -70,23 +73,29 @@
   <aside class="tbuy" id="buy" aria-label="Reserve this tour">
     <!-- 28 Nov 2026: the card in the shape of the booking form the client likes (his reference): package cards, a switch for
          the quad bike, the included box, the date, two guest boxes, the sum, one large button. Colours and type are ours. -->
-    <div class="tbuy__head"><b>Book your safari</b><span id="buySave"></span></div>
+    <div class="tbuy__head"><b id="buyTitle">Book your safari</b><span id="buySave"></span></div>
     <div class="pkgs" id="buyPkgs" role="radiogroup" aria-label="Package"></div>
-    <label class="bswitch"><span class="bswitch__ph"><img src="shared/img/tour-add-quad.jpg" alt="" width="42" height="42" loading="lazy"></span><span class="bswitch__t"><b>Add a 30-min quad bike</b><small><em id="buyAddonPrice"></em> · 250cc, inside the zone</small></span><input type="checkbox" id="buyAddon" role="switch" aria-label="Add a quad bike, 30 minutes"><i class="bswitch__k" aria-hidden="true"></i></label>
-    <div class="binc"><p class="blabel">What's included</p><ul id="buyInc"></ul><a class="binc__more" id="buyMore" href="#included"><span id="buyMoreText">See full package details</span><i><svg class="i" aria-hidden="true"><use href="#i-chevron-right"/></svg></i></a></div>
+    <label class="bswitch" id="buySwitch"><span class="bswitch__ph"><img src="shared/img/tour-add-quad.jpg" alt="" width="42" height="42" loading="lazy"></span><span class="bswitch__t"><b>Add a 30-min quad bike</b><small><em id="buyAddonPrice"></em> · 250cc, inside the zone</small></span><input type="checkbox" id="buyAddon" role="switch" aria-label="Add a quad bike, 30 minutes"><i class="bswitch__k" aria-hidden="true"></i></label>
+    <div class="binc" id="buyIncBox"><p class="blabel" id="buyIncLabel">What's included</p><ul id="buyInc"></ul><a class="binc__more" id="buyMore" href="#included"><span id="buyMoreText">See full package details</span><i><svg class="i" aria-hidden="true"><use href="#i-chevron-right"/></svg></i></a></div>
     <div class="bfield bdate">
       <span class="bdate__v"><span class="blabel">Date</span><b><svg class="i" aria-hidden="true"><use href="#i-calendar-days"/></svg><span id="buyDateText"></span><svg class="i bdate__c" aria-hidden="true"><use href="#i-chevron-down"/></svg></b></span>
       <input type="date" id="buyDate" aria-label="Date of the tour">
       <span class="bdate__q" id="buyDateQ"><button type="button" data-tday="0">Today</button><button type="button" data-tday="1">Tomorrow</button></span>
     </div>
-    <div class="bguests">
-      <div class="bfield"><span class="blabel">Adults</span><span class="ctl"><button type="button" data-step="adults" data-by="-1" aria-label="Fewer adults"><svg class="i" aria-hidden="true"><use href="#i-minus"/></svg></button><b id="buyAdults">2</b><button type="button" class="plus" data-step="adults" data-by="1" aria-label="More adults"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></button></span></div>
-      <div class="bfield"><span class="blabel">Children <em>3 to 12</em></span><span class="ctl"><button type="button" data-step="children" data-by="-1" aria-label="Fewer children"><svg class="i" aria-hidden="true"><use href="#i-minus"/></svg></button><b id="buyChildren">0</b><button type="button" class="plus" data-step="children" data-by="1" aria-label="More children"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></button></span></div>
+    <!-- 30 Nov 2026: the form follows the tour's own form on the live site: its times (when there is a choice), its ticket lines
+         beyond adults and children (private car, private boat, options) and its extras. tour.js fills and shows them. -->
+    <div class="btimes" id="buyTimes" hidden><span class="blabel" id="buyTimesLabel">Time</span><div class="btimes__row" id="buyTimeRow" role="radiogroup" aria-label="Time"></div></div>
+    <div class="bguests" id="buyGuests">
+      <div class="bfield"><span class="blabel">Adults <em id="adultNote" hidden></em></span><span class="ctl"><button type="button" data-step="adults" data-by="-1" aria-label="Fewer adults"><svg class="i" aria-hidden="true"><use href="#i-minus"/></svg></button><b id="buyAdults">2</b><button type="button" class="plus" data-step="adults" data-by="1" aria-label="More adults"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></button></span></div>
+      <div class="bfield"><span class="blabel">Children <em id="kidsAge">3 to 12</em></span><span class="ctl"><button type="button" data-step="children" data-by="-1" aria-label="Fewer children"><svg class="i" aria-hidden="true"><use href="#i-minus"/></svg></button><b id="buyChildren">0</b><button type="button" class="plus" data-step="children" data-by="1" aria-label="More children"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></button></span></div>
     </div>
-    <div class="tbuy__total"><span id="buyTotalLabel"></span><b id="buyTotal"></b></div>
-    <button class="btn btn--orange" type="button" data-book>Book now · pay on arrival</button>
+    <div class="blines" id="buyLines" hidden></div>
+    <div class="blines" id="buyExtras" hidden></div>
+    <p class="bask" id="buyAsk" hidden></p>
+    <div class="tbuy__total" id="buyTotalRow"><span id="buyTotalLabel"></span><b id="buyTotal"></b></div>
+    <button class="btn btn--orange" type="button" id="buyGo" data-book>Book now · pay on arrival</button>
     <a class="btn btn--wa" id="buyWa" href="https://wa.me/971581320909" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#i-whatsapp"/></svg> Ask on WhatsApp</a>
-    <p class="tbuy__note">No payment now · free cancellation 24h · pickup included</p>
+    <p class="tbuy__note" id="buyNote">No payment now · free cancellation 24h · pickup included</p>
   </aside>
 
   <div class="tbody">
@@ -94,9 +103,9 @@
     <nav class="chips tnav" id="tNav" aria-label="On this page"></nav>
 
     <section class="tsec tsec--first" id="about">
-      <p class="eyebrow">The evening desert safari</p>
-      <h2 class="h2">The whole desert evening, <span class="soft">from <span data-aed="99">AED 99</span>.</span></h2>
-      <p class="lede">Experience the magic of the Arabian desert without breaking the bank. Our special Desert Safari Dubai in 99 AED package offers you the ultimate adventure at an unbeatable price: perfect for travellers on a budget who want a full desert experience in Dubai.</p>
+      <p class="eyebrow" id="aboutEb">The evening desert safari</p>
+      <h2 class="h2" id="aboutH">The whole desert evening, <span class="soft">from <span data-aed="99">AED 99</span>.</span></h2>
+      <p class="lede" id="aboutLede">Experience the magic of the Arabian desert without breaking the bank. Our special Desert Safari Dubai in 99 AED package offers you the ultimate adventure at an unbeatable price: perfect for travellers on a budget who want a full desert experience in Dubai.</p>
       <ul class="thl" id="tHl"></ul>
     </section>
 
@@ -107,11 +116,11 @@
     </section>
 
     <section class="tsec" id="included">
-      <p class="eyebrow">In the price</p>
-      <h2 class="h2">What is in the price, <span class="soft">and what is not.</span></h2>
+      <p class="eyebrow" id="incEb">In the price</p>
+      <h2 class="h2" id="incH">What is in the price, <span class="soft">and what is not.</span></h2>
       <div class="tinc2">
-        <div class="inc"><h3 class="inc__h"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>What's included</h3><ul class="inc__list" id="incYes"></ul></div>
-        <div class="inc inc--no"><h3 class="inc__h"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg>What's not included</h3><ul class="inc__list" id="incNo"></ul></div>
+        <div class="inc"><h3 class="inc__h"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span id="incYesH">What's included</span></h3><ul class="inc__list" id="incYes"></ul></div>
+        <div class="inc inc--no" id="incNoBox"><h3 class="inc__h"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg>What's not included</h3><ul class="inc__list" id="incNo"></ul></div>
       </div>
     </section>
 
@@ -131,8 +140,8 @@
     <section class="tsec" id="questions">
       <!-- 28 Nov 2026 (client): the WhatsApp button stands beside the heading; the "Anything else?" line under the list is gone -->
       <div class="tfaq__head">
-        <div><p class="eyebrow">Before you book</p><h2 class="h2">The questions guests ask about this safari.</h2></div>
-        <a class="btn btn--green btn--s tfaq__wa" href="https://wa.me/971581320909?text=Hi%2C%20I%20have%20a%20question%20about%20the%20Desert%20Safari%20Dubai%20in%2099%20AED" target="_blank" rel="noopener" aria-label="Ask us on WhatsApp"><svg class="i" aria-hidden="true"><use href="#i-whatsapp"/></svg><span class="w-l">Ask on WhatsApp</span><span class="w-s">Ask us</span></a>
+        <div><p class="eyebrow">Before you book</p><h2 class="h2" id="faqH">The questions guests ask about this safari.</h2></div>
+        <a class="btn btn--green btn--s tfaq__wa" id="faqWa" href="https://wa.me/971581320909?text=Hi%2C%20I%20have%20a%20question%20about%20the%20Desert%20Safari%20Dubai%20in%2099%20AED" target="_blank" rel="noopener" aria-label="Ask us on WhatsApp"><svg class="i" aria-hidden="true"><use href="#i-whatsapp"/></svg><span class="w-l">Ask on WhatsApp</span><span class="w-s">Ask us</span></a>
       </div>
       <div class="faq__list tfaq" id="tFaq"></div>
     </section>
@@ -163,7 +172,7 @@
 <!-- MORE SAFARIS: the tour cards of the home page -->
 <section class="sec bsec" id="also">
   <div class="wrap">
-    <div class="head head--row reveal"><div><p class="eyebrow">More desert safaris</p><h2 class="h2">Same desert, a different evening.</h2></div><a class="btn btn--ghost btn--s" href="index.html?f=safari#booked">All desert safaris <svg class="i" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></div>
+    <div class="head head--row reveal"><div><p class="eyebrow" id="alsoEb">More desert safaris</p><h2 class="h2" id="alsoH">Same desert, a different evening.</h2></div><a class="btn btn--ghost btn--s" id="alsoAll" href="category.html?c=safari"><span id="alsoAllT">All desert safaris</span> <svg class="i" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></div>
     <div class="cards" id="alsoCards"></div>
   </div>
 </section>
@@ -179,7 +188,7 @@
     <div class="dgrid" id="dGrid"></div>
     <nav class="dlist" aria-label="More">
       <a href="index.html">Home <svg class="i" aria-hidden="true"><use href="#i-chevron-right"/></svg></a>
-      <a href="index.html?f=privatecar#booked">Private tours and transfers <svg class="i" aria-hidden="true"><use href="#i-chevron-right"/></svg></a>
+      <a href="category.html?c=privatecar">Private tours and transfers <svg class="i" aria-hidden="true"><use href="#i-chevron-right"/></svg></a>
       <a href="https://wa.me/971581320909?text=Hi%2C%20I%20need%20an%20airport%20transfer" target="_blank" rel="noopener">Airport transfer <svg class="i" aria-hidden="true"><use href="#i-chevron-right"/></svg></a>
       <a href="#proof">Reviews <svg class="i" aria-hidden="true"><use href="#i-chevron-right"/></svg></a>
       <a href="index.html#why">About <svg class="i" aria-hidden="true"><use href="#i-chevron-right"/></svg></a>
@@ -230,6 +239,9 @@
 <script src="shared/sprite.js"></script>
 <script src="shared/sprite-v8.js"></script>
 <script src="shared/sprite-tour.js"></script>
+<script src="shared/pages.js"></script>
+<script src="shared/forms.js"></script>
+<script src="shared/only.js"></script>
 <script src="shared/core.js"></script>
 <script src="tour.js"></script>
 </body>
