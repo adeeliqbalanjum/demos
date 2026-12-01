@@ -54,7 +54,7 @@
 .blabel{display:block;font-family:Inter,system-ui,sans-serif;font-size:10px;font-weight:700;line-height:1.3;letter-spacing:.13em;text-transform:uppercase;color:#6B6B72}
 .blabel em{font-style:normal;white-space:nowrap;color:#0B7A3B}
 /* the packages */
-.pkgs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding-top:9px}
+.pkgs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;padding-top:9px}
 .pkg{position:relative;display:grid;align-content:center;justify-items:center;gap:2px;min-width:0;padding:14px 4px 10px;border-radius:14px;border:1.5px solid var(--line);background:#fff;text-align:center;transition:background .2s,border-color .2s,transform .2s var(--ease)}
 .pkg:hover{border-color:var(--navy);transform:translateY(-1px)}
 .pkg small{font-family:Inter,system-ui,sans-serif;font-size:12px;font-weight:700;line-height:1.2;color:var(--navy)}
@@ -62,10 +62,11 @@
 .pkg span{font-family:Inter,system-ui,sans-serif;font-size:10.5px;line-height:1.25;color:var(--soft)}
 .pkg.is-on,.pkg.is-on:hover{background:var(--orange-s);border-color:var(--orange);box-shadow:inset 0 0 0 1px var(--orange)}
 .pkg__tag{position:absolute;top:-9px;left:50%;transform:translateX(-50%);padding:3px 8px;border-radius:99px;background:#0B7A3B;color:#fff;font-family:Inter,system-ui,sans-serif;font-style:normal;font-size:8.5px;font-weight:800;line-height:1.3;letter-spacing:.09em;text-transform:uppercase;white-space:nowrap}
-/* the quad bike: a switch */
+/* the add-ons: a switch (1 Dec 2026: it opens the six add-on cards under it) */
 .bswitch{position:relative;display:flex;align-items:center;gap:11px;padding:8px 12px 8px 8px;border:1px solid var(--line);border-radius:14px;background:#fff;cursor:pointer;transition:background .2s,border-color .2s}
 .bswitch:has(input:checked){background:var(--orange-s);border-color:var(--orange)}
-.bswitch__ph{flex:none;width:42px;height:42px;border-radius:11px;overflow:hidden;background:var(--orange-s)}.bswitch__ph img{width:100%;height:100%;object-fit:cover}
+.bswitch__ic{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:11px;background:var(--orange-s);color:#E04E00;transition:background .2s}.bswitch__ic .i{width:20px;height:20px;fill:currentColor}
+.bswitch:has(input:checked) .bswitch__ic{background:#fff}
 .bswitch__t{flex:1;min-width:0}.bswitch__t b{display:block;font-size:14px;line-height:1.25;color:var(--navy)}
 .bswitch__t small{display:block;margin-top:2px;font-family:Inter,system-ui,sans-serif;font-size:11.5px;line-height:1.3;color:var(--soft)}.bswitch__t em{font-style:normal;font-weight:700;color:#C24400}
 .bswitch input{position:absolute;width:1px;height:1px;opacity:0}
@@ -94,6 +95,29 @@
 .bguests{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .bguests .bfield{display:grid;align-content:space-between;gap:7px;padding:9px 10px 10px}
 .bguests .ctl{justify-content:space-between;gap:6px}.bguests .ctl b{font-size:18px;line-height:1;color:var(--navy)}
+/* 1 Dec 2026 (client): the price stands in each guest box; the private package says how its cars are counted */
+.bguests .bgp{order:1;font-family:Inter,system-ui,sans-serif;font-size:12px;font-weight:700;line-height:1.2;color:#C24400}
+.bguests .ctl{order:2}
+.bcar{display:flex;align-items:flex-start;gap:9px;padding:10px 12px;border-radius:14px;background:var(--orange-s);font-family:Inter,system-ui,sans-serif;font-size:12.5px;line-height:1.42;color:var(--ink)}
+.bcar[hidden]{display:none}.bcar .i{flex:none;width:17px;height:17px;margin-top:1px;color:#C24400}.bcar b{color:var(--navy)}
+/* the sum with its lines (package card): one box, the lines above the total */
+.bsumbox{display:grid;gap:10px;min-width:0}
+.tbuy--pk .bsumbox{padding:12px 13px;border:1px solid var(--line);border-radius:14px;background:var(--sand)}
+.bsum{display:grid;gap:6px;padding-bottom:10px;border-bottom:1px dashed #D9D2C4;font-family:Inter,system-ui,sans-serif;font-size:12.5px;line-height:1.35;color:var(--ink)}
+.bsum[hidden]{display:none}
+.bsum li{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.bsum li span{min-width:0}.bsum li b{flex:none;font-weight:700;color:var(--navy);white-space:nowrap}
+.tbuy--pk .tbuy__total{padding:0;align-items:center}.tbuy--pk .tbuy__total span{font-size:13px;font-weight:700;color:var(--navy)}
+/* the add-on cards: a picture, the name, the price, a counter. Three in a row, as in the client's picture */
+.badd{display:grid;gap:8px;min-width:0}.badd[hidden]{display:none}
+.bxs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;min-width:0}.bxs[hidden]{display:none}
+.bx{display:grid;justify-items:center;align-content:start;gap:3px;min-width:0;padding-bottom:9px;border:1px solid var(--line);border-radius:14px;background:#fff;overflow:hidden;text-align:center;transition:border-color .2s,box-shadow .2s}
+.bx.is-on{border-color:var(--orange);box-shadow:inset 0 0 0 1px var(--orange)}
+.bx__ph{display:block;width:100%;aspect-ratio:3/2;margin-bottom:4px;overflow:hidden;background:var(--orange-s)}.bx__ph img{width:100%;height:100%;object-fit:cover}
+.bx__n{display:grid;align-items:center;min-height:2.4em;padding:0 5px;font-size:12.5px;line-height:1.2;color:var(--navy);text-wrap:balance}
+.bx__p{display:grid;font-size:13.5px;font-weight:700;line-height:1.2;color:var(--navy);white-space:nowrap}
+.bx__p small{font-family:Inter,system-ui,sans-serif;font-size:10.5px;font-weight:500;line-height:1.3;color:var(--soft)}
+.bx__ctl{margin-top:5px;gap:7px}.bx__ctl button{width:28px;height:28px}.bx__ctl button:disabled{opacity:.35;cursor:default;transform:none}
+.bx__ctl b{min-width:16px;text-align:center;font-size:15px;line-height:1;color:var(--navy)}
 /* the sum and the buttons */
 .tbuy__total{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;padding:4px 2px 0;font-family:Inter,system-ui,sans-serif;font-size:12.5px;line-height:1.35;color:var(--soft)}
 .tbuy__total b{font-family:Emirates,system-ui,sans-serif;font-size:29px;line-height:1;letter-spacing:-.03em;color:var(--navy);white-space:nowrap}
@@ -115,21 +139,12 @@
 .tinc2{display:grid;gap:14px;margin-top:22px}
 .tourp .inc{margin-top:0}.tourp .inc__list{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
 .inc--no{background:#FDF0EF;border-color:#F3CCC8}.inc--no .inc__h{color:#8E1B1B}.inc--no .i{background:#D93A2B}
-/* add-ons */
-.tadds{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:22px}
-.tadd{display:flex;flex-direction:column;overflow:hidden;border-radius:20px;background:#fff;border:1px solid var(--line)}
-.tadd__ph{aspect-ratio:16/9;overflow:hidden;background:var(--orange-s)}.tadd__ph img{width:100%;height:100%;object-fit:cover}
-.tadd__body{display:grid;gap:8px;padding:16px 16px 8px}
-.tadd h3{font-size:19px;letter-spacing:-.015em;color:var(--navy)}
-.tadd p{font-family:Inter,system-ui,sans-serif;font-size:13.5px;line-height:1.5;color:var(--soft);margin-bottom:4px}
-.tadd__row{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid var(--line2)}
-.tadd__row>span{flex:1;min-width:0}.tadd__row>span b{display:block;font-size:14.5px;color:var(--navy)}.tadd__row>span small{display:block;font-family:Inter,system-ui,sans-serif;font-size:12px;color:var(--soft)}
-.tadd__row em{font-style:normal;font-size:15px;font-weight:700;color:#C24400;white-space:nowrap}
-.tadd__btn{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:76px;height:38px;padding:0 13px;border-radius:999px;border:1.5px solid var(--navy);font-family:Inter,system-ui,sans-serif;font-size:12.5px;font-weight:700;color:var(--navy);transition:background .2s,color .2s,border-color .2s}
-.tadd__btn .i{width:14px;height:14px;stroke-width:2.6}
-.tadd__btn:hover{background:var(--navy);color:#fff}
-.tadd__btn.is-on,.tadd__btn.is-on:hover{background:#0B7A3B;border-color:#0B7A3B;color:#fff}
-.tadd__btn--wa{border-color:var(--green-d);color:#0C6F64}.tadd__btn--wa .i{width:16px;height:16px;color:var(--green);stroke-width:0}.tadd__btn--wa:hover{background:#F1FBF5;color:#0C6F64}
+/* add-ons (1 Dec 2026): the six cards of the booking card, larger, with the same counters */
+.bxs--page{gap:14px;margin-top:22px}
+.bxs--page .bx{gap:4px;padding-bottom:15px;border-radius:20px}
+.bxs--page .bx__ph{margin-bottom:8px}.bxs--page .bx__n{min-height:0;padding:0 10px;font-size:17px;letter-spacing:-.01em}
+.bxs--page .bx__p{font-size:16px;color:#C24400}.bxs--page .bx__p small{font-size:12px}
+.bxs--page .bx__ctl{margin-top:9px;gap:12px}.bxs--page .bx__ctl button{width:36px;height:36px}.bxs--page .bx__ctl b{min-width:22px;font-size:18px}
 /* good to know */
 .tknow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:22px}
 .tknow>li{padding:18px 18px 20px;border-radius:20px;background:#fff;border:1px solid var(--line)}
@@ -177,7 +192,7 @@ body.lb-open .sticky{display:none}
 }
 @media (min-width:1240px){.tourp .eve{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}.tourp .eve__ph{aspect-ratio:auto;min-height:400px}}
 /* a low wide screen: the card must fit under the header */
-@media (min-width:1000px) and (max-height:820px){.tbuy{gap:8px;padding:14px 16px}.tbuy>.btn{height:48px}.pkg{padding:12px 4px 8px}.binc ul{gap:5px 12px;padding:7px 13px 10px}.binc__more{padding-block:7px}.bdate{min-height:52px}.tbuy__note{display:none}}
+@media (min-width:1000px) and (max-height:820px){.tbuy{gap:8px;padding:14px 16px}.tbuy>.btn{height:48px}.pkg{padding:12px 4px 8px}.binc ul{gap:5px 12px;padding:7px 13px 10px}.binc__more{padding-block:7px}.bdate{min-height:52px}.tbuy__note{display:none}.tbuy--pk .bsumbox{padding:9px 13px;gap:7px}.bsum{padding-bottom:7px;gap:4px}.bswitch{padding:6px 12px 6px 6px}.bswitch__ic{width:36px;height:36px}.bguests .bfield{gap:5px;padding:7px 10px 8px}}
 
 /* ---------- tablets and phones: the pictures become a strip to swipe ---------- */
 @media (max-width:700px){
@@ -194,7 +209,7 @@ body.lb-open .sticky{display:none}
   .tknow{grid-template-columns:1fr}
   .tnav{margin-top:22px;margin-inline:-20px;padding-inline:20px}
   .thl{grid-template-columns:1fr;gap:10px}.thl li{font-size:14.5px}
-  .tadds{grid-template-columns:1fr}
+  .bxs--page{grid-template-columns:1fr 1fr;gap:10px}.bxs--page .bx{border-radius:16px;padding-bottom:12px}.bxs--page .bx__n{font-size:14.5px;min-height:2.4em}.bxs--page .bx__p{font-size:14.5px}.bxs--page .bx__ctl button{width:34px;height:34px}
   .tfaq details p{padding-right:0}
   .tfaq__wa{padding:11px 14px}.tfaq__wa .w-l{display:none}.tfaq__wa .w-s{display:inline}
   .tlb__nav{width:40px;height:40px}.tlb__nav--p{left:8px}.tlb__nav--n{right:8px}
@@ -242,3 +257,5 @@ body.lb-open .sticky{display:none}
 @media (max-width:380px){.bline{padding:8px 8px 8px 11px}.bline__t b{font-size:13.5px}.bline .ctl{gap:6px}}
 /* many times (Burj Khalifa has 14): a strip to swipe on a phone, rows on a wide screen where there is no swipe */
 @media (min-width:1000px){.btimes__row{flex-wrap:wrap;overflow:visible}}
+/* 1 Dec 2026: narrow phones take two add-on cards in a row inside the booking card */
+@media (max-width:359px){.tbuy .bxs{grid-template-columns:1fr 1fr}.bsum{font-size:12px}}

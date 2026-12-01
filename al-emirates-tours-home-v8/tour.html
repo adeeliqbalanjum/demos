@@ -74,8 +74,9 @@
     <!-- 28 Nov 2026: the card in the shape of the booking form the client likes (his reference): package cards, a switch for
          the quad bike, the included box, the date, two guest boxes, the sum, one large button. Colours and type are ours. -->
     <div class="tbuy__head"><b id="buyTitle">Book your safari</b><span id="buySave"></span></div>
+    <!-- 1 Dec 2026 (client): two packages only (Standard, Private); then in this order: what is included, the date, adults and
+         children with their prices, the sum with its lines, the add-ons (a switch that opens six cards with a picture). -->
     <div class="pkgs" id="buyPkgs" role="radiogroup" aria-label="Package"></div>
-    <label class="bswitch" id="buySwitch"><span class="bswitch__ph"><img src="shared/img/tour-add-quad.jpg" alt="" width="42" height="42" loading="lazy"></span><span class="bswitch__t"><b>Add a 30-min quad bike</b><small><em id="buyAddonPrice"></em> · 250cc, inside the zone</small></span><input type="checkbox" id="buyAddon" role="switch" aria-label="Add a quad bike, 30 minutes"><i class="bswitch__k" aria-hidden="true"></i></label>
     <div class="binc" id="buyIncBox"><p class="blabel" id="buyIncLabel">What's included</p><ul id="buyInc"></ul><a class="binc__more" id="buyMore" href="#included"><span id="buyMoreText">See full package details</span><i><svg class="i" aria-hidden="true"><use href="#i-chevron-right"/></svg></i></a></div>
     <div class="bfield bdate">
       <span class="bdate__v"><span class="blabel">Date</span><b><svg class="i" aria-hidden="true"><use href="#i-calendar-days"/></svg><span id="buyDateText"></span><svg class="i bdate__c" aria-hidden="true"><use href="#i-chevron-down"/></svg></b></span>
@@ -86,13 +87,22 @@
          beyond adults and children (private car, private boat, options) and its extras. tour.js fills and shows them. -->
     <div class="btimes" id="buyTimes" hidden><span class="blabel" id="buyTimesLabel">Time</span><div class="btimes__row" id="buyTimeRow" role="radiogroup" aria-label="Time"></div></div>
     <div class="bguests" id="buyGuests">
-      <div class="bfield"><span class="blabel">Adults <em id="adultNote" hidden></em></span><span class="ctl"><button type="button" data-step="adults" data-by="-1" aria-label="Fewer adults"><svg class="i" aria-hidden="true"><use href="#i-minus"/></svg></button><b id="buyAdults">2</b><button type="button" class="plus" data-step="adults" data-by="1" aria-label="More adults"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></button></span></div>
-      <div class="bfield"><span class="blabel">Children <em id="kidsAge">3 to 12</em></span><span class="ctl"><button type="button" data-step="children" data-by="-1" aria-label="Fewer children"><svg class="i" aria-hidden="true"><use href="#i-minus"/></svg></button><b id="buyChildren">0</b><button type="button" class="plus" data-step="children" data-by="1" aria-label="More children"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></button></span></div>
+      <div class="bfield"><span class="blabel">Adults <em id="adultNote" hidden></em></span><span class="ctl"><button type="button" data-step="adults" data-by="-1" aria-label="Fewer adults"><svg class="i" aria-hidden="true"><use href="#i-minus"/></svg></button><b id="buyAdults">2</b><button type="button" class="plus" data-step="adults" data-by="1" aria-label="More adults"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></button></span><small class="bgp" id="adultPrice" hidden></small></div>
+      <div class="bfield"><span class="blabel">Children <em id="kidsAge">3 to 12</em></span><span class="ctl"><button type="button" data-step="children" data-by="-1" aria-label="Fewer children"><svg class="i" aria-hidden="true"><use href="#i-minus"/></svg></button><b id="buyChildren">0</b><button type="button" class="plus" data-step="children" data-by="1" aria-label="More children"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></button></span><small class="bgp" id="childPrice" hidden></small></div>
     </div>
+    <p class="bcar" id="buyCar" hidden></p>
     <div class="blines" id="buyLines" hidden></div>
     <div class="blines" id="buyExtras" hidden></div>
     <p class="bask" id="buyAsk" hidden></p>
-    <div class="tbuy__total" id="buyTotalRow"><span id="buyTotalLabel"></span><b id="buyTotal"></b></div>
+    <div class="bsumbox" id="buySumBox">
+      <ul class="bsum" id="buySum" hidden></ul>
+      <div class="tbuy__total" id="buyTotalRow"><span id="buyTotalLabel"></span><b id="buyTotal"></b></div>
+    </div>
+    <!-- the add-ons: closed until the switch is on; then six cards (picture, name, price, a counter) -->
+    <div class="badd" id="buyAdd" hidden>
+      <label class="bswitch" id="buySwitch"><span class="bswitch__ic"><svg class="i" aria-hidden="true"><use href="#i-star"/></svg></span><span class="bswitch__t"><b>Add-ons</b><small id="buyAddSub">Quad bike, buggy, dirt bike, falcon photo</small></span><input type="checkbox" id="buyAddon" role="switch" aria-label="Show the add-ons" aria-controls="buyXs"><i class="bswitch__k" aria-hidden="true"></i></label>
+      <div class="bxs" id="buyXs" hidden></div>
+    </div>
     <button class="btn btn--orange" type="button" id="buyGo" data-book>Book now · pay on arrival</button>
     <a class="btn btn--wa" id="buyWa" href="https://wa.me/971581320909" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#i-whatsapp"/></svg> Ask on WhatsApp</a>
     <p class="tbuy__note" id="buyNote">No payment now · free cancellation 24h · pickup included</p>
@@ -126,9 +136,9 @@
 
     <section class="tsec" id="addons">
       <p class="eyebrow">Make it louder</p>
-      <h2 class="h2">Add a quad bike or a dune buggy.</h2>
+      <h2 class="h2">Add a quad bike, a buggy or a dirt bike.</h2>
       <p class="lede">Upgrade on the spot or add it now. Safety gear and instructions from our instructor come with every ride.</p>
-      <div class="tadds" id="tAdds"></div>
+      <div class="bxs bxs--page" id="tAdds"></div>
     </section>
 
     <section class="tsec" id="know">

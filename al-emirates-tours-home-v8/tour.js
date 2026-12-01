@@ -44,12 +44,21 @@ let FACTS = [
 let HIGHLIGHTS = ['20 to 30 minutes of dune driving in the Al Lahbab red sand desert', 'Camel ride, sand skiing and the falcon photo point at sunset', 'Buffet dinner and BBQ, with vegetarian options', 'Fire show, Tanura show and belly dancing at the camp'];
 let INCLUDED = ['Pickup by 4x4 (Land Cruiser or Nissan Patrol) from any point in Dubai', 'Drive through the desert along Al Awir Road', '20 to 30 minutes of dune driving in the Al Lahbab red sand desert', 'Sunset view and falcon photo point', 'Camel rides', 'Sand skiing', 'Fire show', 'Traditional Tanura show', 'Belly dancing (not during Ramadan)', 'Henna painting', 'Shisha, free in the shisha corner', 'Arabic coffee (Gahwa) and fresh dates', 'Traditional costumes for photos', 'Unlimited soft drinks, tea, coffee and mineral water', 'Buffet dinner and BBQ, vegetarian options available', 'Separate washrooms for men and women', 'Free Wi-Fi on board'];
 let EXCLUDED = ['Quad biking (additional charge)', 'Dune buggy riding (additional charge)', 'Drinks from the bar (on payment)', 'Shisha at your table (on payment)', 'Private photography', 'Personal expenses'];
-let ADDONS = [
-  { img: 'img/tour-add-quad.jpg', alt: 'A yellow quad bike on the sand', h: 'Quad bike (ATV)', p: 'Thirty minutes on your own machine. 250cc inside the zone, 350cc for adults outside it.',
-    rows: [{ b: 'Inside the zone', s: '30 minutes · 250cc', v: 150, add: true }, { b: 'Outside the zone', s: '30 minutes · 350cc, adults', v: 269 }] },
-  { img: 'img/tour-add-buggy.jpg', alt: 'A dune buggy on the sand', h: 'Dune buggy', p: 'Two to four seats, a roll cage and a lot of sand. You drive, the instructor leads.',
-    rows: [{ b: '2-seater', s: 'per buggy', v: 900 }, { b: '4-seater', s: 'per buggy', v: 1099 }] },
+/* 1 Dec 2026 (client, his picture of the add-ons through Adeel): six add-ons, each with a picture, its price and a counter.
+   Names, prices and "/ person" are the client's, word for word. They replace the list of the live form (quad 150 / 269, buggy
+   900 / 1,099). max = the most one booking takes (the live form's limits where it has the line).
+   Pictures (shared/img/tour-x-*.jpg, 600 x 400): quad, 4-seat buggy and falcon are cut from the ones already on this page; the
+   2-seat buggy and the two dirt bikes are stock (Pexels 20734772, 34414593, 34414650), standing in until the company sends its own. */
+const ADDX = [
+  { n: 'Quad Bike', v: 150, max: 20, img: 'img/tour-x-quad.jpg', alt: 'A quad bike on the sand' },
+  { n: '2-Seater Buggy', v: 799, max: 10, img: 'img/tour-x-buggy-2.jpg', alt: 'Two guests in a two-seat dune buggy' },
+  { n: '4-Seater Buggy', v: 999, max: 5, img: 'img/tour-x-buggy-4.jpg', alt: 'A dune buggy on the sand' },
+  { n: 'Inside 30 min Bike', v: 150, max: 10, img: 'img/tour-x-bike-in.jpg', alt: 'A dirt bike on a dune' },
+  { n: 'Outside Bike', v: 199, max: 10, img: 'img/tour-x-bike-out.jpg', alt: 'A dirt bike in the open desert' },
+  { n: 'Falcon Photo', v: 50, max: 20, img: 'img/tour-x-falcon.jpg', alt: 'A guest with a falcon on her arm' },
 ];
+const XA = ADDX.map(() => 0); let xOn = false;      // how many of each, and whether the add-ons switch of the card is on
+let ADDONS = ADDX;
 let KNOW = [
   ['users', 'Who can join', ['No minimum number: even one person can book', 'A group of 7 gets a car to itself, without sharing', 'Car seats for children are provided', 'Not recommended for pregnant women or guests with back problems: a private car straight to the camp is available']],
   ['shield-check', 'Safety', ['Professional, licensed drivers, trained in first aid', 'Roll cages and seat belts for every passenger', 'All passengers are insured during the tour']],
@@ -59,11 +68,12 @@ let KNOW = [
 ];
 /* the packages of the booking card (28 Nov 2026, in the shape of the form the client likes). Prices and units are from the
    company's own booking forms: Adult and Children (3 to 12) AED 99 / AED 249 per person; "Private 4x4 Vehicle (Max 6 Adults
-   per car)" AED 699. The four lines per package are from the inclusion lists of its three tour pages. */
+   per car)" AED 699. The four lines per package are from the inclusion lists of its three tour pages.
+   1 Dec 2026 (client): two packages only, Standard and Private; no Premium card (the Premium safari keeps its own page, with
+   its own form). The private car is AED 650 for up to six guests, and every further six guests are one more car (the engine). */
 const PKGS = [
   { slug: FLAG, k: 'Standard', tag: 'Bestseller', u: '/ person', inc: ['Pickup and drop-off by 4x4', '20 to 30 min dune driving', 'Camel ride and sand skiing', 'BBQ dinner and live shows'] },
-  { slug: 'premium-desert-safari', k: 'Premium', u: '/ person', inc: ['Everything in Standard', '30 minutes of dune driving', 'VIP camp, sofa seating', 'Starter served, VIP service'] },
-  { slug: 'private-desert-safari', k: 'Private', u: '/ car, up to 6', inc: ['A 4x4 for your group only', '30 minutes of dune driving', 'Starter served at the camp', 'BBQ dinner and live shows'] },
+  { slug: 'private-desert-safari', k: 'Private', u: '/ car, up to ' + A.CAR + ' guests', inc: ['A 4x4 for your group only', '30 minutes of dune driving', 'Starter served at the camp', 'BBQ dinner and live shows'] },
 ].filter((p) => bySlug(p.slug));
 const pkgOf = (slug) => PKGS.filter((p) => p.slug === slug)[0];
 let QA = [
@@ -100,7 +110,7 @@ if (FM && !FM.none && !GUESTS && OTHER.length) LQ[OTHER[0]] = 1;                
 const TIMES = FM && FM.t ? FM.t.filter((x) => FM.t.length > 1 || !/^12:00 (AM|PM)$/.test(x)) : [];   // a lone "12:00" on the live form is a filler, not a time
 const short = (s) => s.replace(/\s*\((Max[^)]*|Maximum[^)]*|[0-9+ -]+years)\)/i, '');
 const hint = (s) => { const m = s.match(/\((Max[^)]*|Maximum[^)]*|[0-9+ -]+years)\)/i); return m ? m[1].replace(/^Maximum /i, 'max ').replace(/^Max /i, 'max ').replace(/-/g, ' to ') : ''; };
-function PKGS_SLUGS() { return [FLAG, 'premium-desert-safari', 'private-desert-safari']; }
+function PKGS_SLUGS() { return PKGS.map((p) => p.slug); }                             // the pages that carry the package card
 if (!RICH) {
   const own = PG.big || (T.img ? T.img.replace(/^shared\//, '') : null), dubai = T.place === 'Dubai', n = T.name;
   const pool = T.cat === 'safari' && dubai ? [['img/v8-hero-desert.jpg', 'The red dunes outside Dubai'], ['img/tour-safari-2.jpg', 'Off-road in a 4x4']].concat(/morning|sunrise/i.test(n) ? [] : [['img/v8-film-sunset.jpg', 'Sunset in the desert']])
@@ -165,7 +175,7 @@ let sel = THIS;                                    // the package chosen in the 
 const buy = $('#buy'), buyPkgs = $('#buyPkgs'), buyDate = $('#buyDate');
 buyDate.min = A.iso(A.addDays(0));
 if (!HASPK) { buyPkgs.hidden = true; $('#buyTitle').textContent = { safari: 'Book your safari', cruise: 'Book your cruise', tickets: 'Book your tickets', private: 'Book your tour', visa: 'Apply for this visa' }[T.cat] || 'Book this tour';
-  $('#kidsAge').hidden = true; $('#buySwitch').hidden = true; $('#buyIncBox').hidden = !INCLUDED.length; $('#buyIncBox').classList.add('binc--one'); $('#buyIncLabel').textContent = PG.k === 'h' ? 'Highlights' : 'What\'s included';
+  $('#kidsAge').hidden = true; $('#buyIncBox').hidden = !INCLUDED.length; $('#buyIncBox').classList.add('binc--one'); $('#buyIncLabel').textContent = PG.k === 'h' ? 'Highlights' : 'What\'s included';
   $('#buyNote').textContent = 'No payment now · confirmation on WhatsApp' + (T.pickup ? ' · pickup included' : '');
   // "pay on arrival" is the company's line for its safaris, cruises and tours with a driver; tickets and visas only say "Book now"
   if (T.cat === 'tickets' || T.cat === 'visa') $('#buyGo').textContent = 'Book now'; }
@@ -183,6 +193,29 @@ if (FM && FM.none) {                                                            
     FX.forEach((x, i) => { if (XQ[i]) { sum += XQ[i] * x[1]; parts.push(XQ[i] + ' × ' + x[0]); } });
     return { amount: sum, text: parts.join(' + ') || 'Nothing chosen yet', time: TIMES.length ? TIMES[TI] : '', noGuests: !GUESTS, adults0: GUESTS && OTHER.some((i) => FL[i][1] > 0) }; });
 }
+/* ---------- the package card (1 Dec 2026, client): the sum with its lines, and the add-ons ----------
+   One count for both packages, handed to the engine, so the reserve panel and the bar under the page show the same sum.
+   Standard: adults and children at the price per person. Private: AED 650 per car of six guests (7 to 12 guests two cars, and so on).
+   Add-ons count only while the switch is on; switching it off takes them out of the booking. */
+const people = (n, one, many) => n + ' ' + (n === 1 ? one : many);
+function pkSum(S, t) { const g = S.adults + S.children, car = t.unit === 'per car', n = Math.max(1, Math.ceil(g / A.CAR)), rows = [], who = [];
+  if (car) { rows.push([people(g, 'guest', 'guests') + ' · ' + people(n, 'private car', 'private cars') + ' × ' + AED(t.price), n * t.price]); who.push(people(g, 'guest', 'guests') + ' (' + people(S.adults, 'adult', 'adults') + (S.children ? ', ' + people(S.children, 'child', 'children') : '') + '), ' + people(n, 'private car', 'private cars')); }
+  else { const pa = A.pAdult(t), pc = A.pChild(t); rows.push([people(S.adults, 'adult', 'adults') + ' × ' + AED(pa), S.adults * pa]); who.push(people(S.adults, 'adult', 'adults'));
+    if (S.children) { rows.push([people(S.children, 'child', 'children') + ' × ' + AED(pc), S.children * pc]); who.push(people(S.children, 'child', 'children')); } }
+  const xs = []; if (xOn) ADDX.forEach((a, i) => { if (XA[i]) { rows.push([XA[i] + ' × ' + a.n, XA[i] * a.v]); xs.push(XA[i] + ' × ' + a.n); } });
+  return { rows, xs, car, n, g, who: who.join(' + '), amount: rows.reduce((s, r) => s + r[1], 0) }; }
+const xCard = (a, i) => '<div class="bx" data-xcard="' + i + '"><span class="bx__ph"><img src="' + P(a.img) + '" alt="' + esc(a.alt) + '" width="600" height="400" loading="lazy"></span><b class="bx__n">' + esc(a.n) + '</b><span class="bx__p">' + money(a.v) + '<small>/ person</small></span>'
+  + '<span class="ctl bx__ctl"><button type="button" data-xa="' + i + '" data-by="-1" aria-label="Fewer: ' + esc(a.n) + '">' + ICO('minus') + '</button><b data-xn="' + i + '" aria-live="polite">0</b><button type="button" class="plus" data-xa="' + i + '" data-by="1" aria-label="More: ' + esc(a.n) + '">' + ICO('plus') + '</button></span></div>';
+function xSync() { $$('[data-xcard]').forEach((c) => { const i = +c.dataset.xcard, q = xOn ? XA[i] : 0; c.classList.toggle('is-on', q > 0); $('[data-xn]', c).textContent = q; $('[data-by="-1"]', c).disabled = q < 1; $('[data-by="1"]', c).disabled = q >= ADDX[i].max; }); }
+if (HASPK) {
+  $('#buyAdd').hidden = false; $('#buyXs').innerHTML = ADDX.map(xCard).join(''); $('#buy').classList.add('tbuy--pk');
+  A.setCalc(PKGS_SLUGS(), (S, t) => { const k = pkSum(S, t); return { amount: k.amount, text: [k.who].concat(k.xs).join(' + '), time: '' }; });
+}
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-xa]'); if (!b || !HASPK) return; const i = +b.dataset.xa, v = (xOn ? XA[i] : 0) + (+b.dataset.by); if (v < 0 || v > ADDX[i].max) return;
+  if (!xOn) { xOn = true; XA.fill(0); } XA[i] = v; A.set({});                           // a card of the page section may add before the switch of the booking card is on
+  if (b.closest('#addons')) toast(v ? v + ' × ' + ADDX[i].n + ' in your booking: ' + AED(A.total()) + ' total.' : ADDX[i].n + ' removed from your booking.');
+  const f = $('[data-xa="' + i + '"][data-by="' + b.dataset.by + '"]', b.closest('.bxs')); if (f && !f.disabled) f.focus({ preventScroll: true }); });
+$('#buyAddon').addEventListener('change', (e) => { xOn = e.target.checked; if (!xOn) XA.fill(0); A.set({}); });
 const rowHTML = (kind, i, label, price, q, max) => '<div class="bline' + (q ? ' is-on' : '') + '"><span class="bline__t"><b>' + esc(short(label)) + '</b><small>' + (price ? AED(price) : 'Free') + (hint(label) ? ' · ' + esc(hint(label)) : '') + '</small></span><span class="ctl"><button type="button" data-' + kind + '="' + i + '" data-by="-1" aria-label="Fewer: ' + esc(short(label)) + '"' + (q ? '' : ' disabled') + '>' + ICO('minus') + '</button><b>' + q + '</b><button type="button" class="plus" data-' + kind + '="' + i + '" data-by="1" aria-label="More: ' + esc(short(label)) + '"' + (q >= max ? ' disabled' : '') + '>' + ICO('plus') + '</button></span></div>';
 A.onRender((S, t) => { const pk = pkgOf(t.slug); if (HASPK ? !pk : t.slug !== THIS) return;       // the reserve panel may hold another tour for a moment
   const d = S.date, n = diff(d), per = t.unit === 'per person', g = S.adults + S.children;
@@ -199,14 +232,20 @@ A.onRender((S, t) => { const pk = pkgOf(t.slug); if (HASPK ? !pk : t.slug !== TH
     $('#buyExtras').hidden = !FX.length; $('#buyExtras').innerHTML = (FX.length ? '<span class="blabel">Add an extra</span>' : '') + FX.map((x, i) => rowHTML('xq', i, x[0], x[1], XQ[i], x[2] || 10)).join('');
     if (GUESTS) { const pa = FL[iAdult][1], pc = iChild > -1 ? FL[iChild][1] : pa; $('#adultNote').hidden = pa === pc; $('#adultNote').textContent = AED(pa); if (pa !== pc && iChild > -1) { $('#kidsAge').hidden = false; $('#kidsAge').textContent = AED(pc); } }
     $('#buyGo').disabled = !any; }
-  $('#buyAdults').textContent = S.adults; $('#buyChildren').textContent = S.children; $('#buyAddon').checked = S.addon; $('#buyAddonPrice').textContent = '+' + AED(150);
+  $('#buyAdults').textContent = S.adults; $('#buyChildren').textContent = S.children;
+  const k = HASPK ? pkSum(S, t) : null;
+  if (HASPK) {                                                                          // prices in the guest boxes, the lines of the sum, the add-ons
+    $('#adultPrice').hidden = $('#childPrice').hidden = k.car; $('#adultPrice').textContent = AED(A.pAdult(t)) + ' / person'; $('#childPrice').textContent = AED(A.pChild(t)) + ' / person';
+    $('#buyCar').hidden = !k.car; $('#buyCar').innerHTML = ICO('car') + '<span><b>' + AED(t.price) + ' per car, up to ' + A.CAR + ' guests.</b> ' + (k.n > 1 ? people(k.g, 'guest', 'guests') + ' travel in ' + k.n + ' cars.' : 'From ' + (A.CAR + 1) + ' guests we send a second car.') + '</span>';
+    $('#buySum').hidden = false; $('#buySum').innerHTML = k.rows.map((r) => '<li><span>' + esc(r[0]) + '</span><b>' + AED(r[1]) + '</b></li>').join('');
+    $('#buyAddon').checked = xOn; $('#buyXs').hidden = !xOn; $('#buySwitch').classList.toggle('is-open', xOn); const nx = XA.reduce((s, v) => s + v, 0);
+    $('#buyAddSub').textContent = xOn && nx ? people(nx, 'add-on', 'add-ons') + ' in your booking' : 'Quad bike, buggy, dirt bike, falcon photo'; xSync(); }
   if (FM && !FM.none) { const pa = GUESTS ? FL[iAdult][1] : 0, pc = iChild > -1 ? FL[iChild][1] : pa, plain = GUESTS && pa === pc && !OTHER.some((i) => LQ[i]) && !XQ.some(Boolean);
     $('#buyTotalLabel').textContent = (plain ? g + ' × ' + AED(pa) : (function () { const parts = []; if (GUESTS && S.adults) parts.push(S.adults + (S.adults === 1 ? ' adult' : ' adults')); if (GUESTS && S.children) parts.push(S.children + (S.children === 1 ? ' child' : ' children')); OTHER.forEach((i) => { if (LQ[i]) parts.push(LQ[i] + ' × ' + short(FL[i][0])); }); FX.forEach((x, i) => { if (XQ[i]) parts.push(XQ[i] + ' × ' + x[0]); }); return parts.join(' + ') || 'Choose what you would like to book'; })()) + (A.cur === 'AED' ? '' : ' · you pay ' + A.AEDS(A.total()));
-  } else $('#buyTotalLabel').textContent = (per ? g + ' × ' + AED(t.price) : t.unit !== 'per car' ? 'Price ' + t.unit + ' · ' + A.gWord() : g > 6 ? 'One car takes up to 6 adults: ask us about a second car' : 'One private car, ' + A.gWord()) + (S.addon ? ' + quad bike ' + AED(150) : '') + (A.cur === 'AED' ? '' : ' · you pay ' + A.AEDS(A.total()));
+  } else $('#buyTotalLabel').textContent = (HASPK ? 'Total' : per ? g + ' × ' + AED(t.price) : 'Price ' + t.unit + ' · ' + A.gWord()) + (A.cur === 'AED' ? '' : ' · you pay ' + A.AEDS(A.total()));
   $('#buyTotal').textContent = AED(A.total());
   $('#buyWa').href = FM && FM.none ? waLink('Hi, I would like to ask about ' + NAME) : FM ? (function () { const parts = []; if (GUESTS) parts.push(A.gWord()); OTHER.forEach((i) => { if (LQ[i]) parts.push(LQ[i] + ' x ' + short(FL[i][0])); }); FX.forEach((x, i) => { if (XQ[i]) parts.push(XQ[i] + ' x ' + x[0]); }); return waLink('Hi, I would like to book the ' + NAME + '\nDate: ' + WD[d.getDay()] + ', ' + d.getDate() + ' ' + MO[d.getMonth()] + (TIMES.length ? '\nTime: ' + TIMES[TI] : '') + '\n' + parts.join('\n')); })()
-    : waLink('Hi, I would like to book the ' + (own ? NAME : t.name) + '\nDate: ' + WD[d.getDay()] + ', ' + d.getDate() + ' ' + MO[d.getMonth()] + '\nGuests: ' + A.gWord() + (S.addon ? '\nWith a quad bike, 30 minutes' : ''));
-  $$('[data-addon-toggle]').forEach((b) => { b.classList.toggle('is-on', S.addon); b.innerHTML = S.addon ? ICO('check') + 'Added' : ICO('plus') + 'Add'; b.setAttribute('aria-pressed', String(S.addon)); }); });
+    : waLink('Hi, I would like to book the ' + (own ? NAME : t.name) + '\nDate: ' + WD[d.getDay()] + ', ' + d.getDate() + ' ' + MO[d.getMonth()] + '\nGuests: ' + (k ? k.who : A.gWord()) + (k && k.xs.length ? '\nAdd-ons: ' + k.xs.join(', ') : '') + (k ? '\nTotal: ' + A.AEDS(k.amount) : '')); });
 buyPkgs.addEventListener('click', (e) => { const b = e.target.closest('[data-pkg]'); if (!b) return; sel = b.dataset.pkg; A.pick(sel); const f = $('[data-pkg="' + sel + '"]', buyPkgs); if (f) f.focus({ preventScroll: true }); });
 buy.addEventListener('click', (e) => { const b = e.target.closest('[data-tday]'); if (b) A.set({ date: A.addDays(+b.dataset.tday) }); });
 buy.addEventListener('click', (e) => { const b = e.target.closest('[data-lq],[data-xq],[data-ti]'); if (!b || !FM) return;
@@ -217,7 +256,6 @@ buy.addEventListener('click', (e) => { const b = e.target.closest('[data-lq],[da
   arr[i] = v; A.set({}); const f = $('[data-' + (isL ? 'lq' : 'xq') + '="' + i + '"][data-by="' + b.dataset.by + '"]', buy); if (f && !f.disabled) f.focus({ preventScroll: true }); });
 buyDate.addEventListener('change', () => { if (!buyDate.value) return; const p = buyDate.value.split('-').map(Number); const d = new Date(p[0], p[1] - 1, p[2]); if (d >= A.addDays(0)) A.set({ date: d }); });
 buyDate.addEventListener('click', () => { try { buyDate.showPicker(); } catch (e) { /* the browser opens its own picker */ } });
-$('#buyAddon').addEventListener('change', (e) => A.set({ addon: e.target.checked }));
 // a tour booked from "More desert safaris" uses the same panel: when it closes, this page is about its own package again
 let pWas = false; new MutationObserver(() => { const on = document.body.classList.contains('panel-open'); if (pWas && !on && A.S.slug !== sel) A.pick(sel); pWas = on; }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 // wide screens: the card follows the page. When it is taller than the window it sticks by its lower edge, so the button is never cut off
@@ -240,11 +278,8 @@ if (TL.length) eve(0); eSync();
 /* ---------- included, not included, add-ons, good to know, questions, the full guide ---------- */
 $('#incYes').innerHTML = INCLUDED.map((x) => '<li>' + ICO('check') + '<span>' + esc(x) + '</span></li>').join('');
 $('#incNo').innerHTML = EXCLUDED.map((x) => '<li>' + ICO('x') + '<span>' + esc(x) + '</span></li>').join('');
-$('#tAdds').innerHTML = ADDONS.map((a) => '<article class="tadd"><div class="tadd__ph"><img src="' + P(a.img) + '" alt="' + esc(a.alt) + '" loading="lazy"></div><div class="tadd__body"><h3>' + esc(a.h) + '</h3><p>' + esc(a.p) + '</p>'
-  + a.rows.map((r) => '<div class="tadd__row"><span><b>' + esc(r.b) + '</b><small>' + esc(r.s) + '</small></span><em>' + money(r.v) + '</em>'
-    + (r.add ? '<button type="button" class="tadd__btn" data-addon-toggle aria-pressed="false">' + ICO('plus') + 'Add</button>'
-             : '<a class="tadd__btn tadd__btn--wa" href="' + waLink('Hi, I would like to add ' + a.h + ', ' + r.b + ' (AED ' + r.v + ') to the ' + NAME) + '" target="_blank" rel="noopener" aria-label="Ask about ' + esc(a.h + ', ' + r.b) + ' on WhatsApp">' + ICO('whatsapp') + 'Ask</a>') + '</div>').join('') + '</div></article>').join('');
-document.addEventListener('click', (e) => { if (e.target.closest('[data-addon-toggle]')) { A.set({ addon: !A.S.addon }); toast(A.S.addon ? 'Quad bike added to your booking: ' + AED(A.total()) + ' total.' : 'Quad bike removed from your booking.'); } });
+// the add-ons of the page (1 Dec 2026): the same six cards as in the booking card, larger, with the same counters
+$('#tAdds').innerHTML = ADDONS.map(xCard).join(''); xSync();
 $('#tKnow').innerHTML = KNOW.map(([ic, h, list]) => '<li><i class="ic">' + ICO(ic) + '</i><h3>' + h + '</h3><ul>' + list.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul></li>').join('');
 $('#evening').hidden = !TL.length; $('#included').hidden = !INCLUDED.length; $('#incNoBox').hidden = !EXCLUDED.length; $('#addons').hidden = !ADDONS.length; $('#know').hidden = !KNOW.length; $('#guide').hidden = !GUIDE.length;
 if (!RICH) { const hl = PG.k === 'h'; $('#incEb').textContent = hl ? 'On this tour' : 'In the price'; $('#incYesH').textContent = hl ? 'Highlights' : 'What\'s included'; $('#incH').innerHTML = hl ? 'What you see and do.' : EXCLUDED.length ? 'What is in the price, <span class="soft">and what is not.</span>' : 'What is in the price.';

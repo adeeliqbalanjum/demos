@@ -35,6 +35,9 @@ const CATICO = { safari: 'sun', cruise: 'sailboat', tickets: 'ticket', private: 
 // units checked on the client's own booking form (28 Nov 2026): "Private 4x4 Vehicle (Max 6 Adults per car) AED 699.00"
 const UNIT8 = { 'private-desert-safari': 'per car' };
 TOURS.forEach((t) => { if (UNIT8[t.slug]) t.unit = UNIT8[t.slug]; });
+// the client's price for the private car (1 Dec 2026) and the number of guests one car takes
+const PRICE8 = { 'private-desert-safari': 650 }, CAR = 6;
+TOURS.forEach((t) => { if (PRICE8[t.slug]) t.price = PRICE8[t.slug]; });
 const CATN = { safari: 'Desert safari', cruise: 'Cruise', tickets: 'Tickets', private: 'City tour', visa: 'Visa' };
 const CATIMG = { safari: 'img/aet-t-desert-safari-dubai-in-99-aed.jpg', cruise: 'img/v8-t-dhow-cruise-marina.jpg', tickets: 'img/aet-t-burj-khalifa-at-the-top-tickets.jpg', private: 'img/v8-t-dubai-city-tour.jpg', abudhabi: 'img/aet-o-abu-dhabi-city-tour.jpg' };
 /* the booking card has one tab more than the categories: Abu Dhabi (by place), so a menu card can open that list */
@@ -105,9 +108,11 @@ const guests = () => S.adults + S.children;
 const gWord = () => guests() + (guests() === 1 ? ' guest' : ' guests');
 const gSplit = () => S.adults + (S.adults === 1 ? ' adult' : ' adults') + (S.children ? ' · ' + S.children + (S.children === 1 ? ' child' : ' children') : '');
 const perPerson = () => tour().unit === 'per person';
+const cars = () => Math.max(1, Math.ceil(guests() / CAR));
+const unitSay = () => { const t = tour(), n = cars(); return perPerson() ? gWord() : t.unit === 'per car' ? gWord() + ', ' + n + (n === 1 ? ' car' : ' cars') : t.unit; };
 let CALC = null;                                   // set by a tour page: { slug, fn(S) -> { amount, text, time, noGuests, adults0 } }
-const custom = () => (CALC && CALC.slug === S.slug ? CALC.fn(S) : null);
-const total = () => { const c = custom(); if (c) return c.amount; const t = tour(); return (perPerson() ? S.adults * pAdult(t) + S.children * pChild(t) : t.price) + (S.addon && t.cat === 'safari' ? 150 : 0); };
+const custom = () => (CALC && (Array.isArray(CALC.slug) ? CALC.slug.indexOf(S.slug) > -1 : CALC.slug === S.slug) ? CALC.fn(S, tour()) : null);
+const total = () => { const c = custom(); if (c) return c.amount; const t = tour(); return (perPerson() ? S.adults * pAdult(t) + S.children * pChild(t) : t.price * (t.unit === 'per car' ? cars() : 1)) + (S.addon && t.cat === 'safari' ? 150 : 0); };
 const listeners = [];
 const set = (patch) => { Object.assign(S, patch); if (tour().cat !== 'safari') S.addon = false; render(); };
 const pick = (slug) => { const t = bySlug(slug); if (t) set({ slug, tab: t.cat }); };
@@ -155,7 +160,7 @@ function renderBar() {
   $('#fExp').textContent = nameOf(t); $('#fExpSub').textContent = 'from ' + AED(t.price) + ' ' + t.unit;
   $('#fDate').textContent = dWord(S.date); $('#fDateSub').textContent = t.cat === 'safari' ? 'pickup 3:00 to 3:30 PM' : diffDays(S.date) < 2 ? dShort(S.date) : 'tap to change';
   $('#fGuests').textContent = gWord(); $('#fGuestsSub').textContent = gSplit();
-  $('#barGuests').textContent = perPerson() ? gWord() : t.unit; $('#barTotal').textContent = AED(total()) + ' total';
+  $('#barGuests').textContent = unitSay(); $('#barTotal').textContent = AED(total()) + ' total';
   $('#popExp').innerHTML = TOURS.filter((x) => inTab(x, S.tab)).map((x) => '<button type="button" class="opt' + (x.slug === S.slug ? ' is-on' : '') + '" role="option" data-slug="' + x.slug + '"><span>' + esc(nameOf(x)) + '<small>' + [x.dur, x.place].filter(Boolean).join(' · ') + '</small></span><i>' + AED(x.price) + '</i></button>').join('');
   let h = '<h4>Next two weeks</h4><div class="days">';
   for (let i = 0; i < 14; i++) { const d = addDays(i); h += '<button type="button" class="day' + (diffDays(S.date) === i ? ' is-on' : '') + '" data-day="' + i + '"><small>' + (i === 0 ? 'Today' : WD[d.getDay()]) + '</small><b>' + d.getDate() + '</b></button>'; }
@@ -233,7 +238,7 @@ function renderPanel() { const t = tour();
   pDates.innerHTML = [addDays(0), addDays(1), third].map((d) => '<button type="button" class="dchip' + (diffDays(d) === n ? ' is-on' : '') + '" data-pday="' + diffDays(d) + '"><small>' + (diffDays(d) === 0 ? 'Today' : diffDays(d) === 1 ? 'Tmrw' : WD[d.getDay()]) + '</small><b>' + d.getDate() + ' ' + MO[d.getMonth()] + '</b></button>').join('') + '<label class="dchip dchip--pick"><small>Other</small><b>' + ICO('calendar-days') + ' Pick</b><input type="date" id="pDateOther" min="' + iso(day0) + '" aria-label="Pick another date"></label>';
   $('#pAdults').textContent = S.adults; $('#pChildren').textContent = S.children;
   $('#pAddonRow').style.display = t.cat === 'safari' && !cu ? '' : 'none'; $('#pAddon').checked = S.addon; $('#pAddonRow span').textContent = 'Add quad bike, 30 min · ' + AED(150);
-  $('#pTotalLabel').textContent = 'Total' + (cu ? '' : ', ' + (perPerson() ? gWord() : t.unit)) + (CUR === 'AED' ? '' : ' · you pay ' + AEDS(total())); $('#pTotal').textContent = AED(total()); }
+  $('#pTotalLabel').textContent = 'Total' + (cu ? '' : ', ' + unitSay()) + (CUR === 'AED' ? '' : ' · you pay ' + AEDS(total())); $('#pTotal').textContent = AED(total()); }
 
 /* ---------- sticky bar: appears once the element given to stickyAfter() has scrolled away ---------- */
 let stickyRef = null;
@@ -269,5 +274,5 @@ function cycle(n, ms, onGo) { let i = 0, t = 0, last = performance.now(), paused
   raf = requestAnimationFrame(tick); return api; }
 
 fill(); render();
-return { hasPage, FORMS, pAdult, pChild, setCalc(slug, fn) { CALC = fn ? { slug, fn } : null; render(); }, $, $$, RM, WA, P, TOURS, CATS, CATN, CATICO, LABELS, FILTERS, ORDER, FLAGSHIP, pageOf, catPage, bySlug, nameOf, AED, AEDS, CURS, get cur() { return CUR; }, setCurrency, onCurrency(fn) { curListeners.push(fn); }, paint, socialHTML, inFilter, openTab, addDays, iso, ICO, STARS, esc, pad, waLink, OFFERS, TIMELINE, INCLUDED, REVIEWS, FAQS, S, set, pick, tour, total, gWord, onRender(fn) { listeners.push(fn); fn(S, tour()); }, mountBar, mountCards, cardHTML, setFilter, openPanel, mountFaq, mountFoot, reveal, fill, stickyAfter, scroller, cycle, panel };
+return { CAR, cars, hasPage, FORMS, pAdult, pChild, setCalc(slug, fn) { CALC = fn ? { slug, fn } : null; render(); }, $, $$, RM, WA, P, TOURS, CATS, CATN, CATICO, LABELS, FILTERS, ORDER, FLAGSHIP, pageOf, catPage, bySlug, nameOf, AED, AEDS, CURS, get cur() { return CUR; }, setCurrency, onCurrency(fn) { curListeners.push(fn); }, paint, socialHTML, inFilter, openTab, addDays, iso, ICO, STARS, esc, pad, waLink, OFFERS, TIMELINE, INCLUDED, REVIEWS, FAQS, S, set, pick, tour, total, gWord, onRender(fn) { listeners.push(fn); fn(S, tour()); }, mountBar, mountCards, cardHTML, setFilter, openPanel, mountFaq, mountFoot, reveal, fill, stickyAfter, scroller, cycle, panel };
 })();
