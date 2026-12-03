@@ -98,10 +98,20 @@
       <ul class="bsum" id="buySum" hidden></ul>
       <div class="tbuy__total" id="buyTotalRow"><span id="buyTotalLabel"></span><b id="buyTotal"></b></div>
     </div>
-    <!-- the add-ons: closed until the switch is on; then six cards (picture, name, price, a counter) -->
+    <!-- 3 Dec 2026 (client): the sum box above shows the price of the tour alone. Then the add-ons (the switch shows three
+         pictures in turn: buggy, quad bike, falcon photo; each card carries "Per Person" or its zone tag), then the way of
+         paying (three options), then a box with Tour price, Add-ons and Grand total once an add-on is chosen, then Confirm Booking. -->
     <div class="badd" id="buyAdd" hidden>
-      <label class="bswitch" id="buySwitch"><span class="bswitch__ic"><svg class="i" aria-hidden="true"><use href="#i-star"/></svg></span><span class="bswitch__t"><b>Add-ons</b><small id="buyAddSub">Quad bike, buggy, dirt bike, falcon photo</small></span><input type="checkbox" id="buyAddon" role="switch" aria-label="Show the add-ons" aria-controls="buyXs"><i class="bswitch__k" aria-hidden="true"></i></label>
+      <label class="bswitch" id="buySwitch"><span class="bswitch__ph" aria-hidden="true"><img src="shared/img/tour-x-buggy-4-s.jpg" alt="" width="168" height="168"><img src="shared/img/tour-x-quad-s.jpg" alt="" width="168" height="168"><img src="shared/img/tour-x-falcon-s.jpg" alt="" width="168" height="168"></span><span class="bswitch__t"><b>Add-ons</b><small id="buyAddSub">Quad bike, buggy, dirt bike, falcon photo</small></span><input type="checkbox" id="buyAddon" role="switch" aria-label="Show the add-ons" aria-controls="buyXs"><i class="bswitch__k" aria-hidden="true"></i></label>
       <div class="bxs" id="buyXs" hidden></div>
+    </div>
+    <div class="bpay" id="buyPay" hidden><p class="blabel">Payment</p><div class="bpay__list" id="buyPayList" role="radiogroup" aria-label="How you would like to pay"></div></div>
+    <div class="bgrand" id="buyGrand" aria-live="polite" hidden>
+      <div><small>Tour price</small><b id="gTour"></b></div>
+      <div><small>Add-ons</small><b id="gAdd"></b></div>
+      <p class="bgrand__x" id="gAddList"></p>
+      <div class="bgrand__t"><small>Grand total</small><b id="gTotal"></b></div>
+      <p class="bgrand__x" id="gNote" hidden></p>
     </div>
     <button class="btn btn--orange" type="button" id="buyGo" data-book>Book now · pay on arrival</button>
     <a class="btn btn--wa" id="buyWa" href="https://wa.me/971581320909" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#i-whatsapp"/></svg> Ask on WhatsApp</a>

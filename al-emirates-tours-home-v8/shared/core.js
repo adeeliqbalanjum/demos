@@ -224,8 +224,9 @@ $('#pPickup').addEventListener('input', (e) => { S.pickup = e.target.value; cons
 function bump() { const b = $('#pTotal'); b.classList.add('bump'); setTimeout(() => b.classList.remove('bump'), 200); }
 $('#pGo').addEventListener('click', () => {
   const tel = $('#pTel'); const ok = (tel.value.match(/\d/g) || []).length >= 7; tel.classList.toggle('is-bad', !ok); if (!ok) { tel.focus(); tel.placeholder = 'Your WhatsApp number, so we can confirm'; return; }
-  const t = tour(), cu = custom(); const lines = [nameOf(t), dShort(S.date) + (cu && cu.time ? ' · ' + cu.time : t.cat === 'safari' ? ' · pickup 3:00 to 3:30 PM' : ''), cu ? cu.text : gWord() + ' (' + gSplit() + ')' + (S.addon ? ' + quad bike' : ''), S.pickup ? 'Pickup: ' + S.pickup : 'Pickup place: we ask on WhatsApp', AEDS(total()) + ', pay on arrival'];
-  $('#dDay').textContent = dSay(S.date); $('#dSum').innerHTML = lines.map(esc).join('<br>');
+  const t = tour(), cu = custom(); const lines = [nameOf(t), dShort(S.date) + (cu && cu.time ? ' · ' + cu.time : t.cat === 'safari' ? ' · pickup 3:00 to 3:30 PM' : ''), cu ? cu.text : gWord() + ' (' + gSplit() + ')' + (S.addon ? ' + quad bike' : ''), S.pickup ? 'Pickup: ' + S.pickup : 'Pickup place: we ask on WhatsApp', (cu && cu.label ? cu.label + ': ' : '') + AEDS(total()) + (cu && cu.pay === 'online' ? ', pay online' : ', pay on arrival')]; if (cu && cu.parts) lines.splice(lines.length - 1, 0, cu.parts);
+  $('#dDay').textContent = dSay(S.date); const paid = !!cu && cu.pay === 'online'; $('#pDone h3').firstChild.nodeValue = paid ? 'Booking received. See you ' : 'Reserved. See you ';
+  $('.done__proto', panel).textContent = paid ? 'This is a preview, so nothing was sent and no payment was taken. On the real site the secure payment page opens at this step, and the voucher lands on WhatsApp once it is paid.' : 'This is a prototype, so nothing was sent. On the real site this is the moment the voucher lands on WhatsApp.'; $('#dSum').innerHTML = lines.map(esc).join('<br>');
   $('#dWa').href = waLink('Hi, I would like to reserve:\n' + lines.join('\n'));
   $('#pBody').hidden = true; $('#pDone').hidden = false; $('#pDone').scrollTop = 0;
 });
@@ -238,7 +239,8 @@ function renderPanel() { const t = tour();
   pDates.innerHTML = [addDays(0), addDays(1), third].map((d) => '<button type="button" class="dchip' + (diffDays(d) === n ? ' is-on' : '') + '" data-pday="' + diffDays(d) + '"><small>' + (diffDays(d) === 0 ? 'Today' : diffDays(d) === 1 ? 'Tmrw' : WD[d.getDay()]) + '</small><b>' + d.getDate() + ' ' + MO[d.getMonth()] + '</b></button>').join('') + '<label class="dchip dchip--pick"><small>Other</small><b>' + ICO('calendar-days') + ' Pick</b><input type="date" id="pDateOther" min="' + iso(day0) + '" aria-label="Pick another date"></label>';
   $('#pAdults').textContent = S.adults; $('#pChildren').textContent = S.children;
   $('#pAddonRow').style.display = t.cat === 'safari' && !cu ? '' : 'none'; $('#pAddon').checked = S.addon; $('#pAddonRow span').textContent = 'Add quad bike, 30 min · ' + AED(150);
-  $('#pTotalLabel').textContent = 'Total' + (cu ? '' : ', ' + unitSay()) + (CUR === 'AED' ? '' : ' · you pay ' + AEDS(total())); $('#pTotal').textContent = AED(total()); }
+  $('#pTotalLabel').textContent = (cu && cu.label ? cu.label : 'Total') + (cu ? '' : ', ' + unitSay()) + (CUR === 'AED' ? '' : ' · you pay ' + AEDS(total())); $('#pTotal').textContent = AED(total());
+  const online = !!cu && cu.pay === 'online'; $('#pGo').textContent = online ? 'Continue to pay online' : 'Reserve, pay on arrival'; $('.panel__note', panel).textContent = online ? 'secure card payment · confirmation on WhatsApp' : 'or pay now by card · confirmation on WhatsApp'; }
 
 /* ---------- sticky bar: appears once the element given to stickyAfter() has scrolled away ---------- */
 let stickyRef = null;
