@@ -257,7 +257,8 @@ A.onRender((S, t) => { const pk = pkgOf(t.slug); if (HASPK ? !pk : t.slug !== TH
     $('#adultPrice').hidden = $('#childPrice').hidden = k.car; $('#adultPrice').textContent = AED(A.pAdult(t)) + ' / person'; $('#childPrice').textContent = AED(A.pChild(t)) + ' / person';
     $('#buyCar').hidden = !k.car; $('#buyCar').innerHTML = ICO('car') + '<span><b>' + AED(t.price) + ' per car, up to ' + A.CAR + ' guests.</b> ' + (k.n > 1 ? people(k.g, 'guest', 'guests') + ' travel in ' + k.n + ' cars.' : 'From ' + (A.CAR + 1) + ' guests we send a second car.') + '</span>';
     $('#buyAddon').checked = xOn; $('#buyXs').hidden = !xOn; $('#buySwitch').classList.toggle('is-open', xOn); const nx = XA.reduce((s, v) => s + v, 0);
-    $('#buyAddSub').textContent = xOn && nx ? people(nx, 'add-on', 'add-ons') + ' in your booking' : 'Quad bike, buggy, dirt bike, falcon photo'; xSync();
+    // 3 Dec 2026 (client): beside the pictures the line names what is chosen, each with its number ("2 × Quad Bike, 1 × Falcon Photo")
+    $('#buyAddSub').innerHTML = xOn && nx ? '<em>' + esc(k.xr.map((r) => r[0]).join(', ')) + '</em>' : 'Quad bike, buggy, dirt bike, falcon photo'; xSync();
     // 3 Dec 2026 (client): first the price of the tour alone; the box with Tour price, Add-ons and Grand total comes once an add-on is chosen
     const other = A.cur === 'AED' ? '' : ' · you pay ';
     $('#buyTotalLabel').innerHTML = '<small class="blabel">' + (k.car ? 'Private safari price' : 'Desert Safari price') + '</small><i>' + esc(k.rows.map((r) => r[0]).join(' + ') + (other && !k.add ? other + A.AEDS(k.tour) : '')) + '</i>';
