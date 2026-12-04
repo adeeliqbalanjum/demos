@@ -78,11 +78,18 @@
          children with their prices, the sum with its lines, the add-ons (a switch that opens six cards with a picture). -->
     <div class="pkgs" id="buyPkgs" role="radiogroup" aria-label="Package"></div>
     <div class="binc" id="buyIncBox"><p class="blabel" id="buyIncLabel">What's included</p><ul id="buyInc"></ul><a class="binc__more" id="buyMore" href="#included"><span id="buyMoreText">See full package details</span><i><svg class="i" aria-hidden="true"><use href="#i-chevron-right"/></svg></i></a></div>
+    <!-- 4 Dec 2026 (client, the tickets form): a box to choose the kind of ticket, above the calendar. Its options are a list on the
+         product (in WordPress: a field of the ticket product, so the company adds or changes them); a product without options has no box. -->
+    <label class="bfield btype" id="buyType" hidden><span class="btype__v"><span class="blabel">Ticket type</span></span><select id="buyTypeSel" aria-label="Ticket type"></select><svg class="i btype__c" aria-hidden="true"><use href="#i-chevron-down"/></svg></label>
     <div class="bfield bdate">
-      <span class="bdate__v"><span class="blabel">Date</span><b><svg class="i" aria-hidden="true"><use href="#i-calendar-days"/></svg><span id="buyDateText"></span><svg class="i bdate__c" aria-hidden="true"><use href="#i-chevron-down"/></svg></b></span>
+      <span class="bdate__v"><span class="blabel" id="buyDateLabel">Date</span><b><svg class="i" aria-hidden="true"><use href="#i-calendar-days"/></svg><span id="buyDateText"></span><svg class="i bdate__c" aria-hidden="true"><use href="#i-chevron-down"/></svg></b><small class="bdate__t" id="buyDateTime" hidden><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg><span id="buyDateTimeText"></span></small></span>
       <input type="date" id="buyDate" aria-label="Date of the tour">
+      <button type="button" class="bdate__open" id="buyCalBtn" aria-expanded="false" aria-controls="buyCal" aria-label="Choose the date and the time" hidden></button>
       <span class="bdate__q" id="buyDateQ"><button type="button" data-tday="0">Today</button><button type="button" data-tday="1">Tomorrow</button></span>
     </div>
+    <!-- 4 Dec 2026 (client): the calendar of the tickets form. The days of the month, and under them the time slots of the product,
+         so the date and the time are chosen in one place. tour.js draws it. -->
+    <div class="bcal" id="buyCal" hidden></div>
     <!-- 30 Nov 2026: the form follows the tour's own form on the live site: its times (when there is a choice), its ticket lines
          beyond adults and children (private car, private boat, options) and its extras. tour.js fills and shows them. -->
     <div class="btimes" id="buyTimes" hidden><span class="blabel" id="buyTimesLabel">Time</span><div class="btimes__row" id="buyTimeRow" role="radiogroup" aria-label="Time"></div></div>
@@ -105,10 +112,16 @@
       <label class="bswitch" id="buySwitch"><span class="bswitch__ph" aria-hidden="true"><img src="shared/img/tour-x-buggy-4-s.jpg" alt="" width="168" height="168"><img src="shared/img/tour-x-quad-s.jpg" alt="" width="168" height="168"><img src="shared/img/tour-x-falcon-s.jpg" alt="" width="168" height="168"></span><span class="bswitch__t"><b>Add-ons</b><small id="buyAddSub">Quad bike, buggy, dirt bike, falcon photo</small></span><input type="checkbox" id="buyAddon" role="switch" aria-label="Show the add-ons" aria-controls="buyXs"><i class="bswitch__k" aria-hidden="true"></i></label>
       <div class="bxs" id="buyXs" hidden></div>
     </div>
+    <!-- 4 Dec 2026 (client): the add-on of the tickets form: Private Transfer. A switch, and behind it one selection box with the
+         vehicles of the fleet. No pictures and no counters here, on the client's word. -->
+    <div class="badd" id="buyTr" hidden>
+      <label class="bswitch" id="buyTrSwitch"><span class="bswitch__ico" aria-hidden="true"><svg class="i"><use href="#i-car"/></svg></span><span class="bswitch__t"><b>Private Transfer</b><small id="buyTrSub">A private vehicle from our fleet, for your group only</small></span><input type="checkbox" id="buyTrOn" role="switch" aria-label="Add a private transfer" aria-controls="buyTrBox"><i class="bswitch__k" aria-hidden="true"></i></label>
+      <label class="bfield btype" id="buyTrBox" hidden><span class="btype__v"><span class="blabel">Vehicle</span></span><select id="buyTrSel" aria-label="Vehicle for the private transfer"></select><svg class="i btype__c" aria-hidden="true"><use href="#i-chevron-down"/></svg></label>
+    </div>
     <div class="bpay" id="buyPay" hidden><p class="blabel">Payment</p><div class="bpay__list" id="buyPayList" role="radiogroup" aria-label="How you would like to pay"></div></div>
     <div class="bgrand" id="buyGrand" aria-live="polite" hidden>
-      <div><small>Tour price</small><b id="gTour"></b></div>
-      <div><small>Add-ons</small><b id="gAdd"></b></div>
+      <div><small id="gTourL">Tour price</small><b id="gTour"></b></div>
+      <div><small id="gAddL">Add-ons</small><b id="gAdd"></b></div>
       <p class="bgrand__x" id="gAddList"></p>
       <div class="bgrand__t"><small>Grand total</small><b id="gTotal"></b></div>
       <p class="bgrand__x" id="gNote" hidden></p>
@@ -127,6 +140,13 @@
       <h2 class="h2" id="aboutH">The whole desert evening, <span class="soft">from <span data-aed="99">AED 99</span>.</span></h2>
       <p class="lede" id="aboutLede">Experience the magic of the Arabian desert without breaking the bank. Our special Desert Safari Dubai in 99 AED package offers you the ultimate adventure at an unbeatable price: perfect for travellers on a budget who want a full desert experience in Dubai.</p>
       <ul class="thl" id="tHl"></ul>
+    </section>
+
+    <!-- 4 Dec 2026 (client, tickets): Highlights is a section of its own, so its tab has a place to scroll to -->
+    <section class="tsec" id="highlights" hidden>
+      <p class="eyebrow">Highlights</p>
+      <h2 class="h2">What you see and do.</h2>
+      <ul class="thl" id="tHlList"></ul>
     </section>
 
     <section class="tsec" id="evening">
@@ -152,15 +172,15 @@
     </section>
 
     <section class="tsec" id="know">
-      <p class="eyebrow">Good to know</p>
-      <h2 class="h2">Before you go.</h2>
+      <p class="eyebrow" id="knowEb">Good to know</p>
+      <h2 class="h2" id="knowH">Before you go.</h2>
       <ul class="tknow" id="tKnow"></ul>
     </section>
 
     <section class="tsec" id="questions">
       <!-- 28 Nov 2026 (client): the WhatsApp button stands beside the heading; the "Anything else?" line under the list is gone -->
       <div class="tfaq__head">
-        <div><p class="eyebrow">Before you book</p><h2 class="h2" id="faqH">The questions guests ask about this safari.</h2></div>
+        <div><p class="eyebrow" id="faqEb">Before you book</p><h2 class="h2" id="faqH">The questions guests ask about this safari.</h2></div>
         <a class="btn btn--green btn--s tfaq__wa" id="faqWa" href="https://wa.me/971581320909?text=Hi%2C%20I%20have%20a%20question%20about%20the%20Desert%20Safari%20Dubai%20in%2099%20AED" target="_blank" rel="noopener" aria-label="Ask us on WhatsApp"><svg class="i" aria-hidden="true"><use href="#i-whatsapp"/></svg><span class="w-l">Ask on WhatsApp</span><span class="w-s">Ask us</span></a>
       </div>
       <div class="faq__list tfaq" id="tFaq"></div>
