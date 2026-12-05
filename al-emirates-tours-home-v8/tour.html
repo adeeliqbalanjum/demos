@@ -80,7 +80,9 @@
     <div class="binc" id="buyIncBox"><p class="blabel" id="buyIncLabel">What's included</p><ul id="buyInc"></ul><a class="binc__more" id="buyMore" href="#included"><span id="buyMoreText">See full package details</span><i><svg class="i" aria-hidden="true"><use href="#i-chevron-right"/></svg></i></a></div>
     <!-- 4 Dec 2026 (client, the tickets form): a box to choose the kind of ticket, above the calendar. Its options are a list on the
          product (in WordPress: a field of the ticket product, so the company adds or changes them); a product without options has no box. -->
-    <label class="bfield btype" id="buyType" hidden><span class="btype__v"><span class="blabel">Ticket type</span></span><select id="buyTypeSel" aria-label="Ticket type"></select><svg class="i btype__c" aria-hidden="true"><use href="#i-chevron-down"/></svg></label>
+    <!-- 5 Dec 2026 (client, tickets round 2): no drop-down any more (the phone opened its own dark list). The ticket options are
+         cards on the page, each with its own price, in the look of the package cards; the chosen one sets the price of the form. -->
+    <div class="btypes" id="buyType" hidden><p class="blabel">Ticket type</p><div class="pkgs" id="buyTypeList" role="radiogroup" aria-label="Ticket type"></div></div>
     <div class="bfield bdate">
       <span class="bdate__v"><span class="blabel" id="buyDateLabel">Date</span><b><svg class="i" aria-hidden="true"><use href="#i-calendar-days"/></svg><span id="buyDateText"></span><svg class="i bdate__c" aria-hidden="true"><use href="#i-chevron-down"/></svg></b><small class="bdate__t" id="buyDateTime" hidden><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg><span id="buyDateTimeText"></span></small></span>
       <input type="date" id="buyDate" aria-label="Date of the tour">
@@ -112,11 +114,12 @@
       <label class="bswitch" id="buySwitch"><span class="bswitch__ph" aria-hidden="true"><img src="shared/img/tour-x-buggy-4-s.jpg" alt="" width="168" height="168"><img src="shared/img/tour-x-quad-s.jpg" alt="" width="168" height="168"><img src="shared/img/tour-x-falcon-s.jpg" alt="" width="168" height="168"></span><span class="bswitch__t"><b>Add-ons</b><small id="buyAddSub">Quad bike, buggy, dirt bike, falcon photo</small></span><input type="checkbox" id="buyAddon" role="switch" aria-label="Show the add-ons" aria-controls="buyXs"><i class="bswitch__k" aria-hidden="true"></i></label>
       <div class="bxs" id="buyXs" hidden></div>
     </div>
-    <!-- 4 Dec 2026 (client): the add-on of the tickets form: Private Transfer. A switch, and behind it one selection box with the
-         vehicles of the fleet. No pictures and no counters here, on the client's word. -->
+    <!-- 4 Dec 2026 (client): the add-on of the tickets form: Private Transfer, behind a switch.
+         5 Dec 2026 (client, round 2): the drop-down is gone. The vehicles come one under the other as cards with a picture, the
+         name and the price (his reference: the add-on rows of the safari form). tour.js draws them. -->
     <div class="badd" id="buyTr" hidden>
       <label class="bswitch" id="buyTrSwitch"><span class="bswitch__ico" aria-hidden="true"><svg class="i"><use href="#i-car"/></svg></span><span class="bswitch__t"><b>Private Transfer</b><small id="buyTrSub">A private vehicle from our fleet, for your group only</small></span><input type="checkbox" id="buyTrOn" role="switch" aria-label="Add a private transfer" aria-controls="buyTrBox"><i class="bswitch__k" aria-hidden="true"></i></label>
-      <label class="bfield btype" id="buyTrBox" hidden><span class="btype__v"><span class="blabel">Vehicle</span></span><select id="buyTrSel" aria-label="Vehicle for the private transfer"></select><svg class="i btype__c" aria-hidden="true"><use href="#i-chevron-down"/></svg></label>
+      <div class="bvehs" id="buyTrBox" hidden><p class="blabel" id="buyTrLabel">Choose your vehicle</p><div class="bvehs__list" id="buyTrList" role="group" aria-labelledby="buyTrLabel"></div><button type="button" class="bvehs__more" id="buyTrMore" aria-controls="buyTrList" hidden></button></div>
     </div>
     <div class="bpay" id="buyPay" hidden><p class="blabel">Payment</p><div class="bpay__list" id="buyPayList" role="radiogroup" aria-label="How you would like to pay"></div></div>
     <div class="bgrand" id="buyGrand" aria-live="polite" hidden>
@@ -175,6 +178,18 @@
       <p class="eyebrow" id="knowEb">Good to know</p>
       <h2 class="h2" id="knowH">Before you go.</h2>
       <ul class="tknow" id="tKnow"></ul>
+    </section>
+
+    <!-- 5 Dec 2026 (client, tickets round 2): the place of the product on Google Maps, with its own tab. The place is a field of
+         the product (in WordPress: a field of the ticket product); tour.js fills it, a product without a place has no map. -->
+    <section class="tsec" id="map" hidden>
+      <p class="eyebrow">Google Maps</p>
+      <h2 class="h2">Where it is.</h2>
+      <div class="tmap">
+        <div class="tmap__a"><i class="ic"><svg class="i" aria-hidden="true"><use href="#i-map-pin"/></svg></i><p><b id="mapName"></b><span id="mapAddr"></span><small id="mapHow"></small></p>
+          <a class="btn btn--ghost btn--s" id="mapOpen" href="#" target="_blank" rel="noopener"><span>Open in Google Maps</span><svg class="i" aria-hidden="true"><use href="#i-external-link"/></svg></a></div>
+        <div class="tmap__f" id="mapFrame"></div>
+      </div>
     </section>
 
     <section class="tsec" id="questions">

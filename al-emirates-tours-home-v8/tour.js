@@ -132,13 +132,27 @@ function PKGS_SLUGS() { return PKGS.map((p) => p.slug); }                       
       The company has sent the three names for Burj Khalifa and no prices yet, so all three count with the price of the live form;
    4. one add-on, Private Transfer: a switch and one selection box with the vehicles of the fleet (FLEET);
    5. the parts of the page and their tabs: Overview, Highlights, Inclusions & Exclusions, Know Before You Go, FAQs, Reviews.
+   ROUND 2 (5 Dec 2026, the client's second list for this form):
+   a. no drop-downs (the phone opened its own dark list): the ticket options are cards, each with its own price, and the vehicles of
+      the Private Transfer are cards with a picture, the name and the price, one under the other;
+   b. ONE product, several ticket options, each with its own price: ['Prime', adult, child]. The chosen one sets the price;
+   c. the price of the Private Transfer is set PER PRODUCT ("fleet" on the product) and may differ PER TICKET OPTION (the fourth
+      entry of an option: { '7 Seater': 100 }). Order of reading: the option, then the product, then the fleet list;
+   d. the fact reads "Mobile Voucher with QR Code";
+   e. a part "Google Maps" with its tab: the place of the product ("map" on the product; in WordPress a field of the product).
+   The time slots stay as they are on the page: in WordPress they are ticked per product from a generated list (30 or 60 minutes).
    CONTENT of the Burj Khalifa page: every line is from the company's own page /to_book/burj-khalifa-at-the-top-tickets/ as read
    on 4 Dec 2026 (its text, "Important Information", "Cancellation Policy", "Child Policy", "How to Reach"), shortened, nothing
    added. The questions are worded here; their answers are those lines. */
 const TKT = !RICH && T.cat === 'tickets' && !!FM && !FM.none && GUESTS;
 const TICKETS = {
   'burj-khalifa-at-the-top-tickets': {
-    types: [['Prime'], ['Non-Prime'], ['Standard']],
+    /* Standard = the price of the live form (AED 199). THE PRICES OF PRIME AND NON-PRIME ARE EXAMPLES: the company has sent the
+       names and no prices. The transfer of the Prime ticket at AED 100 for the 7 Seater is the company's own example of 5 Dec 2026
+       ("Standard + Private Transfer = 200, Prime + Private Transfer = 100"). */
+    types: [['Standard'], ['Prime', 279, 279, { '7 Seater': 100 }], ['Non-Prime', 229, 229]],
+    // the place: the address of the tower; the way in and the metro line are from the company's page ("How to Reach")
+    map: { q: 'Burj Khalifa', name: 'Burj Khalifa, At the Top', addr: '1 Sheikh Mohammed bin Rashid Boulevard, Downtown Dubai', how: 'The way in is through Dubai Mall. By metro: the Red Line to Burj Khalifa / Dubai Mall station.' },
     more: 'Ride the fastest double-deck elevator to the observation decks on the 124th and 125th floors, look out over the Arabian Gulf and the city through high-power telescopes, then walk on through Dubai Mall to the Dubai Fountain show.',
     hl: ['The world\'s tallest building: 829.8 metres and 160 floors', 'The high-speed elevator, climbing at 10 metres per second', 'A short multimedia presentation on the history of Dubai and the Burj Khalifa', 'Level 124: views of the Arabian Gulf and high-power telescopes on the city\'s landmarks', 'Level 125: the open-air terrace and observation deck, with Arab art and culture', 'Dubai Mall and the Dubai Fountain show at the foot of the tower'],
     inc: ['Entry to At the Top, the 124th and 125th floors', 'Skip-the-line ticket for your date and time slot', 'The ride in the high-speed elevator', 'The multimedia presentation on Dubai and the Burj Khalifa', 'High-power telescopes on the observation deck'],
@@ -166,11 +180,20 @@ const TK = TKT ? TICKETS[THIS] || {} : {};
    30 Nov 2026), the only transfer price the site shows per vehicle. The company has to confirm the price of a transfer to a
    ticket venue; in WordPress the list is the transport products themselves, so a new vehicle appears here by itself. */
 const FLEET = [['7 Seater', 200], ['Fortuner', 300], ['Lexus', 350], ['Nissan Patrol', 399], ['Luxury GMC', 400], ['Land Cruiser', 400], ['15 Seater Coach', 450], ['Prado', 500], ['Mercedes Benz Viano', 500], ['28 Seater Coaster', 900], ['37 Seater Coach', 1200], ['53 Seater Coach', 1800]];
-let TYPE = 0, trOn = false, TR = -1, HL = [];
+/* 5 Dec 2026 (client): each vehicle is a card with its picture. FLEETPIC = the company's own product picture of the vehicle (all
+   twelve are in this folder since 5 Dec 2026). A vehicle without one shows a drawn tile (car or coach) until its picture is here;
+   in WordPress the card takes the picture of the transport product itself. */
+const FLEETPIC = { Fortuner: 'img/aet-t-private-city-tour-by-fortuner.jpg', '7 Seater': 'img/fleet-7-seater.jpg', Lexus: 'img/fleet-lexus.jpg', 'Nissan Patrol': 'img/fleet-nissan-patrol.jpg', 'Luxury GMC': 'img/fleet-luxury-gmc.jpg', 'Land Cruiser': 'img/fleet-land-cruiser.jpg', '15 Seater Coach': 'img/fleet-15-seater-coach.jpg', Prado: 'img/fleet-prado.jpg', 'Mercedes Benz Viano': 'img/fleet-mercedes-benz-viano.jpg', '28 Seater Coaster': 'img/fleet-28-seater-coaster.jpg', '37 Seater Coach': 'img/fleet-37-seater-coach.jpg', '53 Seater Coach': 'img/fleet-53-seater-coach.jpg' };   // 5 Dec 2026: the eleven fleet-*.jpg are the company's own product pictures (300 px copies), taken from alemiratestours.com on Adeel's OK
+const VSHOW = 4;                                     // the first four vehicles show at once, a button opens the rest
+let TYPE = 0, trOn = false, TR = -1, HL = [], trAll = false;
 const typeOf = () => (TK.types ? TK.types[TYPE] : null);
 const PA = () => { const o = typeOf(); return o && o[1] != null ? o[1] : FL[iAdult][1]; };                       // the adult price: of the ticket type when it has one, else of the form
 const PC = () => { const o = typeOf(); return o && o[2] != null ? o[2] : iChild > -1 ? FL[iChild][1] : PA(); };
-const trOf = () => (TKT && trOn && TR > -1 ? FLEET[TR] : null);
+// the price of a transfer: of the ticket option when it has its own, else of the product, else of the fleet list
+const trPrice = (i) => { const n = FLEET[i][0], o = typeOf(), a = o && o[3] ? o[3][n] : null, b = TK.fleet ? TK.fleet[n] : null; return a != null ? a : b != null ? b : FLEET[i][1]; };
+const trOf = () => (TKT && trOn && TR > -1 ? [FLEET[TR][0], trPrice(TR)] : null);
+// the place for the map: the product's own, else its name without the word "Tickets" (Google finds the venues by their names)
+const MAP = TKT ? TK.map || { q: T.name.replace(/\s+tickets?\b/ig, '').replace(/\s+/g, ' ').trim() + ', ' + T.place, name: T.name.replace(/\s+tickets?\b/ig, '').trim(), addr: T.place } : null;
 if (!RICH) {
   const own = PG.big || (T.img ? T.img.replace(/^shared\//, '') : null), dubai = T.place === 'Dubai', n = T.name;
   const pool = T.cat === 'safari' && dubai ? [['img/v8-hero-desert.jpg', 'The red dunes outside Dubai'], ['img/tour-safari-2.jpg', 'Off-road in a 4x4']].concat(/morning|sunrise/i.test(n) ? [] : [['img/v8-film-sunset.jpg', 'Sunset in the desert']])
@@ -185,7 +208,7 @@ if (!RICH) {
   HIGHLIGHTS = []; INCLUDED = PG.inc || []; EXCLUDED = PG.exc || []; ADDONS = []; KNOW = []; GUIDE = [];
   QA = A.FAQS;                                       // the four questions of the home page: they hold for every booking
   if (TKT) {                                         // the tickets form (4 Dec 2026): the four facts the client marked, and the six parts of the page
-    FACTS = [['zap', 'Booking', 'Instant Confirmation'], ['map-pin', 'Place', T.place], ['banknote', 'Price', 'Per person'], ['globe', 'Language', 'English'], ['smartphone', 'Ticket', 'Mobile Voucher Accepted'], ['ban', 'Cancellation', 'Non-refundable']];
+    FACTS = [['zap', 'Booking', 'Instant Confirmation'], ['map-pin', 'Place', T.place], ['banknote', 'Price', 'Per person'], ['globe', 'Language', 'English'], ['smartphone', 'Ticket', 'Mobile Voucher with QR Code'], ['ban', 'Cancellation', 'Non-refundable']];
     HL = TK.hl || (PG.k === 'h' ? PG.inc || [] : []); INCLUDED = TK.inc || (PG.k === 'h' ? [] : PG.inc || []); EXCLUDED = TK.exc || PG.exc || []; KNOW = TK.know || []; if (TK.qa) QA = TK.qa; }
   const same = TOURS.filter((t) => t.cat === T.cat && t.slug !== THIS), near = (t) => (t.img ? 0 : 2) + (t.place === T.place ? 0 : 1);
   ALSO = same.slice().sort((a, b) => near(a) - near(b)).slice(0, 4).map((t) => t.slug);
@@ -313,11 +336,13 @@ if (TKT) {
     if (dd) { const p = dd.dataset.day.split('-').map(Number); A.set({ date: new Date(p[0], p[1] - 1, p[2]) }); const f = $('[data-day="' + dd.dataset.day + '"]', cal); if (f) f.focus({ preventScroll: true }); return; }
     if (e.target.closest('[data-caldone]')) { calSet(false); calBtn.focus({ preventScroll: true }); } });
   cal.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); calSet(false); calBtn.focus({ preventScroll: true }); } });
-  if (TK.types) { const s = $('#buyTypeSel'); $('#buyType').hidden = false; s.innerHTML = TK.types.map((o, i) => '<option value="' + i + '">' + esc(o[0]) + '</option>').join(''); s.addEventListener('change', () => { TYPE = +s.value; A.set({}); }); }
-  const trSel = $('#buyTrSel'), trFill = () => { trSel.innerHTML = '<option value="-1">Choose a vehicle</option>' + FLEET.map((v, i) => '<option value="' + i + '">' + esc(v[0]) + ' · ' + AED(v[1]) + '</option>').join(''); trSel.value = String(TR); };
-  $('#buyTr').hidden = false; trFill(); A.onCurrency(trFill);
-  $('#buyTrOn').addEventListener('change', (e) => { trOn = e.target.checked; if (!trOn) { TR = -1; trSel.value = '-1'; } A.set({}); });
-  trSel.addEventListener('change', () => { TR = +trSel.value; A.set({}); });
+  // 5 Dec 2026 (client): cards instead of the two drop-downs. A ticket option is chosen like a package; a vehicle is chosen by a
+  // tap on its card (a second tap takes it out again). The cards are drawn in the render below, so prices follow the currency.
+  if (TK.types) { $('#buyType').hidden = false; $('#buyTypeList').addEventListener('click', (e) => { const b = e.target.closest('[data-type]'); if (!b) return; TYPE = +b.dataset.type; A.set({}); const f = $('[data-type="' + TYPE + '"]', buy); if (f) f.focus({ preventScroll: true }); }); }
+  $('#buyTr').hidden = false;
+  $('#buyTrOn').addEventListener('change', (e) => { trOn = e.target.checked; if (!trOn) { TR = -1; trAll = false; } A.set({}); });
+  $('#buyTrList').addEventListener('click', (e) => { const b = e.target.closest('[data-veh]'); if (!b) return; const i = +b.dataset.veh; TR = TR === i ? -1 : i; A.set({}); const f = $('[data-veh="' + i + '"]', buy); if (f) f.focus({ preventScroll: true }); });
+  $('#buyTrMore').addEventListener('click', () => { trAll = !trAll; A.set({}); const f = trAll ? $('[data-veh="' + VSHOW + '"]', buy) : $('#buyTrMore'); if (f) f.focus({ preventScroll: true }); });
 }
 const rowHTML = (kind, i, label, price, q, max) => '<div class="bline' + (q ? ' is-on' : '') + '"><span class="bline__t"><b>' + esc(short(label)) + '</b><small>' + (price ? AED(price) : 'Free') + (hint(label) ? ' · ' + esc(hint(label)) : '') + '</small></span><span class="ctl"><button type="button" data-' + kind + '="' + i + '" data-by="-1" aria-label="Fewer: ' + esc(short(label)) + '"' + (q ? '' : ' disabled') + '>' + ICO('minus') + '</button><b>' + q + '</b><button type="button" class="plus" data-' + kind + '="' + i + '" data-by="1" aria-label="More: ' + esc(short(label)) + '"' + (q >= max ? ' disabled' : '') + '>' + ICO('plus') + '</button></span></div>';
 A.onRender((S, t) => { const pk = pkgOf(t.slug); if (HASPK ? !pk : t.slug !== THIS) return;       // the reserve panel may hold another tour for a moment
@@ -359,6 +384,10 @@ A.onRender((S, t) => { const pk = pkgOf(t.slug); if (HASPK ? !pk : t.slug !== TH
   if (TKT) { const tr = trOf(), other = A.cur !== 'AED';                                // tickets: the date box with its time, the calendar, the transfer and its box
     $('#buyDateTime').hidden = TIMES.length < 2; $('#buyDateTimeText').textContent = TIMES[TI] || '';
     if (calOn && A.iso(d) !== calFor) calM = new Date(d.getFullYear(), d.getMonth(), 1); calFor = A.iso(d); calDraw();
+    if (TK.types) $('#buyTypeList').innerHTML = TK.types.map((o, i) => { const on = i === TYPE, a = o[1] != null ? o[1] : FL[iAdult][1], c = o[2] != null ? o[2] : iChild > -1 ? FL[iChild][1] : a; return '<button type="button" class="pkg' + (on ? ' is-on' : '') + '" role="radio" aria-checked="' + on + '" data-type="' + i + '"><small>' + esc(o[0]) + '</small><b>' + AED(a) + '</b><span>' + (a === c ? 'per person' : 'adult · child ' + AED(c)) + '</span></button>'; }).join('');
+    const open = trAll || TR >= VSHOW;                 // a chosen vehicle from the rest keeps the whole list open
+    $('#buyTrList').innerHTML = FLEET.map((v, i) => { const on = i === TR, pic = FLEETPIC[v[0]]; return '<button type="button" class="bveh' + (on ? ' is-on' : '') + '" data-veh="' + i + '" aria-pressed="' + on + '"' + (i >= VSHOW && !open ? ' hidden' : '') + '><span class="bveh__ph">' + (pic ? '<img src="' + P(pic) + '" alt="" width="144" height="108" loading="lazy">' : ICO(/coach|coaster/i.test(v[0]) ? 'bus' : 'car')) + '</span><span class="bveh__t"><b>' + esc(v[0]) + '</b><small><em>' + AED(trPrice(i)) + '</em> · per vehicle</small></span><i class="bveh__k" aria-hidden="true">' + ICO('check') + '</i></button>'; }).join('');
+    $('#buyTrMore').hidden = FLEET.length <= VSHOW || TR >= VSHOW; $('#buyTrMore').textContent = open ? 'Show fewer vehicles' : 'Show all ' + FLEET.length + ' vehicles'; $('#buyTrMore').setAttribute('aria-expanded', String(open));
     $('#buyTrOn').checked = trOn; $('#buyTrBox').hidden = !trOn; $('#buyTrSwitch').classList.toggle('is-open', trOn); $('#buyTrSub').innerHTML = tr ? '<em>' + esc(tr[0]) + ' · ' + AED(tr[1]) + '</em>' : 'A private vehicle from our fleet, for your group only';
     $('#buyGrand').hidden = !tr; if (tr) { $('#gTourL').textContent = 'Tickets'; $('#gTour').textContent = AED(A.total() - tr[1]); $('#gAddL').textContent = 'Private transfer'; $('#gAdd').textContent = AED(tr[1]); $('#gAddList').textContent = tr[0]; $('#gTotal').textContent = AED(A.total());
       $('#gNote').hidden = !other; $('#gNote').textContent = other ? 'You pay ' + A.AEDS(A.total()) + ' in UAE Dirham' : ''; } }
@@ -407,15 +436,20 @@ if (!RICH) { const hl = PG.k === 'h' && !TKT; $('#incEb').textContent = hl ? 'On
 if (TKT) {                                          // the tickets page: the names of its parts are the client's (4 Dec 2026)
   $('#incEb').textContent = 'Inclusions & Exclusions'; $('#incH').innerHTML = EXCLUDED.length ? 'What the ticket includes, <span class="soft">and what it does not.</span>' : 'What the ticket includes.';
   $('#knowEb').textContent = 'Know before you go'; $('#knowH').textContent = 'What to know before your visit.'; $('#faqEb').textContent = 'FAQs';
-  if (TK.more) $('#aboutLede').insertAdjacentHTML('afterend', '<p class="lede">' + esc(TK.more) + '</p>'); }
+  if (TK.more) $('#aboutLede').insertAdjacentHTML('afterend', '<p class="lede">' + esc(TK.more) + '</p>');
+  // 5 Dec 2026 (client): the place on Google Maps. The frame is Google's own embed of a search for the place (no key); it loads
+  // when the visitor comes near it. The button opens the same place in Google Maps.
+  if (MAP) { const q = encodeURIComponent(MAP.q); $('#map').hidden = false; $('#mapName').textContent = MAP.name; $('#mapAddr').textContent = MAP.addr || ''; $('#mapHow').textContent = MAP.how || ''; $('#mapHow').hidden = !MAP.how;
+    $('#mapOpen').href = 'https://www.google.com/maps/search/?api=1&query=' + q;
+    $('#mapFrame').innerHTML = '<iframe title="' + esc(MAP.name) + ' on Google Maps" src="https://www.google.com/maps?q=' + q + '&z=15&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>'; } }
 const faq = $('#tFaq'); faq.innerHTML = QA.map(([q, a]) => '<details><summary>' + esc(q) + '<i></i></summary><p>' + esc(a) + '</p></details>').join('');
 const fAll = $$('details', faq); fAll.forEach((d) => d.addEventListener('toggle', () => { if (d.open) fAll.forEach((o) => { if (o !== d) o.open = false; }); }));
 $('#tGuide').innerHTML = GUIDE.map(([h, p, list]) => '<h3>' + esc(h) + '</h3>' + (p ? '<p>' + esc(p) + '</p>' : '') + (list ? '<ul>' + list.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '')).join('');
 
 /* ---------- "on this page": chips that jump to a part and show where you are ---------- */
 /* 4 Dec 2026 (client, tickets): six tabs, each scrolls to its part: Overview, Highlights, Inclusions & Exclusions, Know Before You Go,
-   FAQs, Reviews (in the order of the page). A part without content has no tab. */
-const PARTS = (TKT ? [['about', 'Overview'], ['highlights', 'Highlights'], ['included', 'Inclusions & Exclusions'], ['know', 'Know Before You Go'], ['questions', 'FAQs'], ['proof', 'Reviews']] : [['about', 'Overview'], ['evening', 'Hour by hour'], ['included', !RICH && PG.k === 'h' ? 'Highlights' : 'Included'], ['addons', 'Add-ons'], ['know', 'Good to know'], ['questions', 'Questions'], ['proof', 'Reviews']]).filter(([id]) => { const el = document.getElementById(id); return el && !el.hidden; });
+   FAQs, Reviews (in the order of the page). A part without content has no tab. 5 Dec 2026: a seventh, Google Maps. */
+const PARTS = (TKT ? [['about', 'Overview'], ['highlights', 'Highlights'], ['included', 'Inclusions & Exclusions'], ['know', 'Know Before You Go'], ['map', 'Google Maps'], ['questions', 'FAQs'], ['proof', 'Reviews']] : [['about', 'Overview'], ['evening', 'Hour by hour'], ['included', !RICH && PG.k === 'h' ? 'Highlights' : 'Included'], ['addons', 'Add-ons'], ['know', 'Good to know'], ['questions', 'Questions'], ['proof', 'Reviews']]).filter(([id]) => { const el = document.getElementById(id); return el && !el.hidden; });
 const tNav = $('#tNav'); tNav.innerHTML = PARTS.map(([id, l], i) => '<a class="chip' + (i ? '' : ' is-on') + '" href="#' + id + '" data-part="' + id + '">' + l + '</a>').join('');
 (function () { const chips = $$('.chip', tNav), seen = new Map();
   const io = new IntersectionObserver((es) => { es.forEach((e) => seen.set(e.target.id, e.isIntersecting)); const cur = PARTS.map((p) => p[0]).filter((id) => seen.get(id))[0]; if (!cur) return; chips.forEach((c) => c.classList.toggle('is-on', c.dataset.part === cur));
