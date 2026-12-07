@@ -365,3 +365,15 @@ body.lb-open .sticky{display:none}
 @media (max-width:640px){.tmap__a{flex-wrap:wrap}.tmap__a .btn{width:100%}}
 @media (min-width:1000px) and (max-height:820px){.bveh__ph{width:60px;height:45px}.btypes .pkg{padding:9px 4px 8px}}
 @media (max-width:359px){.bveh{gap:9px;padding-right:10px}.bveh__ph{width:60px;height:45px}.bveh__t b{font-size:13.5px}}
+/* ---------- THE TICKETS FORM, ROUND 3 (7 Dec 2026, client): any number of ticket options, and the note of the settings preview ----------
+   The options are settings of the product now (shared/tickets.js): two or three stand in one row, four in two rows of two, five
+   and more in rows of three (two on a narrow phone). A long name wraps inside its card. */
+.btypes .pkg small{overflow-wrap:anywhere;padding-inline:2px}
+.btypes .pkgs[data-n="4"]{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr))}
+.btypes .pkgs:not([data-n="2"]):not([data-n="3"]):not([data-n="4"]){grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:420px){.btypes .pkgs:not([data-n="2"]):not([data-n="3"]):not([data-n="4"]){grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* shown only while the page draws settings saved on the product settings preview (this browser) */
+.bps{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;margin:0;padding:9px 12px;border-radius:12px;border:1px dashed var(--orange);background:var(--orange-s);font-family:Inter,system-ui,sans-serif;font-size:12px;line-height:1.4;color:var(--navy)}
+.bps__a{display:flex;align-items:center;gap:12px;flex:none}
+.bps a,.bps button{font:inherit;font-weight:700;color:var(--navy);text-decoration:underline;text-underline-offset:2px;background:none;border:0;padding:4px 0;cursor:pointer}
+.bps a:focus-visible,.bps button:focus-visible{outline:2px solid var(--navy);outline-offset:2px}

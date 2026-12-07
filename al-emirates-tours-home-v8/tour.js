@@ -118,7 +118,12 @@ const iAdult = FL.findIndex((x) => /^adult/i.test(x[0])), iChild = FL.findIndex(
 const OTHER = FL.map((x, i) => i).filter((i) => i !== iAdult && i !== iChild), GUESTS = iAdult > -1;
 const LQ = FL.map(() => 0), XQ = FX.map(() => 0); let TI = 0;
 if (FM && !FM.none && !GUESTS && OTHER.length) LQ[OTHER[0]] = 1;                       // a form without adults starts with one of its first line
-const TIMES = FM && FM.t ? FM.t.filter((x) => FM.t.length > 1 || !/^12:00 (AM|PM)$/.test(x)) : [];   // a lone "12:00" on the live form is a filler, not a time
+/* 7 Dec 2026 (client, tickets round 3): the ticket options, the time slots, the Private Transfer prices and the place of a ticket
+   product are SETTINGS of the product (shared/tickets.js), as they will be fields of the product in WordPress. PS = settings saved
+   on the product settings preview (product-settings.html) in this browser; without them the product shows its starting values. */
+const TS = window.AET_TICKETS, TKT = !RICH && T.cat === 'tickets' && !!FM && !FM.none && GUESTS;
+const PS = TKT ? TS.load(THIS) : null, CFG = TKT ? TS.toPage(PS || TS.defaults(THIS)) : null;
+const TIMES = PS ? CFG.times : FM && FM.t ? FM.t.filter((x) => FM.t.length > 1 || !/^12:00 (AM|PM)$/.test(x)) : [];   // a lone "12:00" on the live form is a filler, not a time
 const short = (s) => s.replace(/\s*\((Max[^)]*|Maximum[^)]*|[0-9+ -]+years)\)/i, '');
 const hint = (s) => { const m = s.match(/\((Max[^)]*|Maximum[^)]*|[0-9+ -]+years)\)/i); return m ? m[1].replace(/^Maximum /i, 'max ').replace(/^Max /i, 'max ').replace(/-/g, ' to ') : ''; };
 function PKGS_SLUGS() { return PKGS.map((p) => p.slug); }                             // the pages that carry the package card
@@ -144,15 +149,10 @@ function PKGS_SLUGS() { return PKGS.map((p) => p.slug); }                       
    CONTENT of the Burj Khalifa page: every line is from the company's own page /to_book/burj-khalifa-at-the-top-tickets/ as read
    on 4 Dec 2026 (its text, "Important Information", "Cancellation Policy", "Child Policy", "How to Reach"), shortened, nothing
    added. The questions are worded here; their answers are those lines. */
-const TKT = !RICH && T.cat === 'tickets' && !!FM && !FM.none && GUESTS;
 const TICKETS = {
   'burj-khalifa-at-the-top-tickets': {
-    /* Standard = the price of the live form (AED 199). THE PRICES OF PRIME AND NON-PRIME ARE EXAMPLES: the company has sent the
-       names and no prices. The transfer of the Prime ticket at AED 100 for the 7 Seater is the company's own example of 5 Dec 2026
-       ("Standard + Private Transfer = 200, Prime + Private Transfer = 100"). */
-    types: [['Standard'], ['Prime', 279, 279, { '7 Seater': 100 }], ['Non-Prime', 229, 229]],
-    // the place: the address of the tower; the way in and the metro line are from the company's page ("How to Reach")
-    map: { q: 'Burj Khalifa', name: 'Burj Khalifa, At the Top', addr: '1 Sheikh Mohammed bin Rashid Boulevard, Downtown Dubai', how: 'The way in is through Dubai Mall. By metro: the Red Line to Burj Khalifa / Dubai Mall station.' },
+    /* 7 Dec 2026: the ticket options with their prices and the place moved to the product's settings (shared/tickets.js). Here stay
+       the texts of the page. */
     more: 'Ride the fastest double-deck elevator to the observation decks on the 124th and 125th floors, look out over the Arabian Gulf and the city through high-power telescopes, then walk on through Dubai Mall to the Dubai Fountain show.',
     hl: ['The world\'s tallest building: 829.8 metres and 160 floors', 'The high-speed elevator, climbing at 10 metres per second', 'A short multimedia presentation on the history of Dubai and the Burj Khalifa', 'Level 124: views of the Arabian Gulf and high-power telescopes on the city\'s landmarks', 'Level 125: the open-air terrace and observation deck, with Arab art and culture', 'Dubai Mall and the Dubai Fountain show at the foot of the tower'],
     inc: ['Entry to At the Top, the 124th and 125th floors', 'Skip-the-line ticket for your date and time slot', 'The ride in the high-speed elevator', 'The multimedia presentation on Dubai and the Burj Khalifa', 'High-power telescopes on the observation deck'],
@@ -174,19 +174,21 @@ const TICKETS = {
     ],
   },
 };
-const TK = TKT ? TICKETS[THIS] || {} : {};
+// the texts of the page, and over them the settings: types (always one or more: [name, adult, child, { vehicle: price }]), fleet
+// (the product's price per vehicle), off (vehicles not offered), noTr (no transfer on this product), map (only when saved or set)
+const TK = TKT ? Object.assign({}, TICKETS[THIS] || {}, { types: CFG.types, fleet: CFG.fleet, off: CFG.off, noTr: CFG.noTr }, PS || (TS.PRODUCTS[THIS] || {}).map ? { map: CFG.map } : {}) : {};
+const MANY = TKT && TK.types.length > 1;            // a choice is shown only when the product has two or more ticket options
 /* The fleet for the Private Transfer: the twelve vehicles of the company's private tours (the "Private City Tour by ..." products).
    THE PRICE IS A STAND-IN: it is the "DXB Airport Transfer" line of each vehicle's own booking form on the live site (read
    30 Nov 2026), the only transfer price the site shows per vehicle. The company has to confirm the price of a transfer to a
    ticket venue; in WordPress the list is the transport products themselves, so a new vehicle appears here by itself. */
-const FLEET = [['7 Seater', 200], ['Fortuner', 300], ['Lexus', 350], ['Nissan Patrol', 399], ['Luxury GMC', 400], ['Land Cruiser', 400], ['15 Seater Coach', 450], ['Prado', 500], ['Mercedes Benz Viano', 500], ['28 Seater Coaster', 900], ['37 Seater Coach', 1200], ['53 Seater Coach', 1800]];
-/* 5 Dec 2026 (client): each vehicle is a card with its picture. FLEETPIC = the company's own product picture of the vehicle (all
-   twelve are in this folder since 5 Dec 2026). A vehicle without one shows a drawn tile (car or coach) until its picture is here;
-   in WordPress the card takes the picture of the transport product itself. */
-const FLEETPIC = { Fortuner: 'img/aet-t-private-city-tour-by-fortuner.jpg', '7 Seater': 'img/fleet-7-seater.jpg', Lexus: 'img/fleet-lexus.jpg', 'Nissan Patrol': 'img/fleet-nissan-patrol.jpg', 'Luxury GMC': 'img/fleet-luxury-gmc.jpg', 'Land Cruiser': 'img/fleet-land-cruiser.jpg', '15 Seater Coach': 'img/fleet-15-seater-coach.jpg', Prado: 'img/fleet-prado.jpg', 'Mercedes Benz Viano': 'img/fleet-mercedes-benz-viano.jpg', '28 Seater Coaster': 'img/fleet-28-seater-coaster.jpg', '37 Seater Coach': 'img/fleet-37-seater-coach.jpg', '53 Seater Coach': 'img/fleet-53-seater-coach.jpg' };   // 5 Dec 2026: the eleven fleet-*.jpg are the company's own product pictures (300 px copies), taken from alemiratestours.com on Adeel's OK
+const FLEET = TKT ? TS.FLEET.filter((v) => TK.off.indexOf(v[0]) < 0) : TS.FLEET;   // 7 Dec 2026: the list and the pictures live in shared/tickets.js; a vehicle switched off on the product is left out
+/* 5 Dec 2026 (client): each vehicle is a card with its picture = the company's own product picture of the vehicle (all twelve are
+   in shared/img since 5 Dec 2026); in WordPress the card takes the picture of the transport product itself. */
+const FLEETPIC = TS.PICS;
 const VSHOW = 4;                                     // the first four vehicles show at once, a button opens the rest
 let TYPE = 0, trOn = false, TR = -1, HL = [], trAll = false;
-const typeOf = () => (TK.types ? TK.types[TYPE] : null);
+const typeOf = () => (TKT ? TK.types[TYPE] : null);
 const PA = () => { const o = typeOf(); return o && o[1] != null ? o[1] : FL[iAdult][1]; };                       // the adult price: of the ticket type when it has one, else of the form
 const PC = () => { const o = typeOf(); return o && o[2] != null ? o[2] : iChild > -1 ? FL[iChild][1] : PA(); };
 // the price of a transfer: of the ticket option when it has its own, else of the product, else of the fleet list
@@ -247,10 +249,11 @@ $('#tName').textContent = NAME; $('#crumbName').textContent = NAME; document.tit
 $('#crumbCat').textContent = KIND[0]; $('#crumbCat').href = A.catPage(T.cat); $('#rowUnit').textContent = 'from, ' + T.unit;
 $('#tLabels').innerHTML = T.labels.map((k) => '<span class="lab lab--' + k + '">' + ICO(LABELS[k][1]) + LABELS[k][0] + '</span>').join('') + (T.save ? '<span class="lab lab--save">' + ICO('badge-percent') + 'Save ' + T.save + '%</span>' : '') + '<span class="lab lab--place">' + ICO('map-pin') + esc(T.place) + '</span>';
 $('#tFacts').innerHTML = FACTS.map(([ic, s, b]) => '<li class="tfact"><i class="ic">' + ICO(ic) + '</i><span><small>' + s + '</small><b>' + b + '</b></span></li>').join('');
-$('#rowPrice').innerHTML = money(T.price); $('#rowOld').innerHTML = T.old ? money(T.old) : '';
+const FROM = PS ? Math.min.apply(null, TK.types.map((o) => o[1])) : T.price;   // saved product settings: "from" = the cheapest ticket option
+$('#rowPrice').innerHTML = money(FROM); $('#rowOld').innerHTML = T.old && !PS ? money(T.old) : '';
 $('#buySave').innerHTML = T.save ? '<span class="lab lab--save">' + ICO('badge-percent') + 'Save ' + T.save + '%</span>' : '';
 $('#tHl').innerHTML = HIGHLIGHTS.map((x) => '<li>' + ICO('circle-check') + '<span>' + esc(x) + '</span></li>').join(''); $('#tHl').hidden = !HIGHLIGHTS.length;
-if (!RICH) { $('#aboutEb').textContent = A.CATN[T.cat] || 'Tour'; $('#aboutH').innerHTML = esc(NAME) + ', <span class="soft">from ' + money(T.price) + '.</span>';
+if (!RICH) { $('#aboutEb').textContent = A.CATN[T.cat] || 'Tour'; $('#aboutH').innerHTML = esc(NAME) + ', <span class="soft">from ' + money(FROM) + '.</span>';
   $('#aboutLede').textContent = PG.intro || (NAME + ' with Al Emirates Tours. Reserve in a minute, get your confirmation on WhatsApp.'); }
 $('#tShare').addEventListener('click', async () => { const url = location.href.split('#')[0];
   try { if (navigator.share) { await navigator.share({ title: NAME + ' · Al Emirates Tours', url }); return; } await navigator.clipboard.writeText(url); toast('Link copied. Paste it to share this tour.'); } catch (e) { if (e && e.name !== 'AbortError') toast('Copy the address of this page to share the tour.'); } });
@@ -280,7 +283,7 @@ if (FM && FM.none) {                                                            
     OTHER.forEach((i) => { if (LQ[i]) { sum += LQ[i] * FL[i][1]; parts.push(LQ[i] + ' × ' + short(FL[i][0])); } });
     FX.forEach((x, i) => { if (XQ[i]) { sum += XQ[i] * x[1]; parts.push(XQ[i] + ' × ' + x[0]); } });
     const ty = typeOf(), tr = trOf();                                                  // tickets: the type in the words, the private transfer in the sum
-    return { amount: sum + (tr ? tr[1] : 0), text: (ty ? ty[0] + ' ticket: ' : '') + (parts.join(' + ') || 'Nothing chosen yet') + (tr ? ' + private transfer (' + tr[0] + ')' : ''), time: TIMES.length ? TIMES[TI] : '', noGuests: !GUESTS, adults0: GUESTS && OTHER.some((i) => FL[i][1] > 0),
+    return { amount: sum + (tr ? tr[1] : 0), text: (MANY ? ty[0] + ' ticket: ' : '') + (parts.join(' + ') || 'Nothing chosen yet') + (tr ? ' + private transfer (' + tr[0] + ')' : ''), time: TIMES.length ? TIMES[TI] : '', noGuests: !GUESTS, adults0: GUESTS && OTHER.some((i) => FL[i][1] > 0),
       label: tr ? 'Grand total' : '', parts: tr ? 'Tickets ' + A.AEDS(sum) + ' + private transfer ' + A.AEDS(tr[1]) : '' }; });
 }
 /* ---------- the package card (1 Dec 2026, client): the sum with its lines, and the add-ons ----------
@@ -328,6 +331,9 @@ function calDraw() { if (!TKT || !calOn) return; const d = A.S.date, t0 = A.addD
   if (TIMES.length > 1) h += '<p class="blabel bcal__l">Available times · ' + dayWord(d) + '</p><div class="bcal__slots" role="radiogroup" aria-label="Time">' + TIMES.map((x, i) => '<button type="button" class="tchip' + (i === TI ? ' is-on' : '') + '" role="radio" aria-checked="' + (i === TI) + '" data-ti="' + i + '">' + esc(x) + '</button>').join('') + '</div>';
   cal.innerHTML = h + '<button type="button" class="bcal__done" data-caldone>Done · ' + dayWord(d) + (TIMES.length > 1 ? ', ' + TIMES[TI] : '') + '</button>'; }
 function calSet(on) { calOn = on; cal.hidden = !on; calBtn.setAttribute('aria-expanded', String(on)); $('.bdate', buy).classList.toggle('is-open', on); if (on) { const d = A.S.date; calM = new Date(d.getFullYear(), d.getMonth(), 1); calFor = A.iso(d); calDraw(); } }
+if (PS) {                                           // the page says so when it shows settings saved on the product settings preview
+  $('.tbuy__head', buy).insertAdjacentHTML('beforebegin', '<p class="bps" id="buyPs"><span><b>Preview.</b> This page shows the product settings saved in this browser.</span><span class="bps__a"><a href="product-settings.html?t=' + THIS + '">Edit settings</a><button type="button" id="buyPsReset">Reset</button></span></p>');
+  $('#buyPsReset').addEventListener('click', () => { TS.clear(THIS); location.reload(); }); }
 if (TKT) {
   buyDate.hidden = true; calBtn.hidden = false; $('#buyDateLabel').textContent = TIMES.length > 1 ? 'Date and time' : 'Date';
   calBtn.addEventListener('click', () => calSet(!calOn));
@@ -338,8 +344,8 @@ if (TKT) {
   cal.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); calSet(false); calBtn.focus({ preventScroll: true }); } });
   // 5 Dec 2026 (client): cards instead of the two drop-downs. A ticket option is chosen like a package; a vehicle is chosen by a
   // tap on its card (a second tap takes it out again). The cards are drawn in the render below, so prices follow the currency.
-  if (TK.types) { $('#buyType').hidden = false; $('#buyTypeList').addEventListener('click', (e) => { const b = e.target.closest('[data-type]'); if (!b) return; TYPE = +b.dataset.type; A.set({}); const f = $('[data-type="' + TYPE + '"]', buy); if (f) f.focus({ preventScroll: true }); }); }
-  $('#buyTr').hidden = false;
+  if (MANY) { $('#buyType').hidden = false; $('#buyTypeList').addEventListener('click', (e) => { const b = e.target.closest('[data-type]'); if (!b) return; TYPE = +b.dataset.type; A.set({}); const f = $('[data-type="' + TYPE + '"]', buy); if (f) f.focus({ preventScroll: true }); }); }
+  $('#buyTr').hidden = TK.noTr || !FLEET.length;   // the product may offer no transfer (its settings)
   $('#buyTrOn').addEventListener('change', (e) => { trOn = e.target.checked; if (!trOn) { TR = -1; trAll = false; } A.set({}); });
   $('#buyTrList').addEventListener('click', (e) => { const b = e.target.closest('[data-veh]'); if (!b) return; const i = +b.dataset.veh; TR = TR === i ? -1 : i; A.set({}); const f = $('[data-veh="' + i + '"]', buy); if (f) f.focus({ preventScroll: true }); });
   $('#buyTrMore').addEventListener('click', () => { trAll = !trAll; A.set({}); const f = trAll ? $('[data-veh="' + VSHOW + '"]', buy) : $('#buyTrMore'); if (f) f.focus({ preventScroll: true }); });
@@ -384,14 +390,14 @@ A.onRender((S, t) => { const pk = pkgOf(t.slug); if (HASPK ? !pk : t.slug !== TH
   if (TKT) { const tr = trOf(), other = A.cur !== 'AED';                                // tickets: the date box with its time, the calendar, the transfer and its box
     $('#buyDateTime').hidden = TIMES.length < 2; $('#buyDateTimeText').textContent = TIMES[TI] || '';
     if (calOn && A.iso(d) !== calFor) calM = new Date(d.getFullYear(), d.getMonth(), 1); calFor = A.iso(d); calDraw();
-    if (TK.types) $('#buyTypeList').innerHTML = TK.types.map((o, i) => { const on = i === TYPE, a = o[1] != null ? o[1] : FL[iAdult][1], c = o[2] != null ? o[2] : iChild > -1 ? FL[iChild][1] : a; return '<button type="button" class="pkg' + (on ? ' is-on' : '') + '" role="radio" aria-checked="' + on + '" data-type="' + i + '"><small>' + esc(o[0]) + '</small><b>' + AED(a) + '</b><span>' + (a === c ? 'per person' : 'adult · child ' + AED(c)) + '</span></button>'; }).join('');
+    if (MANY) { $('#buyTypeList').dataset.n = TK.types.length; $('#buyTypeList').innerHTML = TK.types.map((o, i) => { const on = i === TYPE, a = o[1] != null ? o[1] : FL[iAdult][1], c = o[2] != null ? o[2] : iChild > -1 ? FL[iChild][1] : a; return '<button type="button" class="pkg' + (on ? ' is-on' : '') + '" role="radio" aria-checked="' + on + '" data-type="' + i + '"><small>' + esc(o[0]) + '</small><b>' + AED(a) + '</b><span>' + (a === c ? 'per person' : 'adult · child ' + AED(c)) + '</span></button>'; }).join(''); }
     const open = trAll || TR >= VSHOW;                 // a chosen vehicle from the rest keeps the whole list open
     $('#buyTrList').innerHTML = FLEET.map((v, i) => { const on = i === TR, pic = FLEETPIC[v[0]]; return '<button type="button" class="bveh' + (on ? ' is-on' : '') + '" data-veh="' + i + '" aria-pressed="' + on + '"' + (i >= VSHOW && !open ? ' hidden' : '') + '><span class="bveh__ph">' + (pic ? '<img src="' + P(pic) + '" alt="" width="144" height="108" loading="lazy">' : ICO(/coach|coaster/i.test(v[0]) ? 'bus' : 'car')) + '</span><span class="bveh__t"><b>' + esc(v[0]) + '</b><small><em>' + AED(trPrice(i)) + '</em> · per vehicle</small></span><i class="bveh__k" aria-hidden="true">' + ICO('check') + '</i></button>'; }).join('');
     $('#buyTrMore').hidden = FLEET.length <= VSHOW || TR >= VSHOW; $('#buyTrMore').textContent = open ? 'Show fewer vehicles' : 'Show all ' + FLEET.length + ' vehicles'; $('#buyTrMore').setAttribute('aria-expanded', String(open));
     $('#buyTrOn').checked = trOn; $('#buyTrBox').hidden = !trOn; $('#buyTrSwitch').classList.toggle('is-open', trOn); $('#buyTrSub').innerHTML = tr ? '<em>' + esc(tr[0]) + ' · ' + AED(tr[1]) + '</em>' : 'A private vehicle from our fleet, for your group only';
     $('#buyGrand').hidden = !tr; if (tr) { $('#gTourL').textContent = 'Tickets'; $('#gTour').textContent = AED(A.total() - tr[1]); $('#gAddL').textContent = 'Private transfer'; $('#gAdd').textContent = AED(tr[1]); $('#gAddList').textContent = tr[0]; $('#gTotal').textContent = AED(A.total());
       $('#gNote').hidden = !other; $('#gNote').textContent = other ? 'You pay ' + A.AEDS(A.total()) + ' in UAE Dirham' : ''; } }
-  $('#buyWa').href = FM && FM.none ? waLink('Hi, I would like to ask about ' + NAME) : FM ? (function () { const parts = []; if (GUESTS) parts.push(A.gWord()); OTHER.forEach((i) => { if (LQ[i]) parts.push(LQ[i] + ' x ' + short(FL[i][0])); }); FX.forEach((x, i) => { if (XQ[i]) parts.push(XQ[i] + ' x ' + x[0]); }); return waLink('Hi, I would like to book the ' + NAME + '\nDate: ' + WD[d.getDay()] + ', ' + d.getDate() + ' ' + MO[d.getMonth()] + (TIMES.length ? '\nTime: ' + TIMES[TI] : '') + (typeOf() ? '\nTicket type: ' + typeOf()[0] : '') + '\n' + parts.join('\n') + (trOf() ? '\nPrivate transfer: ' + trOf()[0] + ' (' + A.AEDS(trOf()[1]) + ')\nGrand total: ' + A.AEDS(A.total()) : '')); })()
+  $('#buyWa').href = FM && FM.none ? waLink('Hi, I would like to ask about ' + NAME) : FM ? (function () { const parts = []; if (GUESTS) parts.push(A.gWord()); OTHER.forEach((i) => { if (LQ[i]) parts.push(LQ[i] + ' x ' + short(FL[i][0])); }); FX.forEach((x, i) => { if (XQ[i]) parts.push(XQ[i] + ' x ' + x[0]); }); return waLink('Hi, I would like to book the ' + NAME + '\nDate: ' + WD[d.getDay()] + ', ' + d.getDate() + ' ' + MO[d.getMonth()] + (TIMES.length ? '\nTime: ' + TIMES[TI] : '') + (MANY ? '\nTicket type: ' + typeOf()[0] : '') + '\n' + parts.join('\n') + (trOf() ? '\nPrivate transfer: ' + trOf()[0] + ' (' + A.AEDS(trOf()[1]) + ')\nGrand total: ' + A.AEDS(A.total()) : '')); })()
     : waLink('Hi, I would like to book the ' + (own ? NAME : t.name) + '\nDate: ' + WD[d.getDay()] + ', ' + d.getDate() + ' ' + MO[d.getMonth()] + '\nGuests: ' + (k ? k.who : A.gWord()) + (k && k.add ? '\nTour price: ' + A.AEDS(k.tour) + '\nAdd-ons: ' + k.xs.join(', ') + ' = ' + A.AEDS(k.add) + '\nGrand total: ' + A.AEDS(k.amount) : k ? '\nTour price: ' + A.AEDS(k.amount) : '')); });
 buyPkgs.addEventListener('click', (e) => { const b = e.target.closest('[data-pkg]'); if (!b) return; sel = b.dataset.pkg; A.pick(sel); const f = $('[data-pkg="' + sel + '"]', buyPkgs); if (f) f.focus({ preventScroll: true }); });
 buy.addEventListener('click', (e) => { const b = e.target.closest('[data-tday]'); if (b) A.set({ date: A.addDays(+b.dataset.tday) }); });

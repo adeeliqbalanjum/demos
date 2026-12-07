@@ -1,0 +1,128 @@
+/* Al Emirates Tours · V8 · preview of the WordPress product settings (7 Dec 2026, client: tickets form round 3)
+   The box "Ticket booking settings" of a ticket product, working: ticket options (add, edit, remove, order), time slots (generated
+   at 30 or 60 minutes, ticked per product), Private Transfer (a price per vehicle on this product and per ticket option), the map
+   location. "Update" saves the settings of the product in this browser (shared/tickets.js); the preview page of the product
+   (tour.html?t=...) then draws its form from them. In WordPress the same fields are saved with the product. No dialogs are used. */
+(function () {
+  const TS = window.AET_TICKETS, $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const AED = (v) => 'AED ' + Number(v).toLocaleString('en-US', { maximumFractionDigits: 2 });
+  const numOf = (v) => { const s = String(v).trim(); if (s === '') return null; const n = Number(s); return isFinite(n) ? n : NaN; };   // '' = empty, NaN = not a number
+  const ok = (n) => typeof n === 'number' && isFinite(n) && n >= 0;
+  const ONLY = window.AET_ONLY || null;                // the copy on the client link carries only some product pages
+  const LIST = (window.AET_TOURS || []).filter((t) => TS.isTicket(t.slug) && (!ONLY || ONLY.indexOf(t.slug) > -1)).sort((a, b) => a.name.localeCompare(b.name));
+  const main = $('#main');
+  if (!LIST.length) { main.innerHTML = '<div class="notice notice--err"><p>No ticket product was found.</p></div>'; return; }
+  const ask = new URLSearchParams(location.search).get('t'), first = LIST.find((t) => t.slug === 'burj-khalifa-at-the-top-tickets') || LIST[0];
+  let slug = LIST.some((t) => t.slug === ask) ? ask : first.slug, S = null, dirty = false, saved = false, tab = 'types';
+
+  /* ---------- state ---------- */
+  function fit(s) {                                   // every vehicle of the fleet in its order, a price per option for each
+    const by = (v) => s.types.map((o, i) => (v && v.by && v.by[i] != null ? v.by[i] : null));
+    s.tr.veh = TS.FLEET.map((f) => { const v = s.tr.veh.find((x) => x.n === f[0]); return v ? { n: f[0], on: v.on !== false, p: v.p, by: by(v) } : { n: f[0], on: true, p: f[1], by: by(null) }; });
+    const all = TS.gen(s.slots.step); s.slots.on = s.slots.on.filter((x) => all.indexOf(x) > -1).sort(); s.slots.fmt = +s.slots.fmt === 24 ? 24 : 12; return s; }
+  function open(k) { slug = k; const got = TS.load(k); saved = !!got; S = fit(got || TS.defaults(k)); dirty = false; say(); drawAll();
+    history.replaceState(null, '', 'product-settings.html?t=' + k); }
+  function touch() { dirty = true; drawState(); drawSum(); drawCounts(); }
+  function say(kind, html) { const m = $('#msg'); m.hidden = !html; m.className = 'notice' + (kind ? ' notice--' + kind : ''); m.innerHTML = html || ''; if (html) m.scrollIntoView({ block: 'nearest' }); }
+
+  /* ---------- 1. ticket options ---------- */
+  function drawTypes() { const n = S.types.length;
+    $('#types').innerHTML = S.types.map((o, i) => '<div class="row" data-i="' + i + '"><div class="row__top"><span class="row__n">Option ' + (i + 1) + '</span><span class="row__acts">'
+      + '<button type="button" data-act="up"' + (i ? '' : ' disabled') + ' aria-label="Move option ' + (i + 1) + ' up">Move up</button><button type="button" data-act="down"' + (i < n - 1 ? '' : ' disabled') + ' aria-label="Move option ' + (i + 1) + ' down">Move down</button>'
+      + '<button type="button" class="del" data-act="del"' + (n > 1 ? '' : ' disabled') + ' aria-label="Remove option ' + (i + 1) + '">Remove</button></span></div>'
+      + '<label class="row__name">Ticket name<input type="text" data-f="n" value="' + esc(o.n) + '" placeholder="For example: Fast Track" autocomplete="off"></label>'
+      + '<label>Adult price (AED)<input type="number" data-f="a" min="0" step="1" inputmode="decimal" value="' + (o.a == null ? '' : esc(o.a)) + '"></label>'
+      + '<label>Child price (AED)<input type="number" data-f="c" min="0" step="1" inputmode="decimal" value="' + (o.c == null ? '' : esc(o.c)) + '" placeholder="same as adult"></label></div>').join(''); }
+  $('#types').addEventListener('input', (e) => { const f = e.target.dataset.f; if (!f) return; const o = S.types[+e.target.closest('.row').dataset.i]; o[f] = f === 'n' ? e.target.value : numOf(e.target.value); e.target.classList.remove('is-bad'); touch(); });
+  $('#types').addEventListener('click', (e) => { const b = e.target.closest('[data-act]'); if (!b || b.disabled) return; const i = +b.closest('.row').dataset.i, act = b.dataset.act, j = act === 'up' ? i - 1 : i + 1;
+    const swap = (a) => { const x = a[i]; a[i] = a[j]; a[j] = x; };
+    if (act === 'del') { S.types.splice(i, 1); S.tr.veh.forEach((v) => v.by.splice(i, 1)); } else { swap(S.types); S.tr.veh.forEach((v) => swap(v.by)); }
+    drawTypes(); drawTr(); touch(); const f = act === 'del' ? $('#addType') : $('[data-i="' + j + '"] [data-act="' + act + '"]', $('#types')); (f && !f.disabled ? f : $('[data-i="' + (act === 'del' ? 0 : j) + '"] input', $('#types'))).focus(); });
+  $('#addType').addEventListener('click', () => { S.types.push({ n: '', a: null, c: null }); S.tr.veh.forEach((v) => v.by.push(null)); drawTypes(); drawTr(); touch(); $('#types .row:last-child input').focus(); });
+
+  /* ---------- 2. time slots ---------- */
+  const lab = (hm) => TS.fmt(hm, S.slots.fmt);
+  function drawSlots() { const all = TS.gen(S.slots.step), on = S.slots.on;
+    $$('[name="step"]').forEach((r) => { r.checked = +r.value === S.slots.step; }); $$('[name="fmt"]').forEach((r) => { r.checked = +r.value === S.slots.fmt; });
+    $('#slots').innerHTML = all.map((hm) => '<label class="slot"><input type="checkbox" value="' + hm + '"' + (on.indexOf(hm) > -1 ? ' checked' : '') + '><span>' + lab(hm) + '</span></label>').join('');
+    const a = on.length ? on[0] : '09:00', b = on.length ? on[on.length - 1] : '21:00', opt = (sel) => all.map((hm) => '<option value="' + hm + '"' + (hm === sel ? ' selected' : '') + '>' + lab(hm) + '</option>').join('');
+    $('#rFrom').innerHTML = opt(a); $('#rTo').innerHTML = opt(b); drawSlotCount(); }
+  function drawSlotCount() { const on = S.slots.on, all = TS.gen(S.slots.step).length;
+    $('#slotCount').innerHTML = on.length ? '<b>' + on.length + ' of ' + all + ' times are ticked.</b> The booking calendar of this product shows: ' + on.map(lab).join(', ') + '.' : '<b>No time is ticked.</b> The booking calendar of this product asks for the date only.'; }
+  $('#slots').addEventListener('change', (e) => { const v = e.target.value, i = S.slots.on.indexOf(v); if (e.target.checked && i < 0) S.slots.on.push(v); if (!e.target.checked && i > -1) S.slots.on.splice(i, 1); S.slots.on.sort(); drawSlotCount(); touch(); });
+  $$('[name="step"]').forEach((r) => r.addEventListener('change', () => { S.slots.step = +r.value; fit(S); drawSlots(); touch(); }));
+  $$('[name="fmt"]').forEach((r) => r.addEventListener('change', () => { S.slots.fmt = +r.value; drawSlots(); touch(); }));
+  $('#rSet').addEventListener('click', () => { let a = $('#rFrom').value, b = $('#rTo').value; if (a > b) { const x = a; a = b; b = x; } S.slots.on = TS.gen(S.slots.step).filter((hm) => hm >= a && hm <= b); drawSlots(); touch(); });
+  $('#rAll').addEventListener('click', () => { S.slots.on = TS.gen(S.slots.step); drawSlots(); touch(); });
+  $('#rNone').addEventListener('click', () => { S.slots.on = []; drawSlots(); touch(); });
+
+  /* ---------- 3. private transfer ---------- */
+  const tyName = (o, i) => (o.n.trim() || 'Option ' + (i + 1));
+  function drawTr() { const many = S.types.length > 1;
+    $('#trOn').checked = S.tr.on; $('#trWrap').classList.toggle('is-off', !S.tr.on);
+    $('#trTable').innerHTML = '<thead><tr><th scope="col">Vehicle<small>Tick to offer it</small></th><th scope="col">Price on this product<small>AED, per vehicle</small></th>'
+      + (many ? S.types.map((o, i) => '<th scope="col">With ' + esc(tyName(o, i)) + '<small>empty = the price of the vehicle</small></th>').join('') : '') + '</tr></thead><tbody>'
+      + S.tr.veh.map((v, k) => '<tr data-k="' + k + '"' + (v.on ? '' : ' class="is-off"') + '><td class="trt__veh"><label><input type="checkbox" data-v="on"' + (v.on ? ' checked' : '') + ' aria-label="Offer the ' + esc(v.n) + '"><img src="shared/' + TS.PICS[v.n] + '" alt="" width="112" height="84"><b>' + esc(v.n) + '</b></label></td>'
+        + '<td data-l="Price on this product (AED)"><input type="number" data-v="p" min="0" step="1" inputmode="decimal" value="' + (v.p == null ? '' : esc(v.p)) + '" aria-label="Price of the ' + esc(v.n) + ' on this product, AED"></td>'
+        + (many ? S.types.map((o, i) => '<td data-l="With ' + esc(tyName(o, i)) + '"><input type="number" data-v="by" data-o="' + i + '" min="0" step="1" inputmode="decimal" placeholder="same" value="' + (v.by[i] == null ? '' : esc(v.by[i])) + '" aria-label="Price of the ' + esc(v.n) + ' with the ' + esc(tyName(o, i)) + ' ticket, AED"></td>').join('') : '') + '</tr>').join('') + '</tbody>';
+    drawTrExample(); }
+  // the client's own way of saying it: "Standard + Private Transfer = 200, Prime + Private Transfer = 100"
+  function drawTrExample() { const v = S.tr.veh.find((x) => x.on && x.by.some(ok)) || S.tr.veh.find((x) => x.on), t = TS.tour(slug);
+    $('#trExample').hidden = !S.tr.on || !v; if (!S.tr.on || !v) return;
+    $('#trExample').innerHTML = '<b>How it reads with these values:</b> ' + S.types.map((o, i) => esc(t.name.replace(/\s+tickets?\b/ig, '').trim()) + (S.types.length > 1 ? ' ' + esc(tyName(o, i)) : '') + ' + ' + esc(v.n) + ' = ' + (ok(v.by[i]) ? AED(v.by[i]) : ok(v.p) ? AED(v.p) : 'no price yet') + ' for the transfer').join(' · ') + '.'; }
+  $('#trOn').addEventListener('change', (e) => { S.tr.on = e.target.checked; $('#trWrap').classList.toggle('is-off', !S.tr.on); drawTrExample(); touch(); });
+  $('#trTable').addEventListener('input', (e) => { const f = e.target.dataset.v; if (!f || f === 'on') return; const v = S.tr.veh[+e.target.closest('tr').dataset.k]; if (f === 'p') v.p = numOf(e.target.value); else v.by[+e.target.dataset.o] = numOf(e.target.value); e.target.classList.remove('is-bad'); drawTrExample(); touch(); });
+  $('#trTable').addEventListener('change', (e) => { if (e.target.dataset.v !== 'on') return; const tr = e.target.closest('tr'); S.tr.veh[+tr.dataset.k].on = e.target.checked; tr.classList.toggle('is-off', !e.target.checked); drawTrExample(); touch(); });
+
+  /* ---------- 4. map ---------- */
+  const MAPF = { mName: 'name', mAddr: 'addr', mQ: 'q', mHow: 'how' };
+  function drawMap() { Object.keys(MAPF).forEach((id) => { $('#' + id).value = S.map[MAPF[id]] || ''; }); drawMapLink(); }
+  function drawMapLink() { $('#mOpen').href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(S.map.q || S.map.name || ''); }
+  Object.keys(MAPF).forEach((id) => $('#' + id).addEventListener('input', (e) => { S.map[MAPF[id]] = e.target.value; drawMapLink(); touch(); }));
+
+  /* ---------- the tabs ---------- */
+  const TABS = ['types', 'slots', 'tr', 'map'];
+  function show(t, focus) { tab = t; if (t === 'tr') drawTr();   // the columns carry the names of the options as they are now
+    TABS.forEach((k) => { const on = k === t, b = $('#tab-' + k); b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; $('#p-' + k).hidden = !on; if (on && focus) b.focus(); if (on) b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }); }
+  TABS.forEach((k) => $('#tab-' + k).addEventListener('click', () => show(k)));
+  $('.tabs__list').addEventListener('keydown', (e) => { const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!d) return; e.preventDefault(); show(TABS[(TABS.indexOf(tab) + d + TABS.length) % TABS.length], true); });
+
+  /* ---------- the side: state, summary, save, reset ---------- */
+  function drawCounts() { $('#n-types').textContent = S.types.length; $('#n-slots').textContent = S.slots.on.length; $('#n-tr').textContent = S.tr.on ? S.tr.veh.filter((v) => v.on).length : 'off'; }
+  function drawState() { const st = $('#state'); st.classList.toggle('is-dirty', dirty);
+    st.textContent = dirty ? 'Changes not saved yet. Press Update to see them on the product page.' : saved ? 'Saved in this browser. The product page shows these settings.' : 'Starting values. Nothing is saved for this product yet.'; }
+  function drawSum() { const ty = S.types, on = S.slots.on, veh = S.tr.veh.filter((v) => v.on), pr = veh.map((v) => v.p).filter(ok);
+    $('#sum').innerHTML = '<li><b>' + (ty.length > 1 ? ty.length + ' ticket options, as cards' : 'One ticket, no choice shown') + '</b><span>' + ty.map((o, i) => esc(tyName(o, i)) + (ok(o.a) ? ' ' + AED(o.a) : '')).join(', ') + '</span></li>'
+      + '<li><b>' + (on.length ? on.length + (on.length === 1 ? ' time slot' : ' time slots') + ' in the calendar' : 'Date only, no time slots') + '</b><span>' + (on.length ? (on.length > 6 ? lab(on[0]) + ' to ' + lab(on[on.length - 1]) + ', ' + (S.slots.step === 30 ? 'every 30 minutes' : 'every hour') + (on.length < span(on) ? ' (with gaps)' : '') : on.map(lab).join(', ')) : 'The customer picks the day') + '</span></li>'
+      + '<li><b>Private Transfer ' + (S.tr.on && veh.length ? 'offered' : 'not offered') + '</b><span>' + (S.tr.on && veh.length ? veh.length + (veh.length === 1 ? ' vehicle' : ' vehicles') + (pr.length ? ', from ' + AED(Math.min.apply(null, pr)) : '') : 'The add-on is hidden on this product') + '</span></li>'
+      + '<li><button type="button" class="linkbtn" data-reset>Reset to the starting values</button></li>'; }
+  const span = (on) => { const all = TS.gen(S.slots.step); return all.indexOf(on[on.length - 1]) - all.indexOf(on[0]) + 1; };
+  function drawProduct() { const t = TS.tour(slug), url = 'tour.html?t=' + slug;
+    $('#product').innerHTML = LIST.map((x) => '<option value="' + x.slug + '"' + (x.slug === slug ? ' selected' : '') + '>' + esc(x.name) + '</option>').join('');
+    $('#permalink').innerHTML = 'Product page: <a href="' + url + '">' + esc(url) + '</a>'; $('#view').href = url; $('#viewTop').href = url; document.title = 'Edit product: ' + t.name + ' · settings preview'; }
+  function drawAll() { drawProduct(); drawTypes(); drawSlots(); drawTr(); drawMap(); drawCounts(); drawState(); drawSum(); }
+
+  // what is wrong, in the words of the screen; the first wrong field is shown and focused
+  function check() { const errs = [], bad = []; const mark = (t, sel, msg) => { errs.push(msg); bad.push([t, sel]); };
+    const seen = {};
+    S.types.forEach((o, i) => { const n = o.n.trim(), r = '#types [data-i="' + i + '"] ';
+      if (!n) mark('types', r + '[data-f="n"]', 'Ticket option ' + (i + 1) + ' needs a name.'); else if (seen[n.toLowerCase()]) mark('types', r + '[data-f="n"]', 'Two ticket options are named "' + esc(n) + '". Each needs its own name.'); seen[n.toLowerCase()] = 1;
+      if (!ok(o.a)) mark('types', r + '[data-f="a"]', (n ? '"' + esc(n) + '"' : 'Ticket option ' + (i + 1)) + ' needs an adult price (a number, 0 or more).');
+      if (o.c != null && !ok(o.c)) mark('types', r + '[data-f="c"]', 'The child price of ' + (n ? '"' + esc(n) + '"' : 'option ' + (i + 1)) + ' is not a number.'); });
+    if (S.tr.on) S.tr.veh.forEach((v, k) => { const r = '#trTable [data-k="' + k + '"] ';
+      if (v.on && !ok(v.p)) mark('tr', r + '[data-v="p"]', 'The ' + esc(v.n) + ' needs a price, or untick it.');
+      v.by.forEach((x, i) => { if (v.on && x != null && !ok(x)) mark('tr', r + '[data-o="' + i + '"]', 'A price of the ' + esc(v.n) + ' is not a number.'); }); });
+    return { errs, bad }; }
+  $('#save').addEventListener('click', () => { const c = check(); $$('.is-bad').forEach((e) => e.classList.remove('is-bad'));
+    if (c.errs.length) { say('err', '<p><b>Not saved.</b> Please check:</p><ul>' + c.errs.slice(0, 6).map((x) => '<li>' + x + '</li>').join('') + '</ul>'); c.bad.forEach(([t, sel]) => { const e = $(sel); if (e) e.classList.add('is-bad'); }); show(c.bad[0][0]); const e = $(c.bad[0][1]); if (e) e.focus(); return; }
+    const out = JSON.parse(JSON.stringify(S)); out.types.forEach((o) => { o.n = o.n.trim(); if (o.c == null) o.c = o.a; });
+    out.tr.veh.forEach((v) => { if (!ok(v.p)) v.p = (TS.FLEET.find((f) => f[0] === v.n) || [0, 0])[1]; v.by = v.by.map((x) => (ok(x) ? x : null)); });
+    if (!TS.save(slug, out)) { say('err', '<p><b>Not saved.</b> This browser did not allow the page to keep the settings (private mode or blocked storage).</p>'); return; }
+    S = fit(out); saved = true; dirty = false; drawAll(); show(tab);
+    say('ok', '<p><b>Product updated</b> in this browser. <a href="tour.html?t=' + slug + '">View the product page</a> to see the booking form with these settings.</p>'); });
+  document.addEventListener('click', (e) => { if (!e.target.closest('#reset, [data-reset]')) return; TS.clear(slug); open(slug); show(tab); say('ok', '<p><b>Back to the starting values.</b> Nothing is saved in this browser for this product.</p>'); });
+  $('#product').addEventListener('change', (e) => { open(e.target.value); show('types'); });
+
+  open(slug); show('types');
+})();

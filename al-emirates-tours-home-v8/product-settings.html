@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Product settings preview · Al Emirates Tours</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Preview of the WordPress product settings for ticket products of Al Emirates Tours: ticket options, time slots, Private Transfer prices, map location.">
+<meta name="theme-color" content="#1d2327">
+<link rel="icon" href="shared/img/favicon.png">
+<link rel="stylesheet" href="product-settings.css">
+</head>
+<body>
+<!-- 7 Dec 2026 (client, tickets form round 3): "Please confirm how these three features will appear in the WordPress product
+     editing dashboard." This page is that answer as a working preview: the product screen in the look of the WordPress dashboard,
+     with the box "Ticket booking settings". It is NOT the real dashboard: what is saved here is kept in this browser
+     (shared/tickets.js) and the preview page of the product (tour.html) draws its form from it. -->
+<header class="wbar">
+  <a class="wbar__site" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>Al Emirates Tours</span></a>
+  <span class="wbar__tag"><span class="wbar__l">Preview of the WordPress product settings</span><span class="wbar__s">Settings preview</span></span>
+</header>
+<div class="wrap">
+  <nav class="wmenu" aria-hidden="true">
+    <span>Dashboard</span><span>Posts</span><span>Media</span><span>Pages</span>
+    <span class="is-on">Products</span><span class="sub is-on">All Products</span><span class="sub">Add New</span><span class="sub">Categories</span>
+    <span>Bookings</span><span>Appearance</span><span>Plugins</span><span>Settings</span>
+  </nav>
+  <main class="wmain" id="main">
+    <div class="notice notice--info"><p><b>This is a preview, not the real dashboard yet.</b> It shows how these settings will look and work on the product screen in WordPress. What you save here is kept in this browser only, and the preview page of the product follows it, so you can try every setting.</p></div>
+    <div class="notice" id="msg" role="status" hidden></div>
+    <h1 class="wh1"><span>Edit product</span><a class="btn btn--s" id="viewTop" href="tour.html">View product page</a></h1>
+    <div class="cols">
+      <div class="col">
+        <div class="titlebox">
+          <label for="product">Product</label>
+          <select id="product"></select>
+          <p class="hint" id="permalink"></p>
+        </div>
+        <section class="box" aria-labelledby="boxH">
+          <h2 class="box__h" id="boxH">Ticket booking settings</h2>
+          <div class="tabs">
+            <div class="tabs__list" role="tablist" aria-label="Ticket booking settings">
+              <button type="button" role="tab" id="tab-types" aria-controls="p-types" aria-selected="true">Ticket options <i id="n-types"></i></button>
+              <button type="button" role="tab" id="tab-slots" aria-controls="p-slots" aria-selected="false" tabindex="-1">Time slots <i id="n-slots"></i></button>
+              <button type="button" role="tab" id="tab-tr" aria-controls="p-tr" aria-selected="false" tabindex="-1">Private Transfer <i id="n-tr"></i></button>
+              <button type="button" role="tab" id="tab-map" aria-controls="p-map" aria-selected="false" tabindex="-1">Map location</button>
+            </div>
+            <div class="tabs__panels">
+              <!-- 1. TICKET OPTIONS: any number, each with its name and prices -->
+              <div class="panel" role="tabpanel" id="p-types" aria-labelledby="tab-types">
+                <p class="lead">Add one row for every ticket the customer can choose on this product. <b>One row</b>: the booking form shows no choice, only the price. <b>Two or more rows</b>: the customer picks one, and the price follows.</p>
+                <div class="rows" id="types"></div>
+                <button type="button" class="btn" id="addType"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>Add ticket option</button>
+                <p class="hint">Prices are in AED; the page shows them in the currency the visitor picks. An empty child price means the child pays the adult price. Other price fields (an infant price, for example) can be added to every option in the same way.</p>
+              </div>
+              <!-- 2. TIME SLOTS: generated at 30 or 60 minutes, ticked per product -->
+              <div class="panel" role="tabpanel" id="p-slots" aria-labelledby="tab-slots" hidden>
+                <p class="lead">Every time of the day is generated for you at the interval you choose. <b>Tick the times this product can be booked at.</b> Only the ticked times show on the booking calendar, after the customer picks a date.</p>
+                <div class="opts">
+                  <fieldset><legend>Interval</legend>
+                    <label class="radio"><input type="radio" name="step" value="60"><span>Every hour</span></label>
+                    <label class="radio"><input type="radio" name="step" value="30"><span>Every 30 minutes</span></label>
+                  </fieldset>
+                  <fieldset><legend>Time format on the page</legend>
+                    <label class="radio"><input type="radio" name="fmt" value="12"><span>12-hour (2:00 PM)</span></label>
+                    <label class="radio"><input type="radio" name="fmt" value="24"><span>24-hour (14:00)</span></label>
+                  </fieldset>
+                </div>
+                <div class="range">
+                  <span class="range__l">Quick select</span>
+                  <label>From <select id="rFrom"></select></label>
+                  <label>to <select id="rTo"></select></label>
+                  <button type="button" class="btn" id="rSet">Tick only this range</button>
+                  <button type="button" class="btn btn--plain" id="rAll">Tick all</button>
+                  <button type="button" class="btn btn--plain" id="rNone">Untick all</button>
+                </div>
+                <div class="slots" id="slots" role="group" aria-label="Times of the day"></div>
+                <p class="count" id="slotCount" aria-live="polite"></p>
+              </div>
+              <!-- 3. PRIVATE TRANSFER: a price per vehicle on this product, and per ticket option where it differs -->
+              <div class="panel" role="tabpanel" id="p-tr" aria-labelledby="tab-tr" hidden>
+                <label class="check check--main"><input type="checkbox" id="trOn"><span>Offer Private Transfer on this product</span></label>
+                <p class="lead">These prices belong to <b>this product only</b>. Each vehicle has its price here; where a ticket option needs a different transfer price, type it in the column of that option. An empty box uses the price of the vehicle.</p>
+                <div class="tablewrap" id="trWrap"><table class="trt" id="trTable"></table></div>
+                <p class="count" id="trExample"></p>
+                <p class="hint">The vehicles and their pictures come from the transport products of the site, so a new vehicle appears in this list by itself.</p>
+              </div>
+              <!-- 4. MAP LOCATION -->
+              <div class="panel" role="tabpanel" id="p-map" aria-labelledby="tab-map" hidden>
+                <p class="lead">The place shown in the "Google Maps" part of the product page.</p>
+                <div class="fields">
+                  <label>Place name<input type="text" id="mName" autocomplete="off"></label>
+                  <label>Address<input type="text" id="mAddr" autocomplete="off"></label>
+                  <label>Search words for Google Maps<input type="text" id="mQ" autocomplete="off"><small>What you would type into Google Maps to find the place.</small></label>
+                  <label>How to get there (optional)<textarea id="mHow" rows="3"></textarea></label>
+                </div>
+                <a class="btn" id="mOpen" href="#" target="_blank" rel="noopener">Check the place in Google Maps<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></a>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+      <aside class="side">
+        <section class="box pub" aria-labelledby="pubH">
+          <h2 class="box__h" id="pubH">Publish</h2>
+          <div class="pub__in">
+            <p class="pub__state" id="state" aria-live="polite"></p>
+            <div class="pub__acts">
+              <button type="button" class="btn btn--primary" id="save">Update</button>
+              <a class="btn" id="view" href="tour.html">View product page</a>
+            </div>
+            <button type="button" class="linkbtn" id="reset">Reset to the starting values</button>
+          </div>
+        </section>
+        <section class="box" aria-labelledby="sumH">
+          <h2 class="box__h" id="sumH">On the booking form</h2>
+          <ul class="sum" id="sum"></ul>
+        </section>
+      </aside>
+    </div>
+  </main>
+</div>
+<script src="shared/data.js"></script>
+<script src="shared/forms.js"></script>
+<script src="shared/only.js"></script>
+<script src="shared/tickets.js"></script>
+<script src="product-settings.js"></script>
+</body>
+</html>

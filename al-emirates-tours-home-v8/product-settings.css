@@ -1,0 +1,176 @@
+/* Al Emirates Tours · V8 · preview of the WordPress product settings (7 Dec 2026)
+   The look is the WordPress dashboard on purpose (its greys, its blue, its boxes, the system font): the client asked how the
+   settings will appear there. Phone first: he reads everything on his phone. */
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#f0f0f1;color:#3c434a;font:13px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Oxygen-Sans,Ubuntu,Cantarell,"Helvetica Neue",sans-serif}
+[hidden]{display:none!important}
+a{color:#2271b1}
+svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+:focus-visible{outline:2px solid #2271b1;outline-offset:1px;box-shadow:0 0 0 1px #fff}
+
+/* the bar on top and the menu */
+.wbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px 14px;min-height:46px;padding:4px 12px;background:#1d2327;color:#f0f0f1}
+.wbar__site{display:flex;align-items:center;gap:7px;min-width:0;color:#f0f0f1;text-decoration:none;font-weight:600}
+.wbar__site span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wbar__tag{margin-left:auto;padding:3px 9px;border-radius:99px;background:#dba617;color:#1d2327;font-size:11.5px;font-weight:700;line-height:1.3;text-align:center}
+.wbar__tag{white-space:nowrap}.wbar__l{display:none}
+.wrap{display:flex;min-height:calc(100vh - 46px)}
+.wmenu{display:none;flex:none;width:160px;padding:10px 0;background:#1d2327;color:#f0f0f1;font-size:14px}
+.wmenu span{display:block;padding:8px 12px}
+.wmenu .is-on{background:#2271b1;color:#fff;font-weight:600}
+.wmenu .sub{padding:5px 12px 5px 22px;background:#2c3338;font-size:13px;color:#c3c4c7}
+.wmenu .sub.is-on{background:#2c3338;color:#fff}
+.wmain{flex:1;min-width:0;padding:12px 10px 28px}
+.wh1{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:14px 0 12px;font-size:23px;font-weight:400;line-height:1.3;color:#1d2327}
+
+/* notices, as in the dashboard */
+.notice{margin:0 0 10px;padding:1px 12px;background:#fff;border:1px solid #c3c4c7;border-left:4px solid #72aee6;box-shadow:0 1px 1px rgba(0,0,0,.04)}
+.notice p,.notice ul{margin:.6em 0}
+.notice ul{padding-left:18px}
+.notice--ok{border-left-color:#00a32a}
+.notice--err{border-left-color:#d63638}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 14px;border:1px solid #2271b1;border-radius:3px;background:#f6f7f7;color:#2271b1;font:inherit;font-size:14px;line-height:1.2;text-decoration:none;white-space:nowrap;cursor:pointer}
+.btn:hover{background:#f0f0f1;border-color:#0a4b78;color:#0a4b78}
+.btn--s{min-height:40px;padding:0 10px;font-size:13px}
+.btn--primary{background:#2271b1;color:#fff;font-weight:600}
+.btn--primary:hover{background:#135e96;border-color:#135e96;color:#fff}
+.btn--plain{border-color:#c3c4c7;color:#3c434a}
+.linkbtn{padding:6px 0;border:0;background:none;color:#b32d2e;font:inherit;text-decoration:underline;cursor:pointer;text-align:left}
+.linkbtn:hover{color:#8a2424}
+
+/* columns and boxes */
+.cols{display:flex;flex-direction:column;gap:14px}
+.col{min-width:0;display:grid;gap:14px}
+.side{display:contents}
+.box{min-width:0;background:#fff;border:1px solid #c3c4c7;box-shadow:0 1px 1px rgba(0,0,0,.04)}
+.box__h{margin:0;padding:10px 12px;border-bottom:1px solid #c3c4c7;font-size:14px;font-weight:600;line-height:1.4;color:#1d2327}
+.titlebox{display:grid;gap:6px}
+.titlebox label{font-weight:600;color:#1d2327}
+.hint{margin:0;font-size:12.5px;color:#646970}
+.hint a{word-break:break-all}
+
+/* fields */
+input[type=text],input[type=number],select,textarea{width:100%;min-width:0;min-height:40px;padding:6px 10px;border:1px solid #8c8f94;border-radius:4px;background:#fff;color:#2c3338;font:inherit;font-size:16px;line-height:1.4}
+textarea{resize:vertical}
+input:focus,select:focus,textarea:focus{border-color:#2271b1;box-shadow:0 0 0 1px #2271b1;outline:2px solid transparent}
+input.is-bad{border-color:#d63638;box-shadow:0 0 0 1px #d63638}
+#product{font-size:17px;font-weight:600;min-height:44px}
+input[type=checkbox],input[type=radio]{flex:none;width:20px;height:20px;margin:0;accent-color:#2271b1}
+
+/* the tabs of the box */
+.tabs__list{display:flex;overflow-x:auto;background:#f6f7f7;border-bottom:1px solid #c3c4c7;scrollbar-width:thin}
+.tabs__list button{flex:none;display:flex;align-items:center;gap:6px;min-height:44px;padding:0 13px;border:0;border-right:1px solid #dcdcde;border-bottom:3px solid transparent;background:none;color:#2271b1;font:inherit;font-size:13.5px;white-space:nowrap;cursor:pointer}
+.tabs__list button[aria-selected=true]{background:#fff;border-bottom-color:#2271b1;color:#1d2327;font-weight:600}
+.tabs__list i{display:inline-block;min-width:20px;padding:0 6px;border-radius:99px;background:#dcdcde;color:#1d2327;font-style:normal;font-size:11.5px;font-weight:600;line-height:18px;text-align:center}
+.tabs__list i:empty{display:none}
+.panel{display:grid;gap:12px;min-width:0;padding:14px 12px 16px}
+.panel>*{margin:0;min-width:0}
+.panel>.btn{justify-self:start}
+.lead{font-size:13.5px;color:#3c434a}
+.count{padding:8px 10px;border-radius:4px;background:#f0f6fc;color:#1d2327;font-size:13px}
+
+/* 1. ticket options */
+.rows{display:grid;gap:10px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;padding:10px;border:1px solid #dcdcde;border-radius:4px;background:#f6f7f7}
+.row label{display:grid;gap:3px;min-width:0;font-size:12px;font-weight:600;color:#1d2327}
+.row label.row__name{grid-column:1/-1}
+.row__top{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.row__n{font-weight:600;color:#646970}
+.row__acts{display:flex;flex-wrap:wrap;gap:4px 12px}
+.row__acts button{padding:6px 0;border:0;background:none;color:#2271b1;font:inherit;font-size:13px;text-decoration:underline;cursor:pointer}
+.row__acts button:disabled{color:#a7aaad;text-decoration:none;cursor:default}
+.row__acts .del{color:#b32d2e}
+
+/* 2. time slots */
+.opts{display:grid;gap:10px}
+fieldset{margin:0;padding:8px 10px 10px;border:1px solid #dcdcde;border-radius:4px;display:flex;flex-wrap:wrap;gap:6px 18px;min-width:0}
+legend{padding:0 4px;font-weight:600;color:#1d2327}
+.radio,.check{display:flex;align-items:center;gap:8px;min-height:32px;cursor:pointer}
+.check--main{font-size:14px;font-weight:600;color:#1d2327}
+.range{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:10px;border:1px solid #dcdcde;border-radius:4px;background:#f6f7f7}
+.range__l{flex-basis:100%;font-weight:600;color:#1d2327}
+.range label{display:flex;align-items:center;gap:6px;flex:1 1 130px;min-width:0}
+.range select{flex:1}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:6px}
+.slot{position:relative;display:flex;align-items:center;gap:7px;min-height:40px;padding:0 9px;border:1px solid #c3c4c7;border-radius:4px;background:#fff;font-size:13.5px;font-variant-numeric:tabular-nums;white-space:nowrap;cursor:pointer}
+.slot:has(input:checked){border-color:#2271b1;background:#f0f6fc;color:#1d2327;font-weight:600}
+.slot input{width:18px;height:18px}
+
+/* 3. private transfer: a table on wide screens, one card per vehicle on a phone */
+.tablewrap{overflow-x:auto;border:1px solid #c3c4c7}
+.tablewrap.is-off{opacity:.5}
+.trt{width:100%;border-collapse:collapse;font-size:13px}
+.trt thead{display:none}
+.trt tr{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;padding:10px;border-top:1px solid #dcdcde}
+.trt tbody tr:first-child{border-top:0}
+.trt tr.is-off{background:#f6f7f7}
+.trt td{display:grid;gap:3px;min-width:0;padding:0}
+.trt td[data-l]::before{content:attr(data-l);font-size:12px;font-weight:600;color:#1d2327;overflow-wrap:anywhere}
+.trt td.trt__veh{grid-column:1/-1;display:flex;align-items:center;gap:10px}
+.trt td.trt__veh label{display:flex;align-items:center;gap:10px;min-width:0;cursor:pointer}
+.trt img{flex:none;width:56px;height:42px;border:1px solid #dcdcde;border-radius:3px;background:#fff;object-fit:contain}
+.trt b{color:#1d2327;overflow-wrap:anywhere}
+
+/* 4. map */
+.fields{display:grid;gap:10px}
+.fields label{display:grid;gap:3px;font-size:12px;font-weight:600;color:#1d2327}
+.fields small{font-weight:400;color:#646970}
+
+/* the side boxes; on a phone "Publish" stays in reach at the bottom of the screen */
+.pub{position:sticky;bottom:0;z-index:10;order:3;box-shadow:0 -2px 8px rgba(0,0,0,.12)}
+.pub .box__h{display:none}
+.pub__in{display:grid;gap:6px;padding:10px 12px}
+.pub__state{margin:0;font-size:12.5px;color:#646970}
+.pub__state.is-dirty{color:#996800;font-weight:600}
+.pub__acts{display:flex;gap:8px}
+.pub__acts .btn{flex:1}
+.pub .linkbtn{display:none}
+.sum{margin:0;padding:10px 12px;list-style:none;display:grid;gap:8px}
+.sum li{display:grid;gap:1px}
+.sum b{color:#1d2327}
+.sum span{color:#50575e;overflow-wrap:anywhere}
+.sum .linkbtn{justify-self:start}
+
+@media (min-width:600px){
+  .wmain{padding:14px 20px 40px}
+  .row{grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);align-items:end}
+  .row label.row__name{grid-column:auto}
+  .opts{grid-template-columns:1fr 1fr}
+  .range__l{flex-basis:auto}
+  .range label{flex:0 1 190px}
+  .fields{max-width:640px}
+}
+@media (min-width:783px){
+  .wbar{min-height:32px;padding:0 12px}
+  .wrap{min-height:calc(100vh - 32px)}
+  .wmenu{display:block}
+  .wbar__l{display:inline}.wbar__s{display:none}
+  input[type=text],input[type=number],select,textarea{min-height:32px;padding:3px 8px;font-size:14px}
+  #product{min-height:40px;font-size:17px}
+  .btn{min-height:32px;font-size:13px;padding:0 12px}
+  .tabs__list button{min-height:40px}
+  .slot{min-height:34px}
+  /* the transfer prices as a real table */
+  .trt thead{display:table-header-group}
+  .trt tr{display:table-row;padding:0}
+  .trt th{padding:8px 10px;border-bottom:1px solid #c3c4c7;background:#f6f7f7;text-align:left;font-weight:600;color:#1d2327;vertical-align:bottom;min-width:104px}
+  .trt th small{display:block;font-weight:400;color:#646970}
+  .trt td{display:table-cell;padding:7px 10px;border-top:1px solid #dcdcde;vertical-align:middle}
+  .trt tbody tr:first-child td{border-top:0}
+  .trt td[data-l]::before{content:none}
+  .trt td.trt__veh{display:table-cell;min-width:210px}
+  .trt td input[type=number]{max-width:130px}
+}
+@media (min-width:1100px){
+  .cols{flex-direction:row;align-items:flex-start}
+  .col{flex:1}
+  .side{display:grid;gap:14px;flex:none;width:300px;position:sticky;top:46px}
+  .pub{position:static;order:0;box-shadow:0 1px 1px rgba(0,0,0,.04)}
+  .pub .box__h{display:block}
+  .pub__acts{flex-wrap:wrap}
+  .pub .linkbtn{display:block}
+  .sum .linkbtn{display:none}
+}
