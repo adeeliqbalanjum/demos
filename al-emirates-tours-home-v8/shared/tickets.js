@@ -13,6 +13,13 @@
                                                                           transfer: offered or not; per vehicle: offered, the price, and a price
                                                                           per ticket option (same order as types; null = the vehicle's price)
        map:   { q, name, addr, how } }                                    the place for Google Maps
+   11 Dec 2026 (client: the cruise form). A CRUISE product (the cruise category, adults and children on its live form) keeps its
+   settings here too, with three differences: its options are the cruise PACKAGES (any number; the page shows them in ONE selection
+   box), it has no time slots (the calendar asks for the date only) but a BOARDING TIME ("board": '20:00'), and it may offer a
+   SHARED TRANSFER at one fixed price ("shared": { on, p, per }; per = 'person' or 'booking').
+   Cruise starting values: Normal Cruise = the prices of the live form (adult AED 129, child AED 99); the other four names are the
+   client's own list, THEIR PRICES ARE EXAMPLES. Boarding 8:00 PM is the time of the live form and of his message. Shared transfer
+   AED 30 per person: he wrote "30 or 35" and did not say per person or per booking, so both are a setting.
    STARTING VALUES. Standard AED 199 is the price of the company's live form. Prime 279 and Non-Prime 229 are EXAMPLES (the company
    sent the names, no prices). The vehicle prices are a STAND-IN: the "DXB Airport Transfer" line of each vehicle's own booking form
    on the live site (read 30 Nov 2026). The 7 Seater at AED 100 with the Prime ticket is the company's own example of 5 Dec 2026. */
@@ -27,6 +34,13 @@
       // the address of the tower; the way in and the metro line are from the company's page ("How to Reach")
       map: { q: 'Burj Khalifa', name: 'Burj Khalifa, At the Top', addr: '1 Sheikh Mohammed bin Rashid Boulevard, Downtown Dubai', how: 'The way in is through Dubai Mall. By metro: the Red Line to Burj Khalifa / Dubai Mall station.' },
     },
+    // 11 Dec 2026: the five package names are the client's; only the first carries real prices (his live form), the rest are examples.
+    // The place is the district his own list names ("cruise along Dubai Marina"); the exact boarding point is his to give.
+    'dhow-cruise-marina': {
+      types: [['Normal Cruise'], ['Standard Cruise', 149, 119], ['Prime Cruise', 179, 149], ['VIP Cruise', 249, 199], ['Premium Cruise', 299, 249]],
+      shared: 30,
+      map: { q: 'Dubai Marina', name: 'Dubai Marina', addr: 'Dubai Marina, Dubai', how: '' },
+    },
   };
   const KEY = (slug) => 'aet-product-settings:' + slug;
   const pad = (n) => (n < 10 ? '0' : '') + n;
@@ -40,21 +54,32 @@
   const form = (slug) => (window.AET_FORMS || {})[slug] || null;
   const bare = (name) => name.replace(/\s+tickets?\b/ig, '').replace(/\s+/g, ' ').trim();
   // a ticket product with adults (and children) on its live form: the products the tickets form holds for
-  const isTicket = (slug) => { const t = tour(slug), f = form(slug); return !!t && t.cat === 'tickets' && !!f && !f.none && !!f.l && f.l.some((x) => /^adult/i.test(x[0])); };
+  const guests = (slug, cat) => { const t = tour(slug), f = form(slug); return !!t && t.cat === cat && !!f && !f.none && !!f.l && f.l.some((x) => /^adult/i.test(x[0])); };
+  const isTicket = (slug) => guests(slug, 'tickets');
+  // 11 Dec 2026: a cruise product with adults (and children) on its live form: the products the cruise form holds for
+  // The form is set up product by product (the client goes one page at a time): a cruise takes it once it has its entry in PRODUCTS
+  // above (its packages, its boarding time). The first one is Dhow Cruise Marina; the other cruises keep their page until then.
+  const isCruise = (slug) => guests(slug, 'cruise') && !!PRODUCTS[slug];
+  const kind = (slug) => (isCruise(slug) ? 'cruise' : isTicket(slug) ? 'ticket' : '');
   function defaults(slug) {
     const t = tour(slug), f = form(slug) || {}, l = f.l || [], ad = l.find((x) => /^adult/i.test(x[0])), ch = l.find((x) => /^child/i.test(x[0]));
     const a0 = ad ? ad[1] : t ? t.price : 0, c0 = ch ? ch[1] : a0, p = PRODUCTS[slug] || {}, ty = p.types || [['Standard']];
     const times = (f.t || []).filter((x) => f.t.length > 1 || !/^12:00 (AM|PM)$/.test(x)).map(parse).filter(Boolean);   // a lone "12:00" on the live form is a filler, not a time
-    return { v: 1,
+    const cr = isCruise(slug), out = { v: 1,
       types: ty.map((o) => ({ n: o[0], a: o[1] != null ? o[1] : a0, c: o[2] != null ? o[2] : c0 })),
-      slots: { step: times.some((x) => x.slice(3) !== '00') ? 30 : 60, fmt: 12, on: times.slice().sort() },
+      slots: cr ? { step: 60, fmt: 12, on: [] } : { step: times.some((x) => x.slice(3) !== '00') ? 30 : 60, fmt: 12, on: times.slice().sort() },
       tr: { on: true, veh: FLEET.map((v) => ({ n: v[0], on: true, p: v[1], by: ty.map((o) => (o[3] && o[3][v[0]] != null ? o[3][v[0]] : null)) })) },
       map: p.map ? Object.assign({}, p.map) : { q: t ? bare(t.name) + ', ' + (t.dest || 'Dubai') : '', name: t ? bare(t.name) : '', addr: t ? t.dest || 'Dubai' : '', how: '' } };
+    // a cruise: the one time of its live form is its boarding time; a shared transfer at one fixed price
+    if (cr) { out.board = times[0] || ''; out.shared = { on: true, p: p.shared != null ? p.shared : 30, per: 'person' }; }
+    return out;
   }
   const num = (x) => typeof x === 'number' && isFinite(x) && x >= 0;
   const valid = (s) => !!s && s.v === 1 && Array.isArray(s.types) && s.types.length > 0 && s.types.every((o) => o && typeof o.n === 'string' && o.n.trim() && num(o.a) && num(o.c))
     && !!s.slots && (s.slots.step === 30 || s.slots.step === 60) && Array.isArray(s.slots.on) && s.slots.on.every((x) => /^\d\d:\d\d$/.test(x))
-    && !!s.tr && Array.isArray(s.tr.veh) && s.tr.veh.every((v) => v && typeof v.n === 'string' && num(v.p) && Array.isArray(v.by)) && !!s.map;
+    && !!s.tr && Array.isArray(s.tr.veh) && s.tr.veh.every((v) => v && typeof v.n === 'string' && num(v.p) && Array.isArray(v.by)) && !!s.map
+    && (s.board == null || s.board === '' || /^\d\d:\d\d$/.test(s.board))
+    && (s.shared == null || (typeof s.shared === 'object' && num(s.shared.p) && (s.shared.per === 'person' || s.shared.per === 'booking')));
   function load(slug) { try { const s = JSON.parse(localStorage.getItem(KEY(slug)) || 'null'); return valid(s) ? s : null; } catch (e) { return null; } }
   function save(slug, s) { if (!valid(s)) return false; try { localStorage.setItem(KEY(slug), JSON.stringify(s)); return true; } catch (e) { return false; } }
   function clear(slug) { try { localStorage.removeItem(KEY(slug)); } catch (e) { /* nothing saved */ } }
@@ -64,7 +89,8 @@
     const known = FLEET.map((v) => v[0]), veh = s.tr.veh.filter((v) => known.indexOf(v.n) > -1), fleet = {}; veh.forEach((v) => { fleet[v.n] = v.p; });
     return { types: s.types.map((o, i) => { const by = {}; veh.forEach((v) => { if (num(v.by[i])) by[v.n] = v.by[i]; }); return [o.n.trim(), o.a, o.c, by]; }),
       fleet, off: known.filter((n) => !veh.some((v) => v.n === n && v.on)), noTr: !s.tr.on, map: s.map,
-      times: s.slots.on.slice().sort().map((x) => fmt(x, s.slots.fmt)) };
+      times: s.slots.on.slice().sort().map((x) => fmt(x, s.slots.fmt)),
+      board: s.board ? fmt(s.board, s.slots.fmt) : '', shared: s.shared && s.shared.on ? { p: s.shared.p, per: s.shared.per } : null };
   }
-  window.AET_TICKETS = { FLEET, PICS, PRODUCTS, parse, fmt, gen, isTicket, defaults, valid, load, save, clear, toPage, tour, form };
+  window.AET_TICKETS = { FLEET, PICS, PRODUCTS, parse, fmt, gen, isTicket, isCruise, kind, defaults, valid, load, save, clear, toPage, tour, form };
 })();

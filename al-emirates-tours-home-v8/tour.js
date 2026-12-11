@@ -121,9 +121,18 @@ if (FM && !FM.none && !GUESTS && OTHER.length) LQ[OTHER[0]] = 1;                
 /* 7 Dec 2026 (client, tickets round 3): the ticket options, the time slots, the Private Transfer prices and the place of a ticket
    product are SETTINGS of the product (shared/tickets.js), as they will be fields of the product in WordPress. PS = settings saved
    on the product settings preview (product-settings.html) in this browser; without them the product shows its starting values. */
-const TS = window.AET_TICKETS, TKT = !RICH && T.cat === 'tickets' && !!FM && !FM.none && GUESTS;
+/* 11 Dec 2026 (client: the cruise form, the third form after the desert safari and the tickets). A cruise product takes the tickets
+   form with its own rules (CRU):
+   1. its packages (Normal, Standard, Prime, VIP, Premium ... any number) stand in ONE selection box, not in a card each;
+   2. its calendar asks for the date only, no time slots; the boarding time is a fact of the product (BOARD);
+   3. the facts: "Boarding time" where the ticket page says "Mobile Voucher with QR Code", and the free cancellation;
+   4. beside the Private Transfer a Shared Transfer at one fixed price (SH), which goes into the grand total;
+   5. the parts of the page as on a ticket page, with Inclusions & Exclusions in the boxes of the desert safari page.
+   Which cruise takes the form, and its settings, is in shared/tickets.js (the first one: Dhow Cruise Marina). */
+const TS = window.AET_TICKETS, CRU = !RICH && !!FM && !FM.none && GUESTS && TS.isCruise(THIS), TKT = !RICH && (T.cat === 'tickets' || CRU) && !!FM && !FM.none && GUESTS;
 const PS = TKT ? TS.load(THIS) : null, CFG = TKT ? TS.toPage(PS || TS.defaults(THIS)) : null;
-const TIMES = PS ? CFG.times : FM && FM.t ? FM.t.filter((x) => FM.t.length > 1 || !/^12:00 (AM|PM)$/.test(x)) : [];   // a lone "12:00" on the live form is a filler, not a time
+const BOARD = CRU ? CFG.board : '', SH = CRU ? CFG.shared : null;   // the cruise: its boarding time; its shared transfer { p, per } or null
+const TIMES = CRU ? [] : PS ? CFG.times : FM && FM.t ? FM.t.filter((x) => FM.t.length > 1 || !/^12:00 (AM|PM)$/.test(x)) : [];   // a lone "12:00" on the live form is a filler, not a time
 const short = (s) => s.replace(/\s*\((Max[^)]*|Maximum[^)]*|[0-9+ -]+years)\)/i, '');
 const hint = (s) => { const m = s.match(/\((Max[^)]*|Maximum[^)]*|[0-9+ -]+years)\)/i); return m ? m[1].replace(/^Maximum /i, 'max ').replace(/^Max /i, 'max ').replace(/-/g, ' to ') : ''; };
 function PKGS_SLUGS() { return PKGS.map((p) => p.slug); }                             // the pages that carry the package card
@@ -174,9 +183,22 @@ const TICKETS = {
     ],
   },
 };
+/* 11 Dec 2026 (client: the cruise form). THE TEXTS OF A CRUISE PAGE. The included list is the company's own (shared/pages.js, its
+   page read on 30 Nov 2026). "cancel" is the client's sentence of 11 Dec. The one line under "not included" follows from the form
+   itself: the company's list names no hotel transfer, and the client asked for the two transfer add-ons; the company's own
+   exclusions are still to come (its page could not be read on 11 Dec). "board" and "deck" are lines of its own included list. */
+const CRUISES = {
+  'dhow-cruise-marina': {
+    cancel: 'Free cancellation up to 24 hours before the booking',
+    exc: ['Hotel transfer (a Shared Transfer or a Private Transfer can be added when you book)'],
+    board: ['A 2-hour cruise along Dubai Marina', 'Welcome drinks on arrival'],
+    deck: ['Air-conditioned lower deck and open-air upper deck', 'International buffet dinner, veg and non-veg', 'Separate restrooms for men and women'],
+    qa: [['Is there vegetarian food?', 'Yes. The international buffet dinner has vegetarian and non-vegetarian dishes.'], ['What is there to see on board?', 'A traditional Tanoura dance performance, cartoon and puppet shows for families, and background music through the cruise.']],
+  },
+};
 // the texts of the page, and over them the settings: types (always one or more: [name, adult, child, { vehicle: price }]), fleet
 // (the product's price per vehicle), off (vehicles not offered), noTr (no transfer on this product), map (only when saved or set)
-const TK = TKT ? Object.assign({}, TICKETS[THIS] || {}, { types: CFG.types, fleet: CFG.fleet, off: CFG.off, noTr: CFG.noTr }, PS || (TS.PRODUCTS[THIS] || {}).map ? { map: CFG.map } : {}) : {};
+const TK = TKT ? Object.assign({}, (CRU ? CRUISES[THIS] : TICKETS[THIS]) || {}, { types: CFG.types, fleet: CFG.fleet, off: CFG.off, noTr: CFG.noTr }, PS || (TS.PRODUCTS[THIS] || {}).map ? { map: CFG.map } : {}) : {};
 const MANY = TKT && TK.types.length > 1;            // a choice is shown only when the product has two or more ticket options
 /* The fleet for the Private Transfer: the twelve vehicles of the company's private tours (the "Private City Tour by ..." products).
    THE PRICE IS A STAND-IN: it is the "DXB Airport Transfer" line of each vehicle's own booking form on the live site (read
@@ -194,6 +216,10 @@ const PC = () => { const o = typeOf(); return o && o[2] != null ? o[2] : iChild 
 // the price of a transfer: of the ticket option when it has its own, else of the product, else of the fleet list
 const trPrice = (i) => { const n = FLEET[i][0], o = typeOf(), a = o && o[3] ? o[3][n] : null, b = TK.fleet ? TK.fleet[n] : null; return a != null ? a : b != null ? b : FLEET[i][1]; };
 const trOf = () => (TKT && trOn && TR > -1 ? [FLEET[TR][0], trPrice(TR)] : null);
+// 11 Dec 2026 (client, cruise): the shared transfer, one fixed price: per guest (adults and children) or once for the booking
+let shOn = false;
+const shOf = (S) => { if (!SH || !shOn) return null; const g = S.adults + S.children, pp = SH.per === 'person'; return { g, pp, p: SH.p, amount: pp ? g * SH.p : SH.p }; };
+const gWords = (g) => g + (g === 1 ? ' guest' : ' guests');
 // the place for the map: the product's own, else its name without the word "Tickets" (Google finds the venues by their names)
 const MAP = TKT ? TK.map || { q: T.name.replace(/\s+tickets?\b/ig, '').replace(/\s+/g, ' ').trim() + ', ' + T.place, name: T.name.replace(/\s+tickets?\b/ig, '').trim(), addr: T.place } : null;
 if (!RICH) {
@@ -211,7 +237,13 @@ if (!RICH) {
   QA = A.FAQS;                                       // the four questions of the home page: they hold for every booking
   if (TKT) {                                         // the tickets form (4 Dec 2026): the four facts the client marked, and the six parts of the page
     FACTS = [['zap', 'Booking', 'Instant Confirmation'], ['map-pin', 'Place', T.place], ['banknote', 'Price', 'Per person'], ['globe', 'Language', 'English'], ['smartphone', 'Ticket', 'Mobile Voucher with QR Code'], ['ban', 'Cancellation', 'Non-refundable']];
-    HL = TK.hl || (PG.k === 'h' ? PG.inc || [] : []); INCLUDED = TK.inc || (PG.k === 'h' ? [] : PG.inc || []); EXCLUDED = TK.exc || PG.exc || []; KNOW = TK.know || []; if (TK.qa) QA = TK.qa; }
+    // the cruise (11 Dec 2026, client): the boarding time where the voucher stood, and the free cancellation, in his own words
+    if (CRU) { FACTS[4] = BOARD ? ['clock', 'Boarding time', BOARD] : ['clock', 'Duration', dur]; FACTS[5] = ['calendar-check', 'Cancellation', 'Free up to 24 hours before']; }
+    HL = TK.hl || (PG.k === 'h' ? PG.inc || [] : []); INCLUDED = TK.inc || (PG.k === 'h' ? [] : PG.inc || []); EXCLUDED = TK.exc || PG.exc || []; KNOW = TK.know || []; if (TK.qa) QA = TK.qa;
+    if (CRU) { const cancel = TK.cancel || 'Free cancellation up to 24 hours before the booking', anyTr = !!SH || !TK.noTr;
+      KNOW = [['clock', 'Boarding', (BOARD ? ['Boarding time: ' + BOARD] : []).concat(TK.board || [])], ['calendar-check', 'Cancellation', [cancel, 'Tell us on WhatsApp and we cancel or move the booking']], TK.deck ? ['sailboat', 'On board', TK.deck] : null].filter((k) => k && k[2].length);
+      QA = (BOARD ? [['What time is boarding?', 'Boarding is at ' + BOARD + '. You choose the date when you book; there is no time slot to pick.']] : []).concat([['Can I cancel my booking?', 'Yes. ' + cancel + '.']],
+        anyTr ? [['Is hotel transfer included?', 'It is not in the cruise price. You can add a ' + (SH ? 'Shared Transfer' + (TK.noTr ? '' : ' or a Private Transfer') : 'Private Transfer') + ' when you book, and its price goes into your grand total.']] : [], TK.qa || []); } }
   const same = TOURS.filter((t) => t.cat === T.cat && t.slug !== THIS), near = (t) => (t.img ? 0 : 2) + (t.place === T.place ? 0 : 1);
   ALSO = same.slice().sort((a, b) => near(a) - near(b)).slice(0, 4).map((t) => t.slug);
 }
@@ -266,7 +298,7 @@ const buy = $('#buy'), buyPkgs = $('#buyPkgs'), buyDate = $('#buyDate');
 buyDate.min = A.iso(A.addDays(0));
 if (!HASPK) { buyPkgs.hidden = true; $('#buyTitle').textContent = { safari: 'Book your safari', cruise: 'Book your cruise', tickets: 'Book your tickets', private: 'Book your tour', visa: 'Apply for this visa' }[T.cat] || 'Book this tour';
   $('#kidsAge').hidden = true; $('#buyIncBox').hidden = !CINC.length; $('#buyIncBox').classList.add('binc--one'); $('#buyIncLabel').textContent = PG.k === 'h' ? 'Highlights' : 'What\'s included';
-  $('#buyNote').textContent = 'No payment now · confirmation on WhatsApp' + (T.pickup ? ' · pickup included' : '');
+  $('#buyNote').textContent = CRU ? 'No payment now · free cancellation up to 24 hours before' : 'No payment now · confirmation on WhatsApp' + (T.pickup ? ' · pickup included' : '');
   // "pay on arrival" is the company's line for its safaris, cruises and tours with a driver; tickets and visas only say "Book now"
   if (T.cat === 'tickets' || T.cat === 'visa') $('#buyGo').textContent = 'Book now'; }
 if (FM && FM.none) {                                                                  // no booking form on the live page: ask on WhatsApp
@@ -283,8 +315,9 @@ if (FM && FM.none) {                                                            
     OTHER.forEach((i) => { if (LQ[i]) { sum += LQ[i] * FL[i][1]; parts.push(LQ[i] + ' × ' + short(FL[i][0])); } });
     FX.forEach((x, i) => { if (XQ[i]) { sum += XQ[i] * x[1]; parts.push(XQ[i] + ' × ' + x[0]); } });
     const ty = typeOf(), tr = trOf();                                                  // tickets: the type in the words, the private transfer in the sum
-    return { amount: sum + (tr ? tr[1] : 0), text: (MANY ? ty[0] + ' ticket: ' : '') + (parts.join(' + ') || 'Nothing chosen yet') + (tr ? ' + private transfer (' + tr[0] + ')' : ''), time: TIMES.length ? TIMES[TI] : '', noGuests: !GUESTS, adults0: GUESTS && OTHER.some((i) => FL[i][1] > 0),
-      label: tr ? 'Grand total' : '', parts: tr ? 'Tickets ' + A.AEDS(sum) + ' + private transfer ' + A.AEDS(tr[1]) : '' }; });
+    const sh = shOf(S), ex = tr ? tr[1] : sh ? sh.amount : 0;                          // one transfer at a time: private (a vehicle) or shared (a fixed price)
+    return { amount: sum + ex, text: (MANY ? ty[0] + (CRU ? ': ' : ' ticket: ') : '') + (parts.join(' + ') || 'Nothing chosen yet') + (tr ? ' + private transfer (' + tr[0] + ')' : sh ? ' + shared transfer' : ''), time: TIMES.length ? TIMES[TI] : BOARD ? 'boarding ' + BOARD : '', noGuests: !GUESTS, adults0: GUESTS && OTHER.some((i) => FL[i][1] > 0),
+      label: ex ? 'Grand total' : '', parts: ex ? (CRU ? 'Cruise ' : 'Tickets ') + A.AEDS(sum) + (tr ? ' + private transfer ' : ' + shared transfer ') + A.AEDS(ex) : '' }; });
 }
 /* ---------- the package card (1 Dec 2026, client): the sum with its lines, and the add-ons ----------
    One count for both packages, handed to the engine, so the reserve panel and the bar under the page show the same sum.
@@ -334,19 +367,37 @@ function calSet(on) { calOn = on; cal.hidden = !on; calBtn.setAttribute('aria-ex
 if (PS) {                                           // the page says so when it shows settings saved on the product settings preview
   $('.tbuy__head', buy).insertAdjacentHTML('beforebegin', '<p class="bps" id="buyPs"><span><b>Preview.</b> This page shows the product settings saved in this browser.</span><span class="bps__a"><a href="product-settings.html?t=' + THIS + '">Edit settings</a><button type="button" id="buyPsReset">Reset</button></span></p>');
   $('#buyPsReset').addEventListener('click', () => { TS.clear(THIS); location.reload(); }); }
+/* 11 Dec 2026 (client, cruise): ONE selection box for the packages. The box shows the chosen package and its price; a tap opens the
+   list inside the card (every package with its price), a tap on a package chooses it and closes the list. Any number of packages:
+   the list grows with them and, from about the seventh, scrolls inside its own frame. Escape or a tap outside closes it. */
+let selOpen = false;
+function selSet(on) { selOpen = on; $('#buySelList').hidden = !on; $('#buySelBtn').setAttribute('aria-expanded', String(on)); $('#buySel').classList.toggle('is-open', on);
+  if (on) { const l = $('#buySelList'), f = $('[data-type="' + TYPE + '"]', l); if (f) { l.scrollTop = Math.max(0, f.offsetTop - (l.clientHeight - f.offsetHeight) / 2); f.focus({ preventScroll: true }); } } }
+function selInit() { $('#buySel').hidden = false;
+  $('#buySelBtn').addEventListener('click', () => selSet(!selOpen));
+  $('#buySelList').addEventListener('click', (e) => { const b = e.target.closest('[data-type]'); if (!b) return; TYPE = +b.dataset.type; selSet(false); A.set({}); $('#buySelBtn').focus({ preventScroll: true }); });
+  $('#buySel').addEventListener('keydown', (e) => { if (!selOpen) return; if (e.key === 'Escape') { e.stopPropagation(); selSet(false); $('#buySelBtn').focus({ preventScroll: true }); return; }
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return; e.preventDefault(); const all = $$('[data-type]', $('#buySelList')), n = all[(all.indexOf(document.activeElement) + (e.key === 'ArrowDown' ? 1 : -1) + all.length) % all.length]; if (n) n.focus(); });
+  document.addEventListener('click', (e) => { if (selOpen && !e.target.closest('#buySel')) selSet(false); }); }
+function selDraw() { const o = typeOf(), sub = (x) => (x[1] === x[2] ? 'per person' : 'per adult · child ' + AED(x[2]));
+  $('#buySelCount').textContent = TK.types.length + ' options'; $('#buySelName').textContent = o[0]; $('#buySelSub').textContent = sub(o); $('#buySelPrice').textContent = AED(o[1]);
+  $('#buySelList').innerHTML = TK.types.map((x, i) => { const on = i === TYPE; return '<button type="button" class="bsel__o' + (on ? ' is-on' : '') + '" role="radio" aria-checked="' + on + '" data-type="' + i + '"><span class="bsel__ot"><b>' + esc(x[0]) + '</b><small>' + sub(x) + '</small></span><em>' + AED(x[1]) + '</em><i class="bsel__k" aria-hidden="true">' + ICO('check') + '</i></button>'; }).join(''); }
 if (TKT) {
-  buyDate.hidden = true; calBtn.hidden = false; $('#buyDateLabel').textContent = TIMES.length > 1 ? 'Date and time' : 'Date';
+  buyDate.hidden = true; calBtn.hidden = false; if (CRU) calBtn.setAttribute('aria-label', 'Choose the date'); $('#buyDateLabel').textContent = TIMES.length > 1 ? 'Date and time' : 'Date';
   calBtn.addEventListener('click', () => calSet(!calOn));
   cal.addEventListener('click', (e) => { const m = e.target.closest('[data-calm]'), dd = e.target.closest('[data-day]');
     if (m) { calM = new Date(calM.getFullYear(), calM.getMonth() + (+m.dataset.calm), 1); calDraw(); const f = $('[data-calm="' + m.dataset.calm + '"]', cal); (f && !f.disabled ? f : $('.bcal__head button:not(:disabled)', cal)).focus({ preventScroll: true }); return; }
-    if (dd) { const p = dd.dataset.day.split('-').map(Number); A.set({ date: new Date(p[0], p[1] - 1, p[2]) }); const f = $('[data-day="' + dd.dataset.day + '"]', cal); if (f) f.focus({ preventScroll: true }); return; }
+    if (dd) { const p = dd.dataset.day.split('-').map(Number); A.set({ date: new Date(p[0], p[1] - 1, p[2]) }); if (CRU) { calSet(false); calBtn.focus({ preventScroll: true }); return; }   // a cruise asks for the date only: the day is the whole choice
+      const f = $('[data-day="' + dd.dataset.day + '"]', cal); if (f) f.focus({ preventScroll: true }); return; }
     if (e.target.closest('[data-caldone]')) { calSet(false); calBtn.focus({ preventScroll: true }); } });
   cal.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); calSet(false); calBtn.focus({ preventScroll: true }); } });
   // 5 Dec 2026 (client): cards instead of the two drop-downs. A ticket option is chosen like a package; a vehicle is chosen by a
   // tap on its card (a second tap takes it out again). The cards are drawn in the render below, so prices follow the currency.
-  if (MANY) { $('#buyType').hidden = false; $('#buyTypeList').addEventListener('click', (e) => { const b = e.target.closest('[data-type]'); if (!b) return; TYPE = +b.dataset.type; A.set({}); const f = $('[data-type="' + TYPE + '"]', buy); if (f) f.focus({ preventScroll: true }); }); }
+  if (MANY && CRU) selInit(); else if (MANY) { $('#buyType').hidden = false; $('#buyTypeList').addEventListener('click', (e) => { const b = e.target.closest('[data-type]'); if (!b) return; TYPE = +b.dataset.type; A.set({}); const f = $('[data-type="' + TYPE + '"]', buy); if (f) f.focus({ preventScroll: true }); }); }
   $('#buyTr').hidden = TK.noTr || !FLEET.length;   // the product may offer no transfer (its settings)
-  $('#buyTrOn').addEventListener('change', (e) => { trOn = e.target.checked; if (!trOn) { TR = -1; trAll = false; } A.set({}); });
+  $('#buyTrOn').addEventListener('change', (e) => { trOn = e.target.checked; if (!trOn) { TR = -1; trAll = false; } else shOn = false; A.set({}); });
+  // 11 Dec 2026 (client, cruise): the Shared Transfer switch. One transfer at a time: it and the Private Transfer switch each other off
+  if (SH) { $('#buySh').hidden = false; $('#buyShOn').addEventListener('change', (e) => { shOn = e.target.checked; if (shOn) { trOn = false; TR = -1; trAll = false; } A.set({}); }); }
   $('#buyTrList').addEventListener('click', (e) => { const b = e.target.closest('[data-veh]'); if (!b) return; const i = +b.dataset.veh; TR = TR === i ? -1 : i; A.set({}); const f = $('[data-veh="' + i + '"]', buy); if (f) f.focus({ preventScroll: true }); });
   $('#buyTrMore').addEventListener('click', () => { trAll = !trAll; A.set({}); const f = trAll ? $('[data-veh="' + VSHOW + '"]', buy) : $('#buyTrMore'); if (f) f.focus({ preventScroll: true }); });
 }
@@ -364,7 +415,8 @@ A.onRender((S, t) => { const pk = pkgOf(t.slug); if (HASPK ? !pk : t.slug !== TH
     $('#buyLines').hidden = !OTHER.length; const veh = OTHER.filter((i) => GUESTS && /private|seater/i.test(FL[i][0])), ppl = OTHER.filter((i) => veh.indexOf(i) < 0), rows = (l) => l.map((i) => rowHTML('lq', i, FL[i][0], FL[i][1], LQ[i], FM.max || 10)).join('');
     $('#buyLines').innerHTML = (!GUESTS && OTHER.length > 1 ? '<span class="blabel">Choose</span>' : '') + rows(ppl) + (veh.length ? '<span class="blabel">Or a vehicle to yourselves</span>' + rows(veh) : '');
     $('#buyExtras').hidden = !FX.length; $('#buyExtras').innerHTML = (FX.length ? '<span class="blabel">Add an extra</span>' : '') + FX.map((x, i) => rowHTML('xq', i, x[0], x[1], XQ[i], x[2] || 10)).join('');
-    if (GUESTS) { const pa = PA(), pc = PC(); $('#adultNote').hidden = pa === pc; $('#adultNote').textContent = AED(pa); if (pa !== pc && iChild > -1) { $('#kidsAge').hidden = false; $('#kidsAge').textContent = AED(pc); } }
+    if (GUESTS) { const pa = PA(), pc = PC(); $('#adultNote').hidden = pa === pc; $('#adultNote').textContent = AED(pa); if (pa !== pc && iChild > -1) { $('#kidsAge').hidden = false; $('#kidsAge').textContent = AED(pc); }
+      else if (iChild > -1) { const hc = hint(FL[iChild][0]).replace(/ ?years/, ''); $('#kidsAge').hidden = !hc; $('#kidsAge').textContent = hc; } }   // 11 Dec 2026: an option whose child pays the adult price shows the age again, not the child price of the option before
     $('#buyGo').disabled = !any; }
   $('#buyAdults').textContent = S.adults; $('#buyChildren').textContent = S.children;
   const k = HASPK ? pkSum(S, t) : null;
@@ -382,7 +434,7 @@ A.onRender((S, t) => { const pk = pkgOf(t.slug); if (HASPK ? !pk : t.slug !== TH
     $$('[data-pay]', buy).forEach((b) => { const on = b.dataset.pay === PAY; b.classList.toggle('is-on', on); b.setAttribute('aria-checked', String(on)); });
     $('#buyNote').textContent = PAY === 'wa' ? 'Opens WhatsApp with this booking · a person answers, 24/7' : (PAY === 'online' ? 'Secure card payment' : 'No payment now') + ' · free cancellation 24h · pickup included';
     const st = $('#sticky .hide-s'); if (st) st.textContent = PAY === 'online' ? 'Reserve, pay online' : 'Reserve, pay on arrival'; }
-  const trv = trOf() ? trOf()[1] : 0;                 // tickets: the price box shows the tickets alone; the transfer and the grand total stand in their own box
+  const trv = trOf() ? trOf()[1] : shOf(S) ? shOf(S).amount : 0;                 // tickets: the price box shows the tickets alone; the transfer and the grand total stand in their own box
   if (FM && !FM.none) { const pa = GUESTS ? PA() : 0, pc = GUESTS ? PC() : pa, plain = GUESTS && pa === pc && !OTHER.some((i) => LQ[i]) && !XQ.some(Boolean);
     $('#buyTotalLabel').textContent = (plain ? g + ' × ' + AED(pa) : (function () { const parts = []; if (GUESTS && S.adults) parts.push(S.adults + (S.adults === 1 ? ' adult' : ' adults')); if (GUESTS && S.children) parts.push(S.children + (S.children === 1 ? ' child' : ' children')); OTHER.forEach((i) => { if (LQ[i]) parts.push(LQ[i] + ' × ' + short(FL[i][0])); }); FX.forEach((x, i) => { if (XQ[i]) parts.push(XQ[i] + ' × ' + x[0]); }); return parts.join(' + ') || 'Choose what you would like to book'; })()) + (A.cur === 'AED' ? '' : ' · you pay ' + A.AEDS(A.total() - trv));
   } else if (!HASPK) $('#buyTotalLabel').textContent = (per ? g + ' × ' + AED(t.price) : 'Price ' + t.unit + ' · ' + A.gWord()) + (A.cur === 'AED' ? '' : ' · you pay ' + A.AEDS(A.total()));
@@ -390,14 +442,16 @@ A.onRender((S, t) => { const pk = pkgOf(t.slug); if (HASPK ? !pk : t.slug !== TH
   if (TKT) { const tr = trOf(), other = A.cur !== 'AED';                                // tickets: the date box with its time, the calendar, the transfer and its box
     $('#buyDateTime').hidden = TIMES.length < 2; $('#buyDateTimeText').textContent = TIMES[TI] || '';
     if (calOn && A.iso(d) !== calFor) calM = new Date(d.getFullYear(), d.getMonth(), 1); calFor = A.iso(d); calDraw();
-    if (MANY) { $('#buyTypeList').dataset.n = TK.types.length; $('#buyTypeList').innerHTML = TK.types.map((o, i) => { const on = i === TYPE, a = o[1] != null ? o[1] : FL[iAdult][1], c = o[2] != null ? o[2] : iChild > -1 ? FL[iChild][1] : a; return '<button type="button" class="pkg' + (on ? ' is-on' : '') + '" role="radio" aria-checked="' + on + '" data-type="' + i + '"><small>' + esc(o[0]) + '</small><b>' + AED(a) + '</b><span>' + (a === c ? 'per person' : 'adult · child ' + AED(c)) + '</span></button>'; }).join(''); }
+    if (MANY && CRU) selDraw(); else if (MANY) { $('#buyTypeList').dataset.n = TK.types.length; $('#buyTypeList').innerHTML = TK.types.map((o, i) => { const on = i === TYPE, a = o[1] != null ? o[1] : FL[iAdult][1], c = o[2] != null ? o[2] : iChild > -1 ? FL[iChild][1] : a; return '<button type="button" class="pkg' + (on ? ' is-on' : '') + '" role="radio" aria-checked="' + on + '" data-type="' + i + '"><small>' + esc(o[0]) + '</small><b>' + AED(a) + '</b><span>' + (a === c ? 'per person' : 'adult · child ' + AED(c)) + '</span></button>'; }).join(''); }
     const open = trAll || TR >= VSHOW;                 // a chosen vehicle from the rest keeps the whole list open
     $('#buyTrList').innerHTML = FLEET.map((v, i) => { const on = i === TR, pic = FLEETPIC[v[0]]; return '<button type="button" class="bveh' + (on ? ' is-on' : '') + '" data-veh="' + i + '" aria-pressed="' + on + '"' + (i >= VSHOW && !open ? ' hidden' : '') + '><span class="bveh__ph">' + (pic ? '<img src="' + P(pic) + '" alt="" width="144" height="108" loading="lazy">' : ICO(/coach|coaster/i.test(v[0]) ? 'bus' : 'car')) + '</span><span class="bveh__t"><b>' + esc(v[0]) + '</b><small><em>' + AED(trPrice(i)) + '</em> · per vehicle</small></span><i class="bveh__k" aria-hidden="true">' + ICO('check') + '</i></button>'; }).join('');
     $('#buyTrMore').hidden = FLEET.length <= VSHOW || TR >= VSHOW; $('#buyTrMore').textContent = open ? 'Show fewer vehicles' : 'Show all ' + FLEET.length + ' vehicles'; $('#buyTrMore').setAttribute('aria-expanded', String(open));
     $('#buyTrOn').checked = trOn; $('#buyTrBox').hidden = !trOn; $('#buyTrSwitch').classList.toggle('is-open', trOn); $('#buyTrSub').innerHTML = tr ? '<em>' + esc(tr[0]) + ' · ' + AED(tr[1]) + '</em>' : 'A private vehicle from our fleet, for your group only';
-    $('#buyGrand').hidden = !tr; if (tr) { $('#gTourL').textContent = 'Tickets'; $('#gTour').textContent = AED(A.total() - tr[1]); $('#gAddL').textContent = 'Private transfer'; $('#gAdd').textContent = AED(tr[1]); $('#gAddList').textContent = tr[0]; $('#gTotal').textContent = AED(A.total());
+    const sh = shOf(S), ex = tr ? tr[1] : sh ? sh.amount : 0;                           // the cruise: the shared transfer counts like the private one
+    if (SH) { $('#buyShOn').checked = shOn; $('#buyShSub').innerHTML = sh ? '<em>' + (sh.pp ? gWords(sh.g) + ' × ' + AED(sh.p) + ' · ' : '') + AED(sh.amount) + '</em>' : 'A seat in a shared vehicle · ' + AED(SH.p) + (SH.per === 'person' ? ' per person' : ' per booking'); }
+    $('#buyGrand').hidden = !ex; if (ex) { $('#gTourL').textContent = CRU ? 'Cruise' : 'Tickets'; $('#gTour').textContent = AED(A.total() - ex); $('#gAddL').textContent = tr ? 'Private transfer' : 'Shared transfer'; $('#gAdd').textContent = AED(ex); $('#gAddList').textContent = tr ? tr[0] : sh.pp ? gWords(sh.g) + ' × ' + AED(sh.p) : 'One price for the booking'; $('#gTotal').textContent = AED(A.total());
       $('#gNote').hidden = !other; $('#gNote').textContent = other ? 'You pay ' + A.AEDS(A.total()) + ' in UAE Dirham' : ''; } }
-  $('#buyWa').href = FM && FM.none ? waLink('Hi, I would like to ask about ' + NAME) : FM ? (function () { const parts = []; if (GUESTS) parts.push(A.gWord()); OTHER.forEach((i) => { if (LQ[i]) parts.push(LQ[i] + ' x ' + short(FL[i][0])); }); FX.forEach((x, i) => { if (XQ[i]) parts.push(XQ[i] + ' x ' + x[0]); }); return waLink('Hi, I would like to book the ' + NAME + '\nDate: ' + WD[d.getDay()] + ', ' + d.getDate() + ' ' + MO[d.getMonth()] + (TIMES.length ? '\nTime: ' + TIMES[TI] : '') + (MANY ? '\nTicket type: ' + typeOf()[0] : '') + '\n' + parts.join('\n') + (trOf() ? '\nPrivate transfer: ' + trOf()[0] + ' (' + A.AEDS(trOf()[1]) + ')\nGrand total: ' + A.AEDS(A.total()) : '')); })()
+  $('#buyWa').href = FM && FM.none ? waLink('Hi, I would like to ask about ' + NAME) : FM ? (function () { const parts = []; if (GUESTS) parts.push(A.gWord()); OTHER.forEach((i) => { if (LQ[i]) parts.push(LQ[i] + ' x ' + short(FL[i][0])); }); FX.forEach((x, i) => { if (XQ[i]) parts.push(XQ[i] + ' x ' + x[0]); }); return waLink('Hi, I would like to book the ' + NAME + '\nDate: ' + WD[d.getDay()] + ', ' + d.getDate() + ' ' + MO[d.getMonth()] + (TIMES.length ? '\nTime: ' + TIMES[TI] : BOARD ? '\nBoarding: ' + BOARD : '') + (MANY ? (CRU ? '\nPackage: ' : '\nTicket type: ') + typeOf()[0] : '') + '\n' + parts.join('\n') + (trOf() ? '\nPrivate transfer: ' + trOf()[0] + ' (' + A.AEDS(trOf()[1]) + ')\nGrand total: ' + A.AEDS(A.total()) : shOf(S) ? '\nShared transfer: ' + (shOf(S).pp ? gWords(shOf(S).g) + ' x ' + A.AEDS(shOf(S).p) + ' = ' : '') + A.AEDS(shOf(S).amount) + '\nGrand total: ' + A.AEDS(A.total()) : '')); })()
     : waLink('Hi, I would like to book the ' + (own ? NAME : t.name) + '\nDate: ' + WD[d.getDay()] + ', ' + d.getDate() + ' ' + MO[d.getMonth()] + '\nGuests: ' + (k ? k.who : A.gWord()) + (k && k.add ? '\nTour price: ' + A.AEDS(k.tour) + '\nAdd-ons: ' + k.xs.join(', ') + ' = ' + A.AEDS(k.add) + '\nGrand total: ' + A.AEDS(k.amount) : k ? '\nTour price: ' + A.AEDS(k.amount) : '')); });
 buyPkgs.addEventListener('click', (e) => { const b = e.target.closest('[data-pkg]'); if (!b) return; sel = b.dataset.pkg; A.pick(sel); const f = $('[data-pkg="' + sel + '"]', buyPkgs); if (f) f.focus({ preventScroll: true }); });
 buy.addEventListener('click', (e) => { const b = e.target.closest('[data-tday]'); if (b) A.set({ date: A.addDays(+b.dataset.tday) }); });
@@ -440,8 +494,8 @@ if (!RICH) { const hl = PG.k === 'h' && !TKT; $('#incEb').textContent = hl ? 'On
   $('#faqH').textContent = 'The questions guests ask before they book.'; $('#faqWa').href = waLink('Hi, I have a question about ' + NAME);
   $('#alsoEb').textContent = KIND[2]; $('#alsoH').textContent = KIND[3]; $('#alsoAllT').textContent = 'All ' + KIND[0].toLowerCase(); $('#alsoAll').href = A.catPage(T.cat); $('#also').hidden = !ALSO.length; }
 if (TKT) {                                          // the tickets page: the names of its parts are the client's (4 Dec 2026)
-  $('#incEb').textContent = 'Inclusions & Exclusions'; $('#incH').innerHTML = EXCLUDED.length ? 'What the ticket includes, <span class="soft">and what it does not.</span>' : 'What the ticket includes.';
-  $('#knowEb').textContent = 'Know before you go'; $('#knowH').textContent = 'What to know before your visit.'; $('#faqEb').textContent = 'FAQs';
+  $('#incEb').textContent = 'Inclusions & Exclusions'; $('#incH').innerHTML = EXCLUDED.length ? 'What the ' + (CRU ? 'cruise' : 'ticket') + ' includes, <span class="soft">and what it does not.</span>' : 'What the ' + (CRU ? 'cruise' : 'ticket') + ' includes.';
+  $('#knowEb').textContent = 'Know before you go'; $('#knowH').textContent = CRU ? 'What to know before you board.' : 'What to know before your visit.'; $('#faqEb').textContent = 'FAQs';
   if (TK.more) $('#aboutLede').insertAdjacentHTML('afterend', '<p class="lede">' + esc(TK.more) + '</p>');
   // 5 Dec 2026 (client): the place on Google Maps. The frame is Google's own embed of a search for the place (no key); it loads
   // when the visitor comes near it. The button opens the same place in Google Maps.

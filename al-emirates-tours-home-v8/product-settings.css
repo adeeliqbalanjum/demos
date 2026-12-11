@@ -174,3 +174,11 @@ legend{padding:0 4px;font-weight:600;color:#1d2327}
   .pub .linkbtn{display:block}
   .sum .linkbtn{display:none}
 }
+/* 11 Dec 2026 (client, the cruise form): the boarding time of a cruise and its Shared Transfer */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.timef{position:relative;display:block}
+.timef input{width:150px;max-width:100%;min-height:36px;padding:4px 10px;border:1px solid #8c8f94;border-radius:4px;background:#fff;font:inherit;font-size:14px;color:#1d2327}
+.timef input.is-bad{border-color:#d63638;box-shadow:0 0 0 1px #d63638}
+.shbox{display:grid;gap:10px;margin:0 0 18px;padding:0 0 18px;border-bottom:1px solid #dcdcde}
+.shbox[hidden]{display:none}
+.shbox .is-off{opacity:.5}

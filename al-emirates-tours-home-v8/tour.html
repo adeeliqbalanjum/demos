@@ -83,6 +83,12 @@
     <!-- 5 Dec 2026 (client, tickets round 2): no drop-down any more (the phone opened its own dark list). The ticket options are
          cards on the page, each with its own price, in the look of the package cards; the chosen one sets the price of the form. -->
     <div class="btypes" id="buyType" hidden><p class="blabel">Ticket type</p><div class="pkgs" id="buyTypeList" role="radiogroup" aria-label="Ticket type"></div></div>
+    <!-- 11 Dec 2026 (client, the cruise form): ONE selection box for the cruise packages instead of a card each, for any number of
+         packages. It is drawn by the page (the phone's own list was the "black background" of 5 Dec): the box shows the chosen
+         package with its price; a tap opens the list inside the card, a tap on a package chooses it. tour.js fills it. -->
+    <div class="bsel" id="buySel" hidden><p class="blabel" id="buySelLabel"><span>Cruise package</span><em id="buySelCount"></em></p>
+      <button type="button" class="bsel__btn" id="buySelBtn" aria-expanded="false" aria-controls="buySelList" aria-labelledby="buySelLabel buySelName buySelPrice"><span class="bsel__v"><b id="buySelName"></b><small id="buySelSub"></small></span><em id="buySelPrice"></em><svg class="i" aria-hidden="true"><use href="#i-chevron-down"/></svg></button>
+      <div class="bsel__list" id="buySelList" role="radiogroup" aria-labelledby="buySelLabel" hidden></div></div>
     <div class="bfield bdate">
       <span class="bdate__v"><span class="blabel" id="buyDateLabel">Date</span><b><svg class="i" aria-hidden="true"><use href="#i-calendar-days"/></svg><span id="buyDateText"></span><svg class="i bdate__c" aria-hidden="true"><use href="#i-chevron-down"/></svg></b><small class="bdate__t" id="buyDateTime" hidden><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg><span id="buyDateTimeText"></span></small></span>
       <input type="date" id="buyDate" aria-label="Date of the tour">
@@ -117,6 +123,12 @@
     <!-- 4 Dec 2026 (client): the add-on of the tickets form: Private Transfer, behind a switch.
          5 Dec 2026 (client, round 2): the drop-down is gone. The vehicles come one under the other as cards with a picture, the
          name and the price (his reference: the add-on rows of the safari form). tour.js draws them. -->
+    <!-- 11 Dec 2026 (client, the cruise form): Shared Transfer, a switch of its own at ONE fixed price (the product's setting:
+         per person or per booking). On, its amount goes into the grand total. One transfer at a time: it and the Private Transfer
+         switch each other off. -->
+    <div class="badd" id="buySh" hidden>
+      <label class="bswitch" id="buyShSwitch"><span class="bswitch__ico" aria-hidden="true"><svg class="i"><use href="#i-bus"/></svg></span><span class="bswitch__t"><b>Shared Transfer</b><small id="buyShSub"></small></span><input type="checkbox" id="buyShOn" role="switch" aria-label="Add a shared transfer"><i class="bswitch__k" aria-hidden="true"></i></label>
+    </div>
     <div class="badd" id="buyTr" hidden>
       <label class="bswitch" id="buyTrSwitch"><span class="bswitch__ico" aria-hidden="true"><svg class="i"><use href="#i-car"/></svg></span><span class="bswitch__t"><b>Private Transfer</b><small id="buyTrSub">A private vehicle from our fleet, for your group only</small></span><input type="checkbox" id="buyTrOn" role="switch" aria-label="Add a private transfer" aria-controls="buyTrBox"><i class="bswitch__k" aria-hidden="true"></i></label>
       <div class="bvehs" id="buyTrBox" hidden><p class="blabel" id="buyTrLabel">Choose your vehicle</p><div class="bvehs__list" id="buyTrList" role="group" aria-labelledby="buyTrLabel"></div><button type="button" class="bvehs__more" id="buyTrMore" aria-controls="buyTrList" hidden></button></div>

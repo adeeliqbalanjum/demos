@@ -39,22 +39,38 @@
         <section class="box" aria-labelledby="boxH">
           <h2 class="box__h" id="boxH">Ticket booking settings</h2>
           <div class="tabs">
-            <div class="tabs__list" role="tablist" aria-label="Ticket booking settings">
-              <button type="button" role="tab" id="tab-types" aria-controls="p-types" aria-selected="true">Ticket options <i id="n-types"></i></button>
-              <button type="button" role="tab" id="tab-slots" aria-controls="p-slots" aria-selected="false" tabindex="-1">Time slots <i id="n-slots"></i></button>
-              <button type="button" role="tab" id="tab-tr" aria-controls="p-tr" aria-selected="false" tabindex="-1">Private Transfer <i id="n-tr"></i></button>
+            <div class="tabs__list" role="tablist" id="tablist" aria-label="Ticket booking settings">
+              <button type="button" role="tab" id="tab-types" aria-controls="p-types" aria-selected="true"><span id="t-types">Ticket options</span> <i id="n-types"></i></button>
+              <button type="button" role="tab" id="tab-slots" aria-controls="p-slots" aria-selected="false" tabindex="-1"><span id="t-slots">Time slots</span> <i id="n-slots"></i></button>
+              <button type="button" role="tab" id="tab-tr" aria-controls="p-tr" aria-selected="false" tabindex="-1"><span id="t-tr">Private Transfer</span> <i id="n-tr"></i></button>
               <button type="button" role="tab" id="tab-map" aria-controls="p-map" aria-selected="false" tabindex="-1">Map location</button>
             </div>
             <div class="tabs__panels">
               <!-- 1. TICKET OPTIONS: any number, each with its name and prices -->
               <div class="panel" role="tabpanel" id="p-types" aria-labelledby="tab-types">
-                <p class="lead">Add one row for every ticket the customer can choose on this product. <b>One row</b>: the booking form shows no choice, only the price. <b>Two or more rows</b>: the customer picks one, and the price follows.</p>
+                <p class="lead" id="typesLead">Add one row for every ticket the customer can choose on this product. <b>One row</b>: the booking form shows no choice, only the price. <b>Two or more rows</b>: the customer picks one, and the price follows.</p>
                 <div class="rows" id="types"></div>
-                <button type="button" class="btn" id="addType"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>Add ticket option</button>
+                <button type="button" class="btn" id="addType"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg><span id="addTypeT">Add ticket option</span></button>
                 <p class="hint">Prices are in AED; the page shows them in the currency the visitor picks. An empty child price means the child pays the adult price. Other price fields (an infant price, for example) can be added to every option in the same way.</p>
               </div>
               <!-- 2. TIME SLOTS: generated at 30 or 60 minutes, ticked per product -->
               <div class="panel" role="tabpanel" id="p-slots" aria-labelledby="tab-slots" hidden>
+                <!-- 11 Dec 2026 (client, the cruise form): a cruise has no time slots. Its calendar asks for the date only, and the
+                     product has ONE boarding time, shown on the product page and sent with the booking. -->
+                <div id="boardBox" hidden>
+                  <p class="lead">A cruise is booked by <b>date only</b>: its booking calendar shows the days and no time slots. Set the boarding time of this cruise here. It shows in the facts of the product page and goes with every booking.</p>
+                  <div class="opts">
+                    <fieldset><legend>Boarding time</legend>
+                      <label class="timef"><span class="sr">Boarding time</span><input type="time" id="board" step="300"></label>
+                    </fieldset>
+                    <fieldset><legend>Time format on the page</legend>
+                      <label class="radio"><input type="radio" name="bfmt" value="12"><span>12-hour (8:00 PM)</span></label>
+                      <label class="radio"><input type="radio" name="bfmt" value="24"><span>24-hour (20:00)</span></label>
+                    </fieldset>
+                  </div>
+                  <p class="count" id="boardSay" aria-live="polite"></p>
+                </div>
+                <div id="slotsBox">
                 <p class="lead">Every time of the day is generated for you at the interval you choose. <b>Tick the times this product can be booked at.</b> Only the ticked times show on the booking calendar, after the customer picks a date.</p>
                 <div class="opts">
                   <fieldset><legend>Interval</legend>
@@ -76,11 +92,27 @@
                 </div>
                 <div class="slots" id="slots" role="group" aria-label="Times of the day"></div>
                 <p class="count" id="slotCount" aria-live="polite"></p>
+                </div>
               </div>
               <!-- 3. PRIVATE TRANSFER: a price per vehicle on this product, and per ticket option where it differs -->
               <div class="panel" role="tabpanel" id="p-tr" aria-labelledby="tab-tr" hidden>
+                <!-- 11 Dec 2026 (client, the cruise form): Shared Transfer, ONE fixed price on the product, added to the grand total -->
+                <div class="shbox" id="shBox" hidden>
+                  <label class="check check--main"><input type="checkbox" id="shOn"><span>Offer Shared Transfer on this product</span></label>
+                  <p class="lead">A seat in a shared vehicle at <b>one fixed price</b>. The customer switches it on in the booking form and the amount is added to the Grand Total. The customer takes one transfer: Shared or Private.</p>
+                  <div class="opts" id="shWrap">
+                    <fieldset><legend>Price (AED)</legend>
+                      <label class="timef"><span class="sr">Price of the Shared Transfer, AED</span><input type="number" id="shP" min="0" step="1" inputmode="decimal"></label>
+                    </fieldset>
+                    <fieldset><legend>The price is charged</legend>
+                      <label class="radio"><input type="radio" name="shPer" value="person"><span>Per person (adults and children)</span></label>
+                      <label class="radio"><input type="radio" name="shPer" value="booking"><span>Once per booking</span></label>
+                    </fieldset>
+                  </div>
+                  <p class="count" id="shSay" aria-live="polite"></p>
+                </div>
                 <label class="check check--main"><input type="checkbox" id="trOn"><span>Offer Private Transfer on this product</span></label>
-                <p class="lead">These prices belong to <b>this product only</b>. Each vehicle has its price here; where a ticket option needs a different transfer price, type it in the column of that option. An empty box uses the price of the vehicle.</p>
+                <p class="lead" id="trLead">These prices belong to <b>this product only</b>. Each vehicle has its price here; where a ticket option needs a different transfer price, type it in the column of that option. An empty box uses the price of the vehicle.</p>
                 <div class="tablewrap" id="trWrap"><table class="trt" id="trTable"></table></div>
                 <p class="count" id="trExample"></p>
                 <p class="hint">The vehicles and their pictures come from the transport products of the site, so a new vehicle appears in this list by itself.</p>

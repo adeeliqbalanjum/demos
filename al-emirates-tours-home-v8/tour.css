@@ -377,3 +377,28 @@ body.lb-open .sticky{display:none}
 .bps__a{display:flex;align-items:center;gap:12px;flex:none}
 .bps a,.bps button{font:inherit;font-weight:700;color:var(--navy);text-decoration:underline;text-underline-offset:2px;background:none;border:0;padding:4px 0;cursor:pointer}
 .bps a:focus-visible,.bps button:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
+/* 11 Dec 2026 (client, the cruise form): ONE selection box for the cruise packages. The list opens inside the card, so the phone
+   never shows its own list; it takes any number of packages and scrolls inside its frame when they are many. */
+.bsel{display:grid;gap:7px;min-width:0}.bsel[hidden]{display:none}
+.bsel .blabel{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.bsel__btn{display:flex;align-items:center;gap:10px;width:100%;min-width:0;min-height:58px;padding:9px 12px;border:1px solid var(--line);border-radius:14px;background:#fff;text-align:left;cursor:pointer;transition:border-color .2s,box-shadow .2s}
+.bsel__btn:hover{border-color:var(--navy)}
+.bsel.is-open .bsel__btn{border-color:var(--orange);box-shadow:inset 0 0 0 1px var(--orange)}
+.bsel__v,.bsel__ot{flex:1;min-width:0;display:grid;gap:2px}
+.bsel__v b{font-size:15.5px;line-height:1.25;color:var(--navy);overflow-wrap:anywhere}
+.bsel__v small,.bsel__ot small{font-family:Inter,system-ui,sans-serif;font-size:11.5px;line-height:1.3;color:var(--soft)}
+.bsel__btn em,.bsel__o em{flex:none;font-style:normal;font-weight:700;color:#C24400;white-space:nowrap}
+.bsel__btn em{font-size:17px;letter-spacing:-.02em}.bsel__o em{font-size:14.5px}
+.bsel__btn>.i{flex:none;width:16px;height:16px;color:var(--mute);transition:transform .2s}
+.bsel.is-open .bsel__btn>.i{transform:rotate(180deg)}
+.bsel__list{position:relative;display:grid;gap:6px;min-width:0;max-height:344px;overflow-y:auto;overscroll-behavior:contain;padding:8px;border:1px solid var(--line);border-radius:16px;background:#fff;box-shadow:0 12px 28px -16px rgba(5,7,60,.4)}.bsel__list[hidden]{display:none}
+.bsel__o{display:flex;align-items:center;gap:10px;width:100%;min-width:0;min-height:50px;padding:7px 10px 7px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;text-align:left;cursor:pointer;transition:background .2s,border-color .2s}
+.bsel__o:hover{border-color:var(--navy)}
+.bsel__o.is-on,.bsel__o.is-on:hover{background:var(--orange-s);border-color:var(--orange);box-shadow:inset 0 0 0 1px var(--orange)}
+.bsel__ot b{font-size:14px;line-height:1.25;color:var(--navy);overflow-wrap:anywhere}
+.bsel__k{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;border:1.5px solid #C9C9D2;background:#fff;color:transparent;transition:background .2s,border-color .2s}
+.bsel__k .i{width:13px;height:13px;stroke-width:3}
+.bsel__o.is-on .bsel__k{background:var(--orange);border-color:var(--orange);color:#fff}
+.bsel__btn:focus-visible,.bsel__o:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
+@media (min-width:1000px) and (max-height:820px){.bsel__btn{min-height:52px}.bsel__o{min-height:44px}.bsel__list{max-height:300px}}
+@media (max-width:359px){.bsel__btn em{font-size:15px}.bsel__o{gap:8px;padding-inline:10px 8px}.bsel__o em{font-size:13.5px}}
