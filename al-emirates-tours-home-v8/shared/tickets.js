@@ -30,7 +30,8 @@
   // what a product starts with beyond its live form: [name, adult, child, { vehicle: price with this option }]; no entry = one ticket
   const PRODUCTS = {
     'burj-khalifa-at-the-top-tickets': {
-      types: [['Standard'], ['Prime', 279, 279, { '7 Seater': 100 }], ['Non-Prime', 229, 229]],
+      // 12 Dec 2026 (Adeel: "lets try 4 options"): Fast Track added as the fourth card. Its price (AED 329) is an EXAMPLE too.
+      types: [['Standard'], ['Prime', 279, 279, { '7 Seater': 100 }], ['Non-Prime', 229, 229], ['Fast Track', 329, 329]],
       // the address of the tower; the way in and the metro line are from the company's page ("How to Reach")
       map: { q: 'Burj Khalifa', name: 'Burj Khalifa, At the Top', addr: '1 Sheikh Mohammed bin Rashid Boulevard, Downtown Dubai', how: 'The way in is through Dubai Mall. By metro: the Red Line to Burj Khalifa / Dubai Mall station.' },
     },
