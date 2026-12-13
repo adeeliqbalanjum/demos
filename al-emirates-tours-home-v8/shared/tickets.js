@@ -20,6 +20,19 @@
    Cruise starting values: Normal Cruise = the prices of the live form (adult AED 129, child AED 99); the other four names are the
    client's own list, THEIR PRICES ARE EXAMPLES. Boarding 8:00 PM is the time of the live form and of his message. Shared transfer
    AED 30 per person: he wrote "30 or 35" and did not say per person or per booking, so both are a setting.
+   13 Dec 2026 (client: the yacht form, the fourth form). A YACHT product (a boat hired by the hour, with its entry in PRODUCTS below)
+   keeps its settings here too, in a block of its own:
+     yacht: { max: 8,                      the most guests on board (the customer cannot choose more)
+              split: true, maxA: 8, maxC: 8,   two boxes (adults, children) with a limit each, or ONE box "Guests" (split: false)
+              ft: 36, loc: 'Dubai Marina', the length in feet and the place: with "max" and "rate" they fill the four boxes on the page
+              rate: 459,                   the price of ONE hour (AED). Adults and children do not change the price
+              hours: [{ h: 1, on: true, p: null }, ...] }   the durations 1 to 8 hours: offered or not, and an OWN price for a duration
+                                           (null = hours x rate; the client's example "3 hours = AED 1,200" is an own price)
+   Its time slots are the DEPARTURE times (the same generator as a ticket product), its Private Transfer the same table. "types"
+   holds one line (the hire, at the hourly rate) so the rest of the shape stays the same.
+   Yacht starting values (36 FT): 36 feet, Dubai Marina, AED 459 per hour and 8 guests are the company's own live page and booking
+   form (read 13 Dec 2026; its text also says "up to 10 guests", and its listing says "from AED 399"). The durations 1 to 6 hours
+   are the client's message. THE DEPARTURE TIMES (every hour, 9:00 AM to 9:00 PM) ARE EXAMPLES: his page says "flexible timing".
    STARTING VALUES. Standard AED 199 is the price of the company's live form. Prime 279 and Non-Prime 229 are EXAMPLES (the company
    sent the names, no prices). The vehicle prices are a STAND-IN: the "DXB Airport Transfer" line of each vehicle's own booking form
    on the live site (read 30 Nov 2026). The 7 Seater at AED 100 with the Prime ticket is the company's own example of 5 Dec 2026. */
@@ -42,7 +55,14 @@
       shared: 30,
       map: { q: 'Dubai Marina', name: 'Dubai Marina', addr: 'Dubai Marina, Dubai', how: '' },
     },
+    // 13 Dec 2026: the first yacht. Feet, place and the limit of 8 are the company's page and form; the departure point is its
+    // "Yacht Specifications" line. The hourly price is the line of its live booking form (no "rate" here = that line).
+    '36-ft-yacht': {
+      yacht: { max: 8, ft: 36, loc: 'Dubai Marina', hours: [1, 2, 3, 4, 5, 6], from: '09:00', to: '21:00' },
+      map: { q: 'Dubai Marina', name: 'Dubai Marina', addr: 'Dubai Marina / Jumeirah Beach Residence (JBR), Dubai', how: '' },
+    },
   };
+  const YHOURS = [1, 2, 3, 4, 5, 6, 7, 8];             // the durations a yacht can offer, in hours
   const KEY = (slug) => 'aet-product-settings:' + slug;
   const pad = (n) => (n < 10 ? '0' : '') + n;
   // '9:00 AM' or '14:30' -> '09:00' / '14:30'
@@ -61,7 +81,12 @@
   // The form is set up product by product (the client goes one page at a time): a cruise takes it once it has its entry in PRODUCTS
   // above (its packages, its boarding time). The first one is Dhow Cruise Marina; the other cruises keep their page until then.
   const isCruise = (slug) => guests(slug, 'cruise') && !!PRODUCTS[slug];
-  const kind = (slug) => (isCruise(slug) ? 'cruise' : isTicket(slug) ? 'ticket' : '');
+  // 13 Dec 2026: a yacht: a boat of the cruise category with a booking form on the live site and its entry (a "yacht" block) above
+  const isYacht = (slug) => { const t = tour(slug), f = form(slug); return !!t && t.cat === 'cruise' && !!f && !f.none && !!(PRODUCTS[slug] || {}).yacht; };
+  const kind = (slug) => (isYacht(slug) ? 'yacht' : isCruise(slug) ? 'cruise' : isTicket(slug) ? 'ticket' : '');
+  const hWord = (h) => h + (h === 1 ? ' hour' : ' hours');
+  // the price of a duration: its own price where one is set, else hours x the hourly rate
+  const hPrice = (y, x) => (num(x.p) ? x.p : Math.round(x.h * y.rate * 100) / 100);
   function defaults(slug) {
     const t = tour(slug), f = form(slug) || {}, l = f.l || [], ad = l.find((x) => /^adult/i.test(x[0])), ch = l.find((x) => /^child/i.test(x[0]));
     const a0 = ad ? ad[1] : t ? t.price : 0, c0 = ch ? ch[1] : a0, p = PRODUCTS[slug] || {}, ty = p.types || [['Standard']];
@@ -73,6 +98,11 @@
       map: p.map ? Object.assign({}, p.map) : { q: t ? bare(t.name) + ', ' + (t.dest || 'Dubai') : '', name: t ? bare(t.name) : '', addr: t ? t.dest || 'Dubai' : '', how: '' } };
     // a cruise: the one time of its live form is its boarding time; a shared transfer at one fixed price
     if (cr) { out.board = times[0] || ''; out.shared = { on: true, p: p.shared != null ? p.shared : 30, per: 'person' }; }
+    // a yacht: its block, the hire as the one line of "types", and its departure times (every hour between "from" and "to")
+    if (isYacht(slug)) { const y = p.yacht, rate = y.rate != null ? y.rate : l.length ? l[0][1] : t.price, max = y.max || f.max || 8;
+      out.yacht = { max, split: y.split !== false, maxA: y.maxA || max, maxC: y.maxC != null ? y.maxC : max, ft: y.ft, loc: y.loc, rate, hours: YHOURS.map((h) => ({ h, on: (y.hours || [1, 2, 3, 4, 5, 6]).indexOf(h) > -1, p: (y.own || {})[h] != null ? y.own[h] : null })) };
+      out.types = [{ n: 'Yacht hire', a: rate, c: rate }]; out.tr.veh.forEach((v) => { v.by = [null]; });
+      out.slots = { step: 60, fmt: 12, on: gen(60).filter((x) => x >= (y.from || '09:00') && x <= (y.to || '21:00')) }; }
     return out;
   }
   const num = (x) => typeof x === 'number' && isFinite(x) && x >= 0;
@@ -80,7 +110,12 @@
     && !!s.slots && (s.slots.step === 30 || s.slots.step === 60) && Array.isArray(s.slots.on) && s.slots.on.every((x) => /^\d\d:\d\d$/.test(x))
     && !!s.tr && Array.isArray(s.tr.veh) && s.tr.veh.every((v) => v && typeof v.n === 'string' && num(v.p) && Array.isArray(v.by)) && !!s.map
     && (s.board == null || s.board === '' || /^\d\d:\d\d$/.test(s.board))
-    && (s.shared == null || (typeof s.shared === 'object' && num(s.shared.p) && (s.shared.per === 'person' || s.shared.per === 'booking')));
+    && (s.shared == null || (typeof s.shared === 'object' && num(s.shared.p) && (s.shared.per === 'person' || s.shared.per === 'booking')))
+    && (s.yacht == null || validYacht(s.yacht));
+  const whole = (x) => typeof x === 'number' && isFinite(x) && x === Math.floor(x);
+  const validYacht = (y) => typeof y === 'object' && whole(y.max) && y.max >= 1 && y.max <= 500 && whole(y.maxA) && y.maxA >= 1 && y.maxA <= y.max && whole(y.maxC) && y.maxC >= 0 && y.maxC <= y.max
+    && num(y.ft) && y.ft > 0 && typeof y.loc === 'string' && !!y.loc.trim() && num(y.rate) && y.rate > 0 && Array.isArray(y.hours) && y.hours.some((x) => x && x.on)
+    && y.hours.every((x) => x && whole(x.h) && x.h >= 1 && x.h <= 24 && (x.p == null || (num(x.p) && x.p > 0)));
   function load(slug) { try { const s = JSON.parse(localStorage.getItem(KEY(slug)) || 'null'); return valid(s) ? s : null; } catch (e) { return null; } }
   function save(slug, s) { if (!valid(s)) return false; try { localStorage.setItem(KEY(slug), JSON.stringify(s)); return true; } catch (e) { return false; } }
   function clear(slug) { try { localStorage.removeItem(KEY(slug)); } catch (e) { /* nothing saved */ } }
@@ -93,5 +128,11 @@
       times: s.slots.on.slice().sort().map((x) => fmt(x, s.slots.fmt)),
       board: s.board ? fmt(s.board, s.slots.fmt) : '', shared: s.shared && s.shared.on ? { p: s.shared.p, per: s.shared.per } : null };
   }
-  window.AET_TICKETS = { FLEET, PICS, PRODUCTS, parse, fmt, gen, isTicket, isCruise, kind, defaults, valid, load, save, clear, toPage, tour, form };
+  // 13 Dec 2026: a yacht in the words of the page: its durations stand where a ticket product has its options
+  // ([name, price, price, {}, hours, own price or not]), and "y" carries the limits and the facts
+  function toPageYacht(s) { const out = toPage(s), y = s.yacht;
+    out.types = y.hours.filter((x) => x.on).sort((a, b) => a.h - b.h).map((x) => [hWord(x.h), hPrice(y, x), hPrice(y, x), {}, x.h, num(x.p)]);
+    out.y = { max: y.max, split: !!y.split, maxA: Math.min(y.maxA, y.max), maxC: y.split ? Math.min(y.maxC, y.max) : 0, ft: y.ft, loc: y.loc.trim(), rate: y.rate };
+    return out; }
+  window.AET_TICKETS = { FLEET, PICS, PRODUCTS, YHOURS, parse, fmt, gen, isTicket, isCruise, isYacht, kind, hWord, hPrice, defaults, valid, load, save, clear, toPage: (s) => (s.yacht ? toPageYacht(s) : toPage(s)), tour, form };
 })();

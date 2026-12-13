@@ -182,3 +182,18 @@ legend{padding:0 4px;font-weight:600;color:#1d2327}
 .shbox{display:grid;gap:10px;margin:0 0 18px;padding:0 0 18px;border-bottom:1px solid #dcdcde}
 .shbox[hidden]{display:none}
 .shbox .is-off{opacity:.5}
+/* 13 Dec 2026 (client, the yacht form): the fields of a yacht product: the boat, the guest limits, the durations with their prices */
+.ybox{display:grid;gap:12px;min-width:0}
+.ybox__h{margin:4px 0 0;padding-top:14px;border-top:1px solid #dcdcde;font-size:14px;font-weight:600;line-height:1.4;color:#1d2327}
+.ybox__h:first-child{margin-top:0;padding-top:0;border-top:0}
+.ybox .hint b{color:#1d2327}
+.ygrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:640px}
+.ygrid label{display:grid;gap:3px;align-content:start;min-width:0;font-size:12px;font-weight:600;color:#1d2327}
+.ygrid.is-off{opacity:.5}
+.durs{display:grid;gap:6px;max-width:640px}
+.dur{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:6px 10px;padding:8px 10px;border:1px solid #c3c4c7;border-radius:4px;background:#f0f6fc}
+.dur .check{font-weight:600;color:#1d2327}
+.dur.is-off{border-color:#dcdcde;background:#fff}.dur.is-off .check{font-weight:400;color:#50575e}.dur.is-off .dur__p{opacity:.45}
+.dur__p{display:block;min-width:0}
+.dur__say{grid-column:1/-1;font-size:12.5px;color:#50575e;overflow-wrap:anywhere}
+@media (min-width:600px){.dur{grid-template-columns:130px 150px minmax(0,1fr)}.dur__say{grid-column:auto}}
