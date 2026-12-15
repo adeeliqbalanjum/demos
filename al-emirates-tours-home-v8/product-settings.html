@@ -77,6 +77,19 @@
                   <div class="durs" id="yHours"></div>
                   <p class="count" id="yPriceSay" aria-live="polite"></p>
                 </div>
+                <!-- 16 Dec 2026 (client, the private city tour form): the locations, the vehicles with their guest limits, and the tours.
+                     Every list takes any number of rows, so a new service is a new row and never a change of the booking form. -->
+                <div class="ybox" id="cityBox" hidden>
+                  <h3 class="ybox__h">Locations</h3>
+                  <p class="hint">The first choice on the booking form. Each tour below belongs to one location and shows only there.</p>
+                  <div class="rows" id="cLocs"></div><button type="button" class="btn" data-cadd="locs">Add location</button>
+                  <h3 class="ybox__h">Vehicles and guest limits</h3>
+                  <p class="hint">Adults and children together can never pass the limit: the plus buttons switch off.</p>
+                  <div class="rows" id="cVehs"></div><button type="button" class="btn" data-cadd="veh">Add vehicle</button>
+                  <h3 class="ybox__h">Tours and prices</h3>
+                  <p class="hint">One price per vehicle. Leave a price empty when the tour is not offered with that vehicle. Open "Inclusions, route and details" to edit what the page shows for the tour.</p>
+                  <div class="rows" id="cTours"></div><button type="button" class="btn" data-cadd="tours">Add tour or service</button>
+                </div>
                 <div class="rows" id="types"></div>
                 <button type="button" class="btn" id="addType"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg><span id="addTypeT">Add ticket option</span></button>
                 <p class="hint" id="typesHint">Prices are in AED; the page shows them in the currency the visitor picks. An empty child price means the child pays the adult price. Other price fields (an infant price, for example) can be added to every option in the same way.</p>
@@ -182,6 +195,7 @@
 </div>
 <script src="shared/data.js"></script>
 <script src="shared/forms.js"></script>
+<script src="shared/city.js"></script>
 <script src="shared/only.js"></script>
 <script src="shared/tickets.js"></script>
 <script src="product-settings.js"></script>

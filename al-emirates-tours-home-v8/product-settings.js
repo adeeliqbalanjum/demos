@@ -15,6 +15,7 @@
   const AED = (v) => 'AED ' + Number(v).toLocaleString('en-US', { maximumFractionDigits: 2 });
   const numOf = (v) => { const s = String(v).trim(); if (s === '') return null; const n = Number(s); return isFinite(n) ? n : NaN; };   // '' = empty, NaN = not a number
   const ok = (n) => typeof n === 'number' && isFinite(n) && n >= 0;
+  // 16 Dec 2026 (client: the private city tour). Its box holds the locations, the vehicles with their guest limits and the tours (checkCity, drawCity)
   const ONLY = window.AET_ONLY || null;                // the copy on the client link carries only some product pages
   const LIST = (window.AET_TOURS || []).filter((t) => TS.kind(t.slug) && (!ONLY || ONLY.indexOf(t.slug) > -1)).sort((a, b) => a.name.localeCompare(b.name));
   const main = $('#main');
@@ -23,16 +24,18 @@
   let slug = LIST.some((t) => t.slug === ask) ? ask : first.slug, S = null, dirty = false, saved = false, tab = 'types';
 
   /* ---------- the words of the box: a ticket product or a cruise product ---------- */
-  const CR = () => TS.isCruise(slug), YA = () => TS.isYacht(slug);
+  const CR = () => TS.isCruise(slug), YA = () => TS.isYacht(slug), CI = () => TS.isCity(slug);   // CI: 16 Dec 2026, the private city tour
   const SLOTLEAD = 'Every time of the day is generated for you at the interval you choose. <b>Tick the times this product can be booked at.</b> Only the ticked times show on the booking calendar, after the customer picks a date.';
-  const W = () => (YA() ? { box: 'Yacht booking settings', types: 'Yacht and prices', slots: 'Departure times', tr: 'Private Transfer', one: 'duration', One: 'Duration', name: '', ph: '', add: '',
+  const W = () => (CI() ? { box: 'City tour booking settings', types: 'Locations, vehicles, tours', slots: 'Time slots', tr: 'Private Transfer', one: 'tour', One: 'Tour', name: '', ph: '', add: '',
+      lead: 'The booking form asks in this order: <b>location, vehicle, tour, date and time, guests</b>. Everything it offers comes from the lists below. To sell something new later (Miracle Garden transfers, another activity), add a row: the form and the page follow.' }
+    : YA() ? { box: 'Yacht booking settings', types: 'Yacht and prices', slots: 'Departure times', tr: 'Private Transfer', one: 'duration', One: 'Duration', name: '', ph: '', add: '',
       lead: 'A yacht is booked <b>by the hour</b>, for the whole boat. Set the yacht, the guest limits, the price per hour and the durations the customer can choose. The product page and its booking form follow these values.' }
     : CR() ? { box: 'Cruise booking settings', types: 'Package options', slots: 'Boarding time', tr: 'Transfers', one: 'package', One: 'Package', name: 'Package name', ph: 'For example: VIP Cruise', add: 'Add package option',
       lead: 'Add one row for every cruise package the customer can choose. <b>One row</b>: the booking form shows no choice, only the price. <b>Two or more rows</b>: the form shows <b>one selection box</b>; the customer opens it, picks a package, and the price follows. Add as many as you need: five, six or more, the box takes them all.' }
     : { box: 'Ticket booking settings', types: 'Ticket options', slots: 'Time slots', tr: 'Private Transfer', one: 'ticket', One: 'Ticket', name: 'Ticket name', ph: 'For example: Fast Track', add: 'Add ticket option',
       lead: 'Add one row for every ticket the customer can choose on this product. <b>One row</b>: the booking form shows no choice, only the price. <b>Two or more rows</b>: the customer picks one, and the price follows.' });
   function drawWords() { const w = W(), c = CR(); $('#boxH').textContent = w.box; $('#tablist').setAttribute('aria-label', w.box); $('#t-types').textContent = w.types; $('#t-slots').textContent = w.slots; $('#t-tr').textContent = w.tr;
-    const y = YA(); $('#yachtBox').hidden = !y; $('#types').hidden = $('#addType').hidden = $('#typesHint').hidden = y;
+    const y = YA(), ci = CI(); $('#yachtBox').hidden = !y; $('#cityBox').hidden = !ci; $('#types').hidden = $('#addType').hidden = $('#typesHint').hidden = y || ci; $('#tab-tr').hidden = $('#tab-map').hidden = ci;
     $('#slotsLead').innerHTML = y ? 'Every time of the day is generated for you at the interval you choose. <b>Tick the departure times of this yacht.</b> Only the ticked times show on the booking calendar, after the customer picks a date.' : SLOTLEAD;
     $('#typesLead').innerHTML = w.lead; $('#addTypeT').textContent = w.add; $('#boardBox').hidden = !c; $('#slotsBox').hidden = c; $('#shBox').hidden = !c;
     $('#trLead').innerHTML = y ? 'These prices belong to <b>this product only</b>: one price per vehicle. The customer switches the Private Transfer on in the booking form, picks a vehicle, and its price is added to the Grand Total.' : 'These prices belong to <b>this product only</b>. Each vehicle has its price here; where a ' + w.one + ' option needs a different transfer price, type it in the column of that option. An empty box uses the price of the vehicle.'; }
@@ -45,6 +48,7 @@
     if (CR()) { const d = TS.defaults(slug); if (typeof s.board !== 'string') s.board = d.board || ''; if (!s.shared) s.shared = d.shared; }   // a cruise: its boarding time and its shared transfer
     if (YA()) { if (!s.yacht) s.yacht = TS.defaults(slug).yacht; const hs = s.yacht.hours || [];                                 // a yacht: every duration it can offer, in order
       s.yacht.hours = TS.YHOURS.map((h) => { const x = hs.find((q) => q.h === h); return { h, on: !!(x && x.on), p: x && x.p != null ? x.p : null }; }); }
+    if (CI() && !s.city) s.city = TS.defaults(slug).city;
     return s; }
   function open(k) { slug = k; const got = TS.load(k); saved = !!got; S = fit(got || TS.defaults(k)); dirty = false; say(); drawAll();
     history.replaceState(null, '', 'product-settings.html?t=' + k); }
@@ -90,6 +94,46 @@
   $$('[name="ySplit"]').forEach((r) => r.addEventListener('change', () => { S.yacht.split = r.value === '1'; drawYachtSay(); touch(); }));
   $('#yHours').addEventListener('input', (e) => { if (e.target.dataset.y !== 'p') return; const x = S.yacht.hours.find((q) => q.h === +e.target.closest('.dur').dataset.h); x.p = numOf(e.target.value); e.target.classList.remove('is-bad'); drawYachtSay(); touch(); });
   $('#yHours').addEventListener('change', (e) => { if (e.target.dataset.y !== 'on') return; const row = e.target.closest('.dur'), x = S.yacht.hours.find((q) => q.h === +row.dataset.h); x.on = e.target.checked; row.classList.toggle('is-off', !x.on); drawYachtSay(); touch(); });
+
+  /* ---------- 1c. the city tour: locations, vehicles, tours (16 Dec 2026) ---------- */
+  const TXT = { inc: 1, exc: 1, route: 3, plan: 3, know: 2 };                          // the text areas of a tour: how many parts a line has, parted by "|"
+  const toText = (k, l) => l.map((x) => (TXT[k] === 1 ? x : x.join(' | '))).join('\n');
+  const toRows = (k, v) => v.split('\n').map((x) => x.trim()).filter(Boolean).map((x) => { if (TXT[k] === 1) return x; const p = x.split('|').map((y) => y.trim()); if (k === 'know' && p.length < 2) return ['Good to know', p[0]]; const o = p.slice(0, TXT[k] - 1).concat(p.slice(TXT[k] - 1).join(', ')); while (o.length < TXT[k]) o.push(''); return o; });
+  const acts = (list, i, n, what) => '<div class="row__top"><span class="row__n">' + what + ' ' + (i + 1) + '</span><span class="row__acts"><button type="button" data-cact="up"' + (i ? '' : ' disabled') + ' aria-label="Move ' + what.toLowerCase() + ' ' + (i + 1) + ' up">Move up</button><button type="button" data-cact="down"' + (i < n - 1 ? '' : ' disabled') + ' aria-label="Move ' + what.toLowerCase() + ' ' + (i + 1) + ' down">Move down</button><button type="button" class="del" data-cact="del"' + (n > 1 ? '' : ' disabled') + ' aria-label="Remove ' + what.toLowerCase() + ' ' + (i + 1) + '">Remove</button></span></div>';
+  const inp = (l, f, v, o) => '<label' + (o && o.wide ? ' class="row__name"' : '') + '>' + l + '<input type="' + (o && o.num ? 'number" min="' + (o.min || 0) + '" step="1" inputmode="numeric' : 'text" autocomplete="off') + '" data-cf="' + f + '" value="' + (v == null || (typeof v === 'number' && isNaN(v)) ? '' : esc(v)) + '"' + (o && o.ph ? ' placeholder="' + esc(o.ph) + '"' : '') + '></label>';
+  const area = (l, f, v, h) => '<label class="row__name">' + l + '<textarea rows="4" data-cf="' + f + '">' + esc(v) + '</textarea><small>' + h + '</small></label>';
+  const sel = (l, f, v, opts) => '<label>' + l + '<select data-cf="' + f + '">' + opts.map(([k, n]) => '<option value="' + esc(k) + '"' + (k === v ? ' selected' : '') + '>' + esc(n) + '</option>').join('') + '</select></label>';
+  function drawCity() { if (!CI()) return; const c = S.city, open = $$('#cTours details').map((d) => d.open);
+    $('#cLocs').innerHTML = c.locs.map((l, i) => '<div class="row" data-cl="locs" data-i="' + i + '">' + acts('locs', i, c.locs.length, 'Location') + inp('Name', 'n', l.n, { ph: 'For example: Sharjah' }) + inp('Name of the comparison tab', 'cmp', l.cmp, { ph: 'Tour Options' }) + '</div>').join('');
+    $('#cVehs').innerHTML = c.veh.map((v, i) => '<div class="row" data-cl="veh" data-i="' + i + '">' + acts('veh', i, c.veh.length, 'Vehicle') + inp('Name', 'n', v.n, { wide: 1, ph: 'For example: 28-Seater Bus' }) + inp('Maximum guests', 'max', v.max, { num: 1, min: 1 }) + sel('Picture', 'pic', v.pic || '', [['', 'No picture']].concat(TS.FLEET.map((f) => [f[0], f[0]]))) + '</div>').join('');
+    const times = [['', 'No limit']].concat(TS.gen(30).map((x) => [x, lab(x)]));
+    $('#cTours').innerHTML = c.tours.map((t, i) => '<div class="row" data-cl="tours" data-i="' + i + '">' + acts('tours', i, c.tours.length, 'Tour') + inp('Name', 'n', t.n, { wide: 1, ph: 'For example: Miracle Garden Transfer' }) + sel('Location', 'loc', t.loc, c.locs.map((l) => [l.id, l.n || 'No name yet'])) + inp('Duration', 'dur', t.dur, { ph: 'For example: 4 to 5 hours' })
+      + c.veh.map((v, k) => inp('Price, ' + esc(v.n || 'vehicle ' + (k + 1)) + ' (AED)', 'p' + k, t.p[k], { num: 1, ph: 'not offered' })).join('') + sel('Latest start', 'last', t.last || '', times)
+      + '<details class="row__name cdet"' + (open[i] ? ' open' : '') + '><summary>Inclusions, route and details</summary><div class="cdet__in">' + area('What\'s included', 'inc', toText('inc', t.inc), 'One line each.') + area('What\'s not included', 'exc', toText('exc', t.exc), 'One line each.')
+      + inp('The route starts with', 'start', t.start, { wide: 1 }) + area('The route', 'route', toText('route', t.route), 'One stop per line: Place | Visit, Photo stop, Drive past or Optional | one sentence.') + inp('The route ends with', 'end', t.end, { wide: 1 }) + inp('Note under the route', 'note', t.note, { wide: 1 })
+      + area('An example day (optional)', 'plan', toText('plan', t.plan), 'One line per step: 9:00 AM | Title | one sentence.') + inp('In the comparison: You see', 'sum', t.sum, { wide: 1 }) + inp('In the comparison: Best for', 'best', t.best, { wide: 1 })
+      + area('Good to know', 'know', toText('know', t.know), 'Heading | line. Lines with the same heading share one box.') + '</div></details></div>').join(''); }
+  function cityInput(e) { const f = e.target.dataset.cf; if (!f) return; const row = e.target.closest('.row'), o = S.city[row.dataset.cl][+row.dataset.i], v = e.target.value; e.target.classList.remove('is-bad');
+    if (/^p\d+$/.test(f)) o.p[+f.slice(1)] = numOf(v); else if (f === 'max') { const n = numOf(v); o.max = n == null ? NaN : n; } else if (TXT[f]) o[f] = toRows(f, v); else o[f] = v;
+    touch(); }
+  $('#cityBox').addEventListener('input', cityInput);
+  $('#cityBox').addEventListener('change', (e) => { if (e.target.dataset.cf === 'n' && e.target.closest('.row').dataset.cl !== 'tours') drawCity(); });   // a renamed location or vehicle shows in the tour rows
+  $('#cityBox').addEventListener('click', (e) => { const add = e.target.closest('[data-cadd]'), b = e.target.closest('[data-cact]'), c = S.city;
+    if (add) { const k = add.dataset.cadd;
+      if (k === 'locs') { let n = 1; while (c.locs.some((l) => l.id === 'l' + n)) n++; c.locs.push({ id: 'l' + n, n: '', cmp: '' }); }
+      if (k === 'veh') { c.veh.push({ n: '', max: NaN, pic: '' }); c.tours.forEach((t) => t.p.push(null)); }
+      if (k === 'tours') c.tours.push({ n: '', loc: c.locs[0].id, dur: '', last: '', p: c.veh.map(() => null), sum: '', best: '', inc: [], exc: [], start: '', route: [], end: '', note: '', plan: [], know: [] });
+      drawCity(); touch(); const r = $$('.row[data-cl="' + k + '"]'), f = $('input', r[r.length - 1]); if (f) f.focus(); return; }
+    if (!b || b.disabled) return; const row = b.closest('.row'), k = row.dataset.cl, i = +row.dataset.i, act = b.dataset.cact, j = act === 'up' ? i - 1 : i + 1, l = c[k];
+    const mv = (a) => { if (act === 'del') a.splice(i, 1); else { const x = a[i]; a[i] = a[j]; a[j] = x; } };
+    if (act === 'del' && k === 'locs' && c.tours.some((t) => t.loc === l[i].id)) { say('err', '<p><b>' + esc(l[i].n || 'This location') + ' still has tours.</b> Move its tours to another location or remove them first.</p>'); return; }
+    mv(l); if (k === 'veh') c.tours.forEach((t) => mv(t.p)); if (k === 'tours') $$('#cTours details').forEach((d) => { d.open = false; });
+    drawCity(); touch(); const f = act === 'del' ? $('[data-cadd="' + k + '"]') : $('.row[data-cl="' + k + '"][data-i="' + j + '"] [data-cact="' + act + '"]'); (f && !f.disabled ? f : $('.row[data-cl="' + k + '"] input')).focus(); });
+  function checkCity(mark) { const c = S.city, at = (k, i, f) => '.row[data-cl="' + k + '"][data-i="' + i + '"] [data-cf="' + f + '"]', dup = (k, w) => { const seen = {}; c[k].forEach((x, i) => { const n = (x.n || '').trim(), key = n.toLowerCase() + (k === 'tours' ? '@' + x.loc : ''); if (!n) mark('types', at(k, i, 'n'), w + ' ' + (i + 1) + ' needs a name.'); else if (seen[key]) mark('types', at(k, i, 'n'), 'Two rows are named "' + esc(n) + '". Each needs its own name.'); seen[key] = 1; }); };
+    dup('locs', 'Location'); dup('veh', 'Vehicle'); dup('tours', 'Tour');
+    c.veh.forEach((v, i) => { if (!whole(v.max) || v.max < 1 || v.max > 100) mark('types', at('veh', i, 'max'), (esc(v.n) || 'Vehicle ' + (i + 1)) + ' needs its maximum number of guests (a whole number, 1 to 100).'); });
+    c.tours.forEach((t, i) => { const n = esc(t.n) || 'Tour ' + (i + 1); if (!(t.dur || '').trim()) mark('types', at('tours', i, 'dur'), n + ' needs a duration.'); t.p.forEach((p, k) => { if (p != null && !(ok(p) && p > 0)) mark('types', at('tours', i, 'p' + k), 'A price of ' + n + ' is not a number above 0.'); }); if (t.p.every((p) => p == null)) mark('types', at('tours', i, 'p0'), n + ' needs a price for at least one vehicle.'); });
+    c.locs.forEach((l, i) => { if (!c.tours.some((t) => t.loc === l.id)) mark('types', at('locs', i, 'n'), (esc(l.n) || 'Location ' + (i + 1)) + ' has no tour yet. Add one, or remove the location.'); }); }
 
   /* ---------- 2. time slots ---------- */
   const lab = (hm) => TS.fmt(hm, S.slots.fmt);
@@ -150,14 +194,17 @@
   function show(t, focus) { tab = t; if (t === 'tr') drawTr();   // the columns carry the names of the options as they are now
     TABS.forEach((k) => { const on = k === t, b = $('#tab-' + k); b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; $('#p-' + k).hidden = !on; if (on && focus) b.focus(); if (on) b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }); }
   TABS.forEach((k) => $('#tab-' + k).addEventListener('click', () => show(k)));
-  $('.tabs__list').addEventListener('keydown', (e) => { const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!d) return; e.preventDefault(); show(TABS[(TABS.indexOf(tab) + d + TABS.length) % TABS.length], true); });
+  $('.tabs__list').addEventListener('keydown', (e) => { const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!d) return; e.preventDefault(); const T = TABS.filter((k) => !$('#tab-' + k).hidden); show(T[(T.indexOf(tab) + d + T.length) % T.length], true); });
 
   /* ---------- the side: state, summary, save, reset ---------- */
-  function drawCounts() { $('#n-types').textContent = YA() ? S.yacht.hours.filter((x) => x.on).length : S.types.length; $('#n-slots').textContent = CR() ? (S.board ? lab(S.board) : 'none') : S.slots.on.length; $('#n-tr').textContent = S.tr.on ? S.tr.veh.filter((v) => v.on).length : 'off'; }
+  function drawCounts() { $('#n-types').textContent = CI() ? S.city.tours.length : YA() ? S.yacht.hours.filter((x) => x.on).length : S.types.length; $('#n-slots').textContent = CR() ? (S.board ? lab(S.board) : 'none') : S.slots.on.length; $('#n-tr').textContent = S.tr.on ? S.tr.veh.filter((v) => v.on).length : 'off'; }
   function drawState() { const st = $('#state'); st.classList.toggle('is-dirty', dirty);
     st.textContent = dirty ? 'Changes not saved yet. Press Update to see them on the product page.' : saved ? 'Saved in this browser. The product page shows these settings.' : 'Starting values. Nothing is saved for this product yet.'; }
   function drawSum() { const ty = S.types, on = S.slots.on, veh = S.tr.veh.filter((v) => v.on), pr = veh.map((v) => v.p).filter(ok);
     const c = CR(), h = S.shared, y = YA() ? S.yacht : null, yon = y ? y.hours.filter((x) => x.on) : [];
+    if (CI()) { const q = S.city; $('#sum').innerHTML = q.locs.map((l) => { const t = q.tours.filter((x) => x.loc === l.id); return '<li><b>' + esc(l.n || 'No name yet') + '</b><span>' + (t.length ? t.map((x) => { const v = x.p.filter(ok); return esc(x.n || 'No name yet') + (v.length ? ' ' + v.map(AED).join(' / ') : ' (no price yet)'); }).join(', ') : 'No tour yet') + '</span></li>'; }).join('')
+        + '<li><b>' + q.veh.length + (q.veh.length === 1 ? ' vehicle' : ' vehicles') + '</b><span>' + q.veh.map((v) => esc(v.n || 'No name yet') + ': up to ' + (whole(v.max) ? v.max : '?') + ' guests').join(', ') + '</span></li>'
+        + '<li><b>' + (on.length ? on.length + (on.length === 1 ? ' time slot' : ' time slots') + ' in the calendar' : 'Date only, no time slots') + '</b><span>' + (on.length ? lab(on[0]) + ' to ' + lab(on[on.length - 1]) + '. A tour with a latest start shows fewer' : 'The customer picks the day') + '</span></li><li><button type="button" class="linkbtn" data-reset>Reset to the starting values</button></li>'; return; }
     $('#sum').innerHTML = (y ? '<li><b>' + (whole(y.max) ? 'Up to ' + y.max + (y.max === 1 ? ' guest' : ' guests') : 'No guest limit yet') + ' · ' + (ok(y.ft) ? y.ft + ' feet' : 'no length yet') + ' · ' + esc((y.loc || '').trim() || 'no location yet') + '</b><span>' + (ok(y.rate) ? AED(y.rate) + ' per hour' : 'No price per hour yet') + '. These are the first four boxes of the product page</span></li>'
         + '<li><b>' + (yon.length > 1 ? yon.length + ' durations, as cards' : yon.length ? 'One duration, no choice shown' : 'No duration ticked') + '</b><span>' + yon.map((x) => TS.hWord(x.h) + (ok(hSum(x)) ? ' ' + AED(hSum(x)) : '')).join(', ') + '</span></li>'
         + '<li><b>' + (y.split ? 'Guests: adults and children' : 'Guests: one number') + '</b><span>' + (y.split ? 'At most ' + (whole(y.maxA) ? y.maxA : '?') + ' adults and ' + (whole(y.maxC) ? y.maxC : '?') + ' children, never more than ' + (whole(y.max) ? y.max : '?') + ' together' : '1 to ' + (whole(y.max) ? y.max : '?') + ' guests') + '. No price per person</span></li>' : '<li><b>' + (c ? (ty.length > 1 ? ty.length + ' package options, in one selection box' : 'One package, no choice shown') : ty.length > 1 ? ty.length + ' ticket options, as cards' : 'One ticket, no choice shown') + '</b><span>' + ty.map((o, i) => esc(tyName(o, i)) + (ok(o.a) ? ' ' + AED(o.a) : '')).join(', ') + '</span></li>')
@@ -168,12 +215,13 @@
       + '<li><button type="button" class="linkbtn" data-reset>Reset to the starting values</button></li>'; }
   const span = (on) => { const all = TS.gen(S.slots.step); return all.indexOf(on[on.length - 1]) - all.indexOf(on[0]) + 1; };
   function drawProduct() { const t = TS.tour(slug), url = 'tour.html?t=' + slug;
-    $('#product').innerHTML = LIST.map((x) => '<option value="' + x.slug + '"' + (x.slug === slug ? ' selected' : '') + '>' + esc(x.name) + '</option>').join('');
-    $('#permalink').innerHTML = 'Product page: <a href="' + url + '">' + esc(url) + '</a>'; $('#view').href = url; $('#viewTop').href = url; document.title = 'Edit product: ' + t.name + ' · settings preview'; }
-  function drawAll() { drawProduct(); drawWords(); drawTypes(); drawYacht(); drawSlots(); drawBoard(); drawSh(); drawTr(); drawMap(); drawCounts(); drawState(); drawSum(); }
+    $('#product').innerHTML = LIST.map((x) => '<option value="' + x.slug + '"' + (x.slug === slug ? ' selected' : '') + '>' + esc(TS.title(x.slug)) + '</option>').join('');
+    $('#permalink').innerHTML = 'Product page: <a href="' + url + '">' + esc(url) + '</a>'; $('#view').href = url; $('#viewTop').href = url; document.title = 'Edit product: ' + TS.title(slug) + ' · settings preview'; }
+  function drawAll() { drawProduct(); drawWords(); drawTypes(); drawYacht(); drawCity(); drawSlots(); drawBoard(); drawSh(); drawTr(); drawMap(); drawCounts(); drawState(); drawSum(); }
 
   // what is wrong, in the words of the screen; the first wrong field is shown and focused
   function check() { const errs = [], bad = []; const mark = (t, sel, msg) => { errs.push(msg); bad.push([t, sel]); };
+    if (CI()) { checkCity(mark); return { errs, bad }; }
     const seen = {}, O = W().One + ' option ';
     if (CR() && S.shared.on && !ok(S.shared.p)) mark('tr', '#shP', 'The Shared Transfer needs a price (a number, 0 or more), or untick it.');
     if (YA()) { const y = S.yacht;                                                       // the yacht: every value the page and the form count with
@@ -197,6 +245,7 @@
     if (c.errs.length) { say('err', '<p><b>Not saved.</b> Please check:</p><ul>' + c.errs.slice(0, 6).map((x) => '<li>' + x + '</li>').join('') + '</ul>'); c.bad.forEach(([t, sel]) => { const e = $(sel); if (e) e.classList.add('is-bad'); }); show(c.bad[0][0]); const e = $(c.bad[0][1]); if (e) e.focus(); return; }
     const out = JSON.parse(JSON.stringify(S)); out.types.forEach((o) => { o.n = o.n.trim(); if (o.c == null) o.c = o.a; });
     if (out.shared && !ok(out.shared.p)) out.shared.p = TS.defaults(slug).shared.p;   // switched off with an empty price: the starting price is kept
+    if (out.city) { out.city.locs.forEach((l) => { l.n = l.n.trim(); }); out.city.veh.forEach((v) => { v.n = v.n.trim(); }); out.city.tours.forEach((t) => { t.n = t.n.trim(); t.dur = t.dur.trim(); }); }
     if (out.yacht) { const y = out.yacht; y.loc = y.loc.trim(); if (!y.split) y.maxA = y.max; y.maxA = Math.min(whole(y.maxA) ? y.maxA : y.max, y.max); y.maxC = Math.min(whole(y.maxC) ? y.maxC : y.max, y.max);
       y.hours.forEach((x) => { if (!(ok(x.p) && x.p > 0)) x.p = null; }); out.types = [{ n: 'Yacht hire', a: y.rate, c: y.rate }]; out.tr.veh.forEach((v) => { v.by = [null]; }); }
     out.tr.veh.forEach((v) => { if (!ok(v.p)) v.p = (TS.FLEET.find((f) => f[0] === v.n) || [0, 0])[1]; v.by = v.by.map((x) => (ok(x) ? x : null)); });

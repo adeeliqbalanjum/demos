@@ -82,6 +82,13 @@
          product (in WordPress: a field of the ticket product, so the company adds or changes them); a product without options has no box. -->
     <!-- 5 Dec 2026 (client, tickets round 2): no drop-down any more (the phone opened its own dark list). The ticket options are
          cards on the page, each with its own price, in the look of the package cards; the chosen one sets the price of the form. -->
+    <!-- 16 Dec 2026 (client, the private city tour form): location, vehicle, tour of that location; then the date, the guests within the
+         seats of the vehicle and the inclusions of the chosen tour. All three lists come from the product's settings. -->
+    <div class="bcity" id="buyCity" hidden>
+      <div class="bcity__g"><p class="blabel" id="ctLocL">Location</p><div class="bloc" id="ctLocs" role="radiogroup" aria-labelledby="ctLocL"></div></div>
+      <div class="bcity__g"><p class="blabel" id="ctVehL">Vehicle</p><div class="bcars" id="ctVehs" role="radiogroup" aria-labelledby="ctVehL"></div></div>
+      <div class="bcity__g"><p class="blabel" id="ctTourL">Tour</p><div class="bcity__t" id="ctTours" role="radiogroup" aria-labelledby="ctTourL"></div></div>
+    </div>
     <div class="btypes" id="buyType" hidden><p class="blabel">Ticket type</p><div class="pkgs" id="buyTypeList" role="radiogroup" aria-label="Ticket type"></div></div>
     <!-- 11 Dec 2026 (client, the cruise form): ONE selection box for the cruise packages instead of a card each, for any number of
          packages. It is drawn by the page (the phone's own list was the "black background" of 5 Dec): the box shows the chosen
@@ -180,6 +187,22 @@
         <div class="inc"><h3 class="inc__h"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span id="incYesH">What's included</span></h3><ul class="inc__list" id="incYes"></ul></div>
         <div class="inc inc--no" id="incNoBox"><h3 class="inc__h"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg>What's not included</h3><ul class="inc__list" id="incNo"></ul></div>
       </div>
+    </section>
+
+    <!-- 16 Dec 2026 (client, the private city tour form): the route of the chosen tour, and its tours side by side. A tap on a
+         location or a tour here chooses it in the booking card too. -->
+    <section class="tsec" id="route" hidden>
+      <p class="eyebrow">The route</p>
+      <h2 class="h2" id="routeH"></h2>
+      <div class="ctpick"><div class="chips" id="rtLocs" role="group" aria-label="Location"></div><div class="chips" id="rtTours" role="group" aria-label="Tour"></div></div>
+      <ol class="troute" id="routeList"></ol>
+      <p class="troute__n" id="routeNote"></p>
+      <details class="tguide tplan" id="planBox"><summary>An example day, hour by hour<i></i></summary><div class="tguide__in"><ol class="tplan__l" id="planList"></ol></div></details>
+    </section>
+    <section class="tsec" id="compare" hidden>
+      <p class="eyebrow" id="cmpEb"></p>
+      <h2 class="h2" id="cmpH"></h2>
+      <div class="tcmp" id="cmpList"></div>
     </section>
 
     <section class="tsec" id="addons">
@@ -311,6 +334,7 @@
 <script src="shared/sprite-tour.js"></script>
 <script src="shared/pages.js"></script>
 <script src="shared/forms.js"></script>
+<script src="shared/city.js"></script>
 <script src="shared/tickets.js"></script>
 <script src="shared/only.js"></script>
 <script src="shared/core.js"></script>

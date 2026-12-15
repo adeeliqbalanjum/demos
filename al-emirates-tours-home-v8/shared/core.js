@@ -36,8 +36,11 @@ const CATICO = { safari: 'sun', cruise: 'sailboat', tickets: 'ticket', private: 
 const UNIT8 = { 'private-desert-safari': 'per car' };
 TOURS.forEach((t) => { if (UNIT8[t.slug]) t.unit = UNIT8[t.slug]; });
 // the client's price for the private car (1 Dec 2026) and the number of guests one car takes
-const PRICE8 = { 'private-desert-safari': 650 }, CAR = 6;
+const PRICE8 = { 'private-desert-safari': 650, 'private-city-tour-by-fortuner': 600 }, CAR = 6;
 TOURS.forEach((t) => { if (PRICE8[t.slug]) t.price = PRICE8[t.slug]; });
+// 16 Dec 2026 (client): this service is called Private City Tour. Its listing price was the airport transfer (AED 300), which is no longer on this form: from = the half day, AED 600
+const NAME8 = { 'private-city-tour-by-fortuner': 'Private City Tour' };
+TOURS.forEach((t) => { if (NAME8[t.slug]) t.name = NAME8[t.slug]; });
 const CATN = { safari: 'Desert safari', cruise: 'Cruise', tickets: 'Tickets', private: 'City tour', visa: 'Visa' };
 const CATIMG = { safari: 'img/aet-t-desert-safari-dubai-in-99-aed.jpg', cruise: 'img/v8-t-dhow-cruise-marina.jpg', tickets: 'img/aet-t-burj-khalifa-at-the-top-tickets.jpg', private: 'img/v8-t-dubai-city-tour.jpg', abudhabi: 'img/aet-o-abu-dhabi-city-tour.jpg' };
 /* the booking card has one tab more than the categories: Abu Dhabi (by place), so a menu card can open that list */
@@ -152,7 +155,7 @@ function openTab(k) { const first = TOURS.filter((t) => inTab(t, k))[0]; set({ t
 function openPop(k) { fields.forEach((f) => f.classList.toggle('is-open', f.dataset.pop === k)); document.body.classList.add('is-picking'); }
 function closePops() { fields.forEach((f) => f.classList.remove('is-open')); document.body.classList.remove('is-picking'); }
 document.addEventListener('click', (e) => { if (!e.target.closest('.pop') && !e.target.closest('.field__btn') && !e.target.closest('[data-tab]')) closePops(); });
-document.addEventListener('click', (e) => { const b = e.target.closest('[data-step]'); if (!b) return; e.stopPropagation(); const k = b.dataset.step, v = S[k] + (+b.dataset.by); const cu = custom(), min = k === 'adults' && !(cu && cu.adults0) ? 1 : 0; if (v < min || v > 20) return; set({ [k]: v }); bump(); });
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-step]'); if (!b) return; e.stopPropagation(); const k = b.dataset.step, v = S[k] + (+b.dataset.by); const cu = custom(), min = k === 'adults' && !(cu && cu.adults0) ? 1 : 0; if (v < min || v > (cu && cu.maxG ? cu.maxG : 20)) return; set({ [k]: v }); bump(); });
 function stepperHTML(key, label) { return '<div class="stepper"><span><b>' + label + '</b></span><span class="ctl"><button type="button" data-step="' + key + '" data-by="-1" aria-label="Fewer ' + label.toLowerCase() + '">' + ICO('minus') + '</button><b>' + S[key] + '</b><button type="button" class="plus" data-step="' + key + '" data-by="1" aria-label="More ' + label.toLowerCase() + '">' + ICO('plus') + '</button></span></div>'; }
 function renderBar() {
   if (!bar) return; const t = tour();

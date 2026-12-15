@@ -37,6 +37,12 @@
    sent the names, no prices). The vehicle prices are a STAND-IN: the "DXB Airport Transfer" line of each vehicle's own booking form
    on the live site (read 30 Nov 2026). The 7 Seater at AED 100 with the Prime ticket is the company's own example of 5 Dec 2026. */
 (function () {
+  /* 16 Dec 2026 (client: the private city tour form, the fifth form). A CITY product keeps its settings in a block of its own:
+       city: { locs: [{ id, n, cmp }], veh: [{ n, max, pic }], tours: [{ n, loc, dur, last, p: [price per vehicle], sum, best, inc, exc,
+               start, route, end, note, plan, know }] }          (every field is explained in shared/city.js, where the starting values are)
+     Its time slots are the generator of the ticket product; a tour may carry a latest start ("last"), so a ten-hour day cannot be
+     booked for the late afternoon. It has no separate Private Transfer (pick-up and drop-off are in the price) and no map. */
+  const CITY = window.AET_CITY || {};
   const FLEET = [['7 Seater', 200], ['Fortuner', 300], ['Lexus', 350], ['Nissan Patrol', 399], ['Luxury GMC', 400], ['Land Cruiser', 400], ['15 Seater Coach', 450], ['Prado', 500], ['Mercedes Benz Viano', 500], ['28 Seater Coaster', 900], ['37 Seater Coach', 1200], ['53 Seater Coach', 1800]];
   // the company's own product picture of each vehicle (300 px copies, taken from alemiratestours.com on Adeel's OK, 5 Dec 2026)
   const PICS = { Fortuner: 'img/aet-t-private-city-tour-by-fortuner.jpg', '7 Seater': 'img/fleet-7-seater.jpg', Lexus: 'img/fleet-lexus.jpg', 'Nissan Patrol': 'img/fleet-nissan-patrol.jpg', 'Luxury GMC': 'img/fleet-luxury-gmc.jpg', 'Land Cruiser': 'img/fleet-land-cruiser.jpg', '15 Seater Coach': 'img/fleet-15-seater-coach.jpg', Prado: 'img/fleet-prado.jpg', 'Mercedes Benz Viano': 'img/fleet-mercedes-benz-viano.jpg', '28 Seater Coaster': 'img/fleet-28-seater-coaster.jpg', '37 Seater Coach': 'img/fleet-37-seater-coach.jpg', '53 Seater Coach': 'img/fleet-53-seater-coach.jpg' };
@@ -61,6 +67,24 @@
       yacht: { max: 8, ft: 36, loc: 'Dubai Marina', hours: [1, 2, 3, 4, 5, 6], from: '09:00', to: '21:00' },
       map: { q: 'Dubai Marina', name: 'Dubai Marina', addr: 'Dubai Marina / Jumeirah Beach Residence (JBR), Dubai', how: '' },
     },
+    // 15 Dec 2026 (client: "for a 40 ft yacht the data changes, the cards, the adults limit, right?"): the five other yachts, each
+    // from its OWN live page as read on 15 Dec 2026 (guests, feet, departure point, packages); the hourly price is its own live form.
+    // 42 FT pages: "choose 1hr, 2hr, 3hr or 4hr". 101 FT page: "Minimum 2 hours". 62 and 66 FT pages name no departure point and no
+    // packages: location "Dubai", no map, 1 to 6 hours. The departure times (9:00 AM to 9:00 PM) are EXAMPLES on every yacht.
+    '42-ft-yacht': {
+      yacht: { max: 12, ft: 42, loc: 'Dubai Marina', hours: [1, 2, 3, 4], from: '09:00', to: '21:00' },
+      map: { q: 'Dubai Marina', name: 'Dubai Marina', addr: 'Dubai Marina / Jumeirah Beach Residence (JBR), Dubai', how: '' },
+    },
+    '42-ft-sport-yacht-up-to-12-people': {
+      yacht: { max: 12, ft: 42, loc: 'Dubai Marina', hours: [1, 2, 3, 4], from: '09:00', to: '21:00' },
+      map: { q: 'Dubai Marina', name: 'Dubai Marina', addr: 'Dubai Marina / Jumeirah Beach Residence (JBR), Dubai', how: '' },
+    },
+    '62-ft-yacht-up-to-20-people': { yacht: { max: 20, ft: 62, loc: 'Dubai', hours: [1, 2, 3, 4, 5, 6], from: '09:00', to: '21:00' } },
+    '66-ft-yacht-up-to-25-people': { yacht: { max: 25, ft: 66, loc: 'Dubai', hours: [1, 2, 3, 4, 5, 6], from: '09:00', to: '21:00' } },
+    '101-ft-yacht-up-to-50-people': {
+      yacht: { max: 50, ft: 101, loc: 'Dubai Marina', hours: [2, 3, 4, 5, 6], from: '09:00', to: '21:00' },
+      map: { q: 'Dubai Marina', name: 'Dubai Marina', addr: 'Dubai Marina, Dubai', how: '' },
+    },
   };
   const YHOURS = [1, 2, 3, 4, 5, 6, 7, 8];             // the durations a yacht can offer, in hours
   const KEY = (slug) => 'aet-product-settings:' + slug;
@@ -83,7 +107,9 @@
   const isCruise = (slug) => guests(slug, 'cruise') && !!PRODUCTS[slug];
   // 13 Dec 2026: a yacht: a boat of the cruise category with a booking form on the live site and its entry (a "yacht" block) above
   const isYacht = (slug) => { const t = tour(slug), f = form(slug); return !!t && t.cat === 'cruise' && !!f && !f.none && !!(PRODUCTS[slug] || {}).yacht; };
-  const kind = (slug) => (isYacht(slug) ? 'yacht' : isCruise(slug) ? 'cruise' : isTicket(slug) ? 'ticket' : '');
+  const isCity = (slug) => { const t = tour(slug), f = form(slug); return !!t && !!f && !f.none && !!CITY[slug]; };
+  const title = (slug) => (CITY[slug] ? CITY[slug].name : (tour(slug) || {}).name || '');   // the name the page shows
+  const kind = (slug) => (isCity(slug) ? 'city' : isYacht(slug) ? 'yacht' : isCruise(slug) ? 'cruise' : isTicket(slug) ? 'ticket' : '');
   const hWord = (h) => h + (h === 1 ? ' hour' : ' hours');
   // the price of a duration: its own price where one is set, else hours x the hourly rate
   const hPrice = (y, x) => (num(x.p) ? x.p : Math.round(x.h * y.rate * 100) / 100);
@@ -99,10 +125,14 @@
     // a cruise: the one time of its live form is its boarding time; a shared transfer at one fixed price
     if (cr) { out.board = times[0] || ''; out.shared = { on: true, p: p.shared != null ? p.shared : 30, per: 'person' }; }
     // a yacht: its block, the hire as the one line of "types", and its departure times (every hour between "from" and "to")
+    if (isYacht(slug) && !p.map) out.map = { q: '', name: '', addr: '', how: '' };   // no departure point known: the page shows no map until one is typed in
     if (isYacht(slug)) { const y = p.yacht, rate = y.rate != null ? y.rate : l.length ? l[0][1] : t.price, max = y.max || f.max || 8;
       out.yacht = { max, split: y.split !== false, maxA: y.maxA || max, maxC: y.maxC != null ? y.maxC : max, ft: y.ft, loc: y.loc, rate, hours: YHOURS.map((h) => ({ h, on: (y.hours || [1, 2, 3, 4, 5, 6]).indexOf(h) > -1, p: (y.own || {})[h] != null ? y.own[h] : null })) };
       out.types = [{ n: 'Yacht hire', a: rate, c: rate }]; out.tr.veh.forEach((v) => { v.by = [null]; });
       out.slots = { step: 60, fmt: 12, on: gen(60).filter((x) => x >= (y.from || '09:00') && x <= (y.to || '21:00')) }; }
+    if (isCity(slug)) { const c = JSON.parse(JSON.stringify(CITY[slug]));
+      out.city = { locs: c.locs, veh: c.veh, tours: c.tours }; out.slots = { step: 60, fmt: 12, on: gen(60).filter((x) => x >= c.from && x <= c.to) };
+      out.types = [{ n: c.name, a: 0, c: 0 }]; out.tr.on = false; out.tr.veh.forEach((v) => { v.by = [null]; }); out.map = { q: '', name: '', addr: '', how: '' }; }
     return out;
   }
   const num = (x) => typeof x === 'number' && isFinite(x) && x >= 0;
@@ -111,7 +141,13 @@
     && !!s.tr && Array.isArray(s.tr.veh) && s.tr.veh.every((v) => v && typeof v.n === 'string' && num(v.p) && Array.isArray(v.by)) && !!s.map
     && (s.board == null || s.board === '' || /^\d\d:\d\d$/.test(s.board))
     && (s.shared == null || (typeof s.shared === 'object' && num(s.shared.p) && (s.shared.per === 'person' || s.shared.per === 'booking')))
-    && (s.yacht == null || validYacht(s.yacht));
+    && (s.yacht == null || validYacht(s.yacht)) && (s.city == null || validCity(s.city));
+  const str = (x) => typeof x === 'string', rows = (l, n) => Array.isArray(l) && l.every((r) => Array.isArray(r) && r.length === n && r.every(str));
+  const validCity = (c) => typeof c === 'object' && Array.isArray(c.locs) && c.locs.length > 0 && c.locs.every((l) => l && str(l.id) && str(l.n) && !!l.n.trim())
+    && Array.isArray(c.veh) && c.veh.length > 0 && c.veh.every((v) => v && str(v.n) && !!v.n.trim() && whole(v.max) && v.max >= 1 && v.max <= 100)
+    && Array.isArray(c.tours) && c.tours.length > 0 && c.tours.every((t) => t && str(t.n) && !!t.n.trim() && c.locs.some((l) => l.id === t.loc) && Array.isArray(t.p) && t.p.length === c.veh.length
+      && t.p.every((p) => p == null || (num(p) && p > 0)) && t.p.some(num) && Array.isArray(t.inc) && t.inc.every(str) && Array.isArray(t.exc) && t.exc.every(str) && rows(t.route, 3) && rows(t.plan, 3) && rows(t.know, 2))
+    && c.locs.every((l) => c.tours.some((t) => t.loc === l.id));
   const whole = (x) => typeof x === 'number' && isFinite(x) && x === Math.floor(x);
   const validYacht = (y) => typeof y === 'object' && whole(y.max) && y.max >= 1 && y.max <= 500 && whole(y.maxA) && y.maxA >= 1 && y.maxA <= y.max && whole(y.maxC) && y.maxC >= 0 && y.maxC <= y.max
     && num(y.ft) && y.ft > 0 && typeof y.loc === 'string' && !!y.loc.trim() && num(y.rate) && y.rate > 0 && Array.isArray(y.hours) && y.hours.some((x) => x && x.on)
@@ -134,5 +170,8 @@
     out.types = y.hours.filter((x) => x.on).sort((a, b) => a.h - b.h).map((x) => [hWord(x.h), hPrice(y, x), hPrice(y, x), {}, x.h, num(x.p)]);
     out.y = { max: y.max, split: !!y.split, maxA: Math.min(y.maxA, y.max), maxC: y.split ? Math.min(y.maxC, y.max) : 0, ft: y.ft, loc: y.loc.trim(), rate: y.rate };
     return out; }
-  window.AET_TICKETS = { FLEET, PICS, PRODUCTS, YHOURS, parse, fmt, gen, isTicket, isCruise, isYacht, kind, hWord, hPrice, defaults, valid, load, save, clear, toPage: (s) => (s.yacht ? toPageYacht(s) : toPage(s)), tour, form };
+  // 16 Dec 2026: a city product in the words of the page: "cy" carries the choices; the time slots keep their 24 hour value beside the words
+  function toPageCity(s) { const out = toPage(s); out.noTr = true;
+    out.cy = { locs: s.city.locs, veh: s.city.veh, tours: s.city.tours, slots: s.slots.on.slice().sort().map((x) => [x, fmt(x, s.slots.fmt)]) }; return out; }
+  window.AET_TICKETS = { CITY, isCity, title, FLEET, PICS, PRODUCTS, YHOURS, parse, fmt, gen, isTicket, isCruise, isYacht, kind, hWord, hPrice, defaults, valid, load, save, clear, toPage: (s) => (s.city ? toPageCity(s) : s.yacht ? toPageYacht(s) : toPage(s)), tour, form };
 })();
