@@ -126,7 +126,7 @@ document.body.insertAdjacentHTML('beforeend',
   '<div class="sticky" id="sticky" aria-hidden="true"><button class="sticky__info" data-book><img id="stImg" src="" alt="" width="44" height="44"><span><b id="stName"></b><small id="stSub"></small></span></button><b class="sticky__total" id="stTotal"></b><a class="wa" href="' + WA + '" target="_blank" rel="noopener" aria-label="WhatsApp">' + ICO('whatsapp') + '</a><button class="btn btn--orange" data-book><span class="hide-s">Reserve, pay on arrival</span><span class="show-s">Reserve</span></button></div>' +
   '<div class="scrim" id="scrim" hidden></div><aside class="panel" id="panel" role="dialog" aria-modal="true" aria-labelledby="pName" hidden><div class="panel__head"><small>Reserve</small><button id="pClose" aria-label="Close">' + ICO('x') + '</button></div><div class="panel__body" id="pBody"><div class="panel__tour"><img id="pImg" src="" alt="" width="64" height="64"><span><b id="pName"></b><small id="pMeta"></small></span></div><p class="panel__label">Date</p><div class="datechips datechips--dark" id="pDates"></div><p class="panel__label">Guests</p>' +
   ['adults', 'children'].map((k) => '<div class="stepper stepper--dark"><span><b>' + (k === 'adults' ? 'Adults' : 'Children') + '</b></span><span class="ctl"><button type="button" data-step="' + k + '" data-by="-1" aria-label="Fewer ' + k + '">' + ICO('minus') + '</button><b id="p' + (k === 'adults' ? 'Adults' : 'Children') + '">0</b><button type="button" class="plus" data-step="' + k + '" data-by="1" aria-label="More ' + k + '">' + ICO('plus') + '</button></span></div>').join('') +
-  '<label class="addon" id="pAddonRow"><input type="checkbox" id="pAddon"><span>Add quad bike, 30 min · AED 150</span></label><p class="panel__label">Where and who</p><input class="panel__input" id="pPickup" type="text" placeholder="Pickup: hotel or area in Dubai" autocomplete="off"><input class="panel__input" id="pTel" type="tel" placeholder="Your WhatsApp number" autocomplete="tel"><div class="panel__total"><span id="pTotalLabel"></span><b id="pTotal"></b></div><button class="btn btn--orange panel__go" id="pGo">Reserve, pay on arrival</button><p class="panel__note">or pay now by card · confirmation on WhatsApp</p></div>' +
+  '<label class="addon" id="pAddonRow"><input type="checkbox" id="pAddon"><span>Add quad bike, 30 min · AED 150</span></label><input id="pPickup" type="hidden"><div class="panel__total"><span id="pTotalLabel"></span><b id="pTotal"></b></div><button class="btn btn--orange panel__go" id="pGo">Reserve, pay on arrival</button><p class="panel__note">or pay now by card · confirmation on WhatsApp</p></div>' +
   '<div class="panel__done" id="pDone" hidden><div class="done__tick">' + ICO('check') + '</div><h3>Reserved. See you <span id="dDay"></span>.</h3><p class="done__sum" id="dSum"></p><p class="done__proto">This is a prototype, so nothing was sent. On the real site this is the moment the voucher lands on WhatsApp.</p><a class="btn btn--green" id="dWa" href="#" target="_blank" rel="noopener">' + ICO('whatsapp') + ' Open this booking in WhatsApp</a><button class="btn btn--glass" id="dAgain">Book something else</button></div></aside>');
 const fill = (root) => $$('.stars', root || document).forEach((el) => { if (!el.firstChild) el.innerHTML = STARS; });
 
@@ -212,11 +212,26 @@ function renderCards() { const c = cardsCfg; if (!c) return;
   if (c.more) c.more.hidden = list.length - n <= 0; if (c.count) c.count.textContent = 'Showing ' + n + ' of ' + list.length; }
 document.addEventListener('click', (e) => { const a = e.target.closest('[data-filter]'); if (a) setFilter(a.dataset.filter); });
 
+/* ---------- the booking, handed to the checkout page (20 Dec 2026) ---------- */
+const BKEY = 'aet-booking';
+function booking() { const t = tour(), cu = custom();
+  return { v: 1, slug: t.slug, name: nameOf(t), img: t.img || '', cat: t.cat, place: t.dest || '', date: iso(S.date), time: cu && cu.time ? cu.time : t.cat === 'safari' ? 'pickup 3:00 to 3:30 PM' : '',
+    text: cu ? cu.text : gWord() + ' (' + gSplit() + ')' + (S.addon ? ' + quad bike' : ''),
+    rows: cu && cu.rows ? cu.rows.filter(Boolean) : [['Guests', gSplit().replace(' · ', ', ')]].concat(t.unit === 'per car' ? [['Private cars', String(cars())]] : [], S.addon && t.cat === 'safari' ? [['Add-on', 'Quad bike, 30 min']] : []),
+    sum: cu && cu.sum ? cu.sum : [], label: cu && cu.label ? cu.label : 'Total', amount: total(), cur: CUR, pay: cu && cu.pay === 'online' ? 'online' : 'arrival', pickup: S.pickup || '',
+    needPickup: cu && cu.pickup != null ? !!cu.pickup : PICKUP(t) || t.cat === 'private' || (t.cat === 'cruise' && t.unit !== 'per hour'), back: location.href, at: Date.now() }; }
+function book() { if (!(total() > 0)) { const c = $('#buy'); if (c) c.scrollIntoView({ behavior: RM ? 'auto' : 'smooth' }); return; }   // nothing chosen yet: back to the card
+  const data = JSON.stringify(booking()); let kept = true; try { sessionStorage.setItem(BKEY, data); } catch (e) { kept = false; }
+  location.href = 'checkout.html' + (kept ? '' : '#b=' + encodeURIComponent(data)); }
+
 /* ---------- reserve panel ---------- */
 const panel = $('#panel'), scrim = $('#scrim'), sticky = $('#sticky'); let lastFocus = null;
 function openPanel(slug) { if (slug && bySlug(slug)) pick(slug); closePops(); lastFocus = document.activeElement; $('#pBody').hidden = false; $('#pDone').hidden = true; panel.hidden = false; scrim.hidden = false; document.body.style.overflow = 'hidden'; requestAnimationFrame(() => { panel.classList.add('is-on'); scrim.classList.add('is-on'); document.body.classList.add('panel-open'); syncSticky(); }); $('#pClose').focus(); }
 function closePanel() { panel.classList.remove('is-on'); scrim.classList.remove('is-on'); document.body.classList.remove('panel-open'); document.body.style.overflow = ''; setTimeout(() => { panel.hidden = true; scrim.hidden = true; }, 450); if (lastFocus && lastFocus.focus) lastFocus.focus(); syncSticky(); }
-document.addEventListener('click', (e) => { const b = e.target.closest('[data-book]'); if (!b) return; e.preventDefault(); openPanel(b.dataset.book || null); });
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-book]'); if (!b) return; e.preventDefault(); const sl = b.dataset.book || null; if (sl && bySlug(sl)) pick(sl);
+  if (!custom()) return openPanel();                                                   // no booking card on this page for the tour: the panel asks for the date and the guests
+  if (b.classList.contains('sticky__info') && $('#buy')) return $('#buy').scrollIntoView({ behavior: RM ? 'auto' : 'smooth' });   // the words of the bar lead to the card, its button books
+  book(); });
 $('#pClose').addEventListener('click', closePanel); scrim.addEventListener('click', closePanel);
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (!panel.hidden) closePanel(); else closePops(); } });
 const pDates = $('#pDates');
@@ -225,14 +240,7 @@ pDates.addEventListener('change', (e) => { if (e.target.id !== 'pDateOther' || !
 $('#pAddon').addEventListener('change', (e) => { set({ addon: e.target.checked }); bump(); });
 $('#pPickup').addEventListener('input', (e) => { S.pickup = e.target.value; const f = $('#fPickup'); if (f) f.value = S.pickup; renderSticky(); });
 function bump() { const b = $('#pTotal'); b.classList.add('bump'); setTimeout(() => b.classList.remove('bump'), 200); }
-$('#pGo').addEventListener('click', () => {
-  const tel = $('#pTel'); const ok = (tel.value.match(/\d/g) || []).length >= 7; tel.classList.toggle('is-bad', !ok); if (!ok) { tel.focus(); tel.placeholder = 'Your WhatsApp number, so we can confirm'; return; }
-  const t = tour(), cu = custom(); const lines = [nameOf(t), dShort(S.date) + (cu && cu.time ? ' · ' + cu.time : t.cat === 'safari' ? ' · pickup 3:00 to 3:30 PM' : ''), cu ? cu.text : gWord() + ' (' + gSplit() + ')' + (S.addon ? ' + quad bike' : ''), S.pickup ? 'Pickup: ' + S.pickup : 'Pickup place: we ask on WhatsApp', (cu && cu.label ? cu.label + ': ' : '') + AEDS(total()) + (cu && cu.pay === 'online' ? ', pay online' : ', pay on arrival')]; if (cu && cu.parts) lines.splice(lines.length - 1, 0, cu.parts);
-  $('#dDay').textContent = dSay(S.date); const paid = !!cu && cu.pay === 'online'; $('#pDone h3').firstChild.nodeValue = paid ? 'Booking received. See you ' : 'Reserved. See you ';
-  $('.done__proto', panel).textContent = paid ? 'This is a preview, so nothing was sent and no payment was taken. On the real site the secure payment page opens at this step, and the voucher lands on WhatsApp once it is paid.' : 'This is a prototype, so nothing was sent. On the real site this is the moment the voucher lands on WhatsApp.'; $('#dSum').innerHTML = lines.map(esc).join('<br>');
-  $('#dWa').href = waLink('Hi, I would like to reserve:\n' + lines.join('\n'));
-  $('#pBody').hidden = true; $('#pDone').hidden = false; $('#pDone').scrollTop = 0;
-});
+$('#pGo').addEventListener('click', () => book());
 $('#dAgain').addEventListener('click', () => { closePanel(); const b = $('#booked'); if (b) b.scrollIntoView(); });
 function renderPanel() { const t = tour();
   const im = $('#pImg'); if (t.img) { im.src = t.img; im.style.visibility = ''; } else { im.removeAttribute('src'); im.style.visibility = 'hidden'; }
@@ -243,13 +251,16 @@ function renderPanel() { const t = tour();
   $('#pAdults').textContent = S.adults; $('#pChildren').textContent = S.children;
   $('#pAddonRow').style.display = t.cat === 'safari' && !cu ? '' : 'none'; $('#pAddon').checked = S.addon; $('#pAddonRow span').textContent = 'Add quad bike, 30 min · ' + AED(150);
   $('#pTotalLabel').textContent = (cu && cu.label ? cu.label : 'Total') + (cu ? '' : ', ' + unitSay()) + (CUR === 'AED' ? '' : ' · you pay ' + AEDS(total())); $('#pTotal').textContent = AED(total());
-  const online = !!cu && cu.pay === 'online'; $('#pGo').textContent = online ? 'Continue to pay online' : 'Reserve, pay on arrival'; $('.panel__note', panel).textContent = online ? 'secure card payment · confirmation on WhatsApp' : 'or pay now by card · confirmation on WhatsApp'; }
+  $('#pGo').textContent = 'Continue to your details'; $('.panel__note', panel).textContent = 'next: your name, WhatsApp number and pickup place'; }
 
 /* ---------- sticky bar: appears once the element given to stickyAfter() has scrolled away ---------- */
-let stickyRef = null;
-function stickyAfter(el) { stickyRef = el; addEventListener('scroll', syncSticky, { passive: true }); addEventListener('resize', syncSticky); syncSticky(); }
-function syncSticky() { if (!stickyRef) return; const foot = $('.foot'); const on = stickyRef.getBoundingClientRect().bottom < 80 && (!foot || foot.getBoundingClientRect().top > innerHeight * 0.6) && !panel.classList.contains('is-on'); sticky.classList.toggle('is-on', on); sticky.setAttribute('aria-hidden', String(!on)); sticky.inert = !on; }
-function renderSticky() { const t = tour(); $('#stName').textContent = nameOf(t); $('#stSub').textContent = dWord(S.date) + ' · ' + gWord() + (S.pickup ? ' · pickup ' + S.pickup : ''); $('#stTotal').textContent = AED(total()); const im = $('#stImg'); if (t.img) { im.src = t.img; im.style.display = ''; } else im.style.display = 'none'; }
+let stickyRef = null, stickyAlways = false;
+function padSticky() { if (stickyAlways) document.body.style.paddingBottom = sticky.offsetHeight + 'px'; }
+function stickyAfter(el, opt) { stickyRef = el; stickyAlways = !!(opt && opt.always); if (stickyAlways) { sticky.classList.add('sticky--book'); addEventListener('resize', padSticky); if (window.ResizeObserver) new ResizeObserver(padSticky).observe(sticky); padSticky(); } addEventListener('scroll', syncSticky, { passive: true }); addEventListener('resize', syncSticky); syncSticky(); }
+function syncSticky() { if (!stickyRef) return; const foot = $('.foot'); const on = (stickyAlways || (stickyRef.getBoundingClientRect().bottom < 80 && (!foot || foot.getBoundingClientRect().top > innerHeight * 0.6))) && !panel.classList.contains('is-on'); sticky.classList.toggle('is-on', on); sticky.setAttribute('aria-hidden', String(!on)); sticky.inert = !on; }
+function renderSticky() { const t = tour(); $('#stName').textContent = nameOf(t); const cu = custom(), st = $('#stTotal'), was = st.textContent;
+  $('#stSub').textContent = cu ? dWord(S.date) + (cu.time ? ' · ' + cu.time : '') + ' · ' + (cu.bar || cu.text) : dWord(S.date) + ' · ' + gWord() + (S.pickup ? ' · pickup ' + S.pickup : '');
+  st.textContent = AED(total()); st.dataset.label = cu && cu.label ? cu.label : 'Total'; if (was && was !== st.textContent) { st.classList.remove('bump'); void st.offsetWidth; st.classList.add('bump'); } padSticky(); const im = $('#stImg'); if (t.img) { im.src = t.img; im.style.display = ''; } else im.style.display = 'none'; }
 
 function render() { renderBar(); renderPanel(); renderSticky(); listeners.forEach((fn) => fn(S, tour())); }
 
@@ -279,5 +290,5 @@ function cycle(n, ms, onGo) { let i = 0, t = 0, last = performance.now(), paused
   raf = requestAnimationFrame(tick); return api; }
 
 fill(); render();
-return { CAR, cars, hasPage, FORMS, pAdult, pChild, setCalc(slug, fn) { CALC = fn ? { slug, fn } : null; render(); }, $, $$, RM, WA, P, TOURS, CATS, CATN, CATICO, LABELS, FILTERS, ORDER, FLAGSHIP, pageOf, catPage, bySlug, nameOf, AED, AEDS, CURS, get cur() { return CUR; }, setCurrency, onCurrency(fn) { curListeners.push(fn); }, paint, socialHTML, inFilter, openTab, addDays, iso, ICO, STARS, esc, pad, waLink, OFFERS, TIMELINE, INCLUDED, REVIEWS, FAQS, S, set, pick, tour, total, gWord, onRender(fn) { listeners.push(fn); fn(S, tour()); }, mountBar, mountCards, cardHTML, setFilter, openPanel, mountFaq, mountFoot, reveal, fill, stickyAfter, scroller, cycle, panel };
+return { book, booking, BKEY, CAR, cars, hasPage, FORMS, pAdult, pChild, setCalc(slug, fn) { CALC = fn ? { slug, fn } : null; render(); }, $, $$, RM, WA, P, TOURS, CATS, CATN, CATICO, LABELS, FILTERS, ORDER, FLAGSHIP, pageOf, catPage, bySlug, nameOf, AED, AEDS, CURS, get cur() { return CUR; }, setCurrency, onCurrency(fn) { curListeners.push(fn); }, paint, socialHTML, inFilter, openTab, addDays, iso, ICO, STARS, esc, pad, waLink, OFFERS, TIMELINE, INCLUDED, REVIEWS, FAQS, S, set, pick, tour, total, gWord, onRender(fn) { listeners.push(fn); fn(S, tour()); }, mountBar, mountCards, cardHTML, setFilter, openPanel, mountFaq, mountFoot, reveal, fill, stickyAfter, scroller, cycle, panel };
 })();

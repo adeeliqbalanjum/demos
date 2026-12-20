@@ -459,3 +459,12 @@ body.lb-open .sticky{display:none}
 .tcmp .btn{margin-top:auto;min-height:44px}.tcmp .btn .i{width:16px;height:16px}
 @media (min-width:1000px) and (max-height:820px){.bcity{gap:9px}.bloc__b{min-height:40px}.bcarx{padding:6px 8px 8px}.bcarx__ph{height:48px}.bcity__t .bsel__o{min-height:44px}}
 @media (max-width:359px){.bloc,.bcars{gap:7px}.bcarx b{font-size:13.5px}.tplan__l li{grid-template-columns:66px minmax(0,1fr);gap:10px}}
+
+/* ---------- 20 Dec 2026 (client): the private city tour has the whole fleet. Two vehicles stand as cards, the others are rows
+   under "View more vehicles" (the row of the private transfer, with the guest limit and the price of the chosen tour) ---------- */
+.blabel--n{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.bcity__v{display:grid;gap:8px;min-width:0}
+.bcity__v .bvehs__list[hidden]{display:none}
+.bveh--cv .bveh__t b{overflow:visible;text-overflow:clip;white-space:normal;overflow-wrap:anywhere}
+.bveh--cv .bveh__t small{white-space:normal}
+.bveh:disabled{opacity:.45;cursor:default}

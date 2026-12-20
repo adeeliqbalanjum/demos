@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your details · Al Emirates Tours · checkout concept</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Concept prototype for Al Emirates Tours: the checkout page, where the customer's details are asked after Book now.">
+<meta name="theme-color" content="#05073C">
+<link rel="icon" href="shared/img/favicon.png">
+<link rel="stylesheet" href="shared/base.css">
+<link rel="stylesheet" href="v8.css">
+<link rel="stylesheet" href="tour.css">
+<link rel="stylesheet" href="book.css">
+</head>
+<body class="v8 chk">
+
+<!-- CHECKOUT PAGE (20 Dec 2026, client): "Once a customer selects all the required booking details and clicks Book Now, we need the
+     customer's name, contact number, WhatsApp number and pickup location ... a separate checkout page is perfectly fine ... then the
+     relevant Thank You page". ONE page for every tour, cruise, ticket, yacht and safari: "Book now" on a booking card hands its
+     booking over (shared/core.js, book()), this page shows it, asks for the details, and ends on thank-you.html (paid online) or
+     thank-you-enquiry.html (instant enquiry, pay on arrival). The fields are those of the company's Desert Safari form
+     (dasertsafaridubai.com: full name, e-mail, phone, WhatsApp, hotel / pickup location, special requests).
+     The pickup location is asked where a pickup belongs to the booking (safari, cruise, private tour, or a transfer in the booking).
+     Nothing is sent and nothing is charged in this preview. -->
+
+<header class="rnav is-solid" id="nav">
+  <div class="rnav__left">
+    <a class="rnav__logo" href="index.html" aria-label="Al Emirates Tours, home"><img src="shared/img/logo-official.png" alt="Al Emirates Tours and Travels" width="172" height="47"></a>
+  </div>
+  <div class="rnav__right">
+    <span class="rnav__safe"><svg class="i" aria-hidden="true"><use href="#i-shield-check"/></svg><span>Secure checkout</span></span>
+    <a class="wapill rnav__wa" href="https://wa.me/971581320909" target="_blank" rel="noopener" aria-label="Chat on WhatsApp, we are online"><i class="wapill__dot"></i><svg class="i" aria-hidden="true"><use href="#i-whatsapp"/></svg><span>WhatsApp</span></a>
+  </div>
+</header>
+
+<main id="top">
+<div class="wrap">
+
+  <a class="cback" id="cBack" href="category.html"><svg class="i" aria-hidden="true"><use href="#i-arrow-left"/></svg><span id="cBackT">Back to the tours</span></a>
+
+  <!-- A BOOKING IS HERE -->
+  <div id="cHas" hidden>
+    <ol class="csteps" aria-label="Steps of the booking">
+      <li class="is-done"><i><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></i><span>Your choice</span></li>
+      <li class="is-now" aria-current="step"><i>2</i><span>Your details</span></li>
+      <li><i>3</i><span class="hide-xs">Confirmation</span></li>
+    </ol>
+    <h1 class="ch1">Your details</h1>
+    <p class="clead">One short form and your booking is with us. We confirm it on WhatsApp.</p>
+
+    <div class="cgrid">
+
+      <!-- THE BOOKING, as chosen on the page before -->
+      <aside class="ccard csum" id="cSum" aria-label="Your booking">
+        <div class="csum__top"><span id="cImg"></span><div><small>Your booking</small><b id="cName"></b></div></div>
+        <div class="csum__when" id="cWhen"></div>
+        <dl class="crows" id="cRows"></dl>
+        <div class="ctot" id="cTot"></div>
+        <a class="cedit" id="cEdit" href="category.html"><svg class="i" aria-hidden="true"><use href="#i-arrow-left"/></svg> Change this booking</a>
+        <p class="chelp"><svg class="i" aria-hidden="true"><use href="#i-whatsapp"/></svg><span>A question before you book? <a href="https://wa.me/971581320909" target="_blank" rel="noopener">Ask us on WhatsApp</a></span></p>
+      </aside>
+
+      <!-- THE CUSTOMER'S DETAILS -->
+      <form class="ccard cform" id="cForm" novalidate>
+        <div class="cset" role="group" aria-labelledby="cH1">
+          <h2 class="ccard__h" id="cH1"><i><svg class="i" aria-hidden="true"><use href="#i-user"/></svg></i>Who is booking</h2>
+          <div class="cfields cfields--2">
+            <div class="fld fld--wide" data-f="name">
+              <label class="fld__l" for="fName"><span>Full name <b aria-hidden="true">*</b></span></label>
+              <span class="fld__box"><input id="fName" name="name" type="text" autocomplete="name" autocapitalize="words" placeholder="Your full name" required aria-describedby="eName"><svg class="i" aria-hidden="true"><use href="#i-user"/></svg></span>
+              <small class="fld__err" id="eName" hidden></small>
+            </div>
+            <div class="fld" data-f="tel">
+              <label class="fld__l" for="fTel"><span>Contact number <b aria-hidden="true">*</b></span></label>
+              <span class="fld__box"><input id="fTel" name="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="+971 50 123 4567" required aria-describedby="eTel"><svg class="i" aria-hidden="true"><use href="#i-phone"/></svg></span>
+              <small class="fld__err" id="eTel" hidden></small>
+            </div>
+            <div class="fld" data-f="wa">
+              <label class="fld__l" for="fWa"><span>WhatsApp number <b aria-hidden="true">*</b></span></label>
+              <span class="fld__box"><input id="fWa" name="whatsapp" type="tel" inputmode="tel" autocomplete="off" placeholder="+971 50 123 4567" required readonly aria-describedby="eWa"><svg class="i i-wa" aria-hidden="true"><use href="#i-whatsapp"/></svg></span>
+              <small class="fld__err" id="eWa" hidden></small>
+            </div>
+            <label class="fsame fld--wide"><input type="checkbox" id="fSame" checked><i><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></i><span>My WhatsApp number is the same as my contact number</span></label>
+            <div class="fld fld--wide" data-f="mail">
+              <label class="fld__l" for="fMail"><span>E-mail</span><em>optional, for your voucher</em></label>
+              <span class="fld__box"><input id="fMail" name="email" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" aria-describedby="eMail"><svg class="i" aria-hidden="true"><use href="#i-mail"/></svg></span>
+              <small class="fld__err" id="eMail" hidden></small>
+            </div>
+          </div>
+        </div>
+
+        <div class="cset" id="cPickSet" role="group" aria-labelledby="cH2">
+          <h2 class="ccard__h" id="cH2"><i><svg class="i" aria-hidden="true"><use href="#i-map-pin"/></svg></i>Where we pick you up</h2>
+          <div class="fld" data-f="pick">
+            <label class="fld__l" for="fPick"><span>Pickup location <b aria-hidden="true">*</b></span></label>
+            <span class="fld__box"><input id="fPick" name="pickup" type="text" autocomplete="street-address" placeholder="Hotel name, building or area" aria-describedby="eDPick hPick"><svg class="i" aria-hidden="true"><use href="#i-map-pin"/></svg></span>
+            <small class="fld__err" id="eDPick" hidden></small>
+            <small class="fld__hint" id="hPick">Your driver comes to this address. You can still change it on WhatsApp.</small>
+          </div>
+        </div>
+
+        <div class="cset" role="group" aria-labelledby="cH3">
+          <h2 class="ccard__h" id="cH3"><i><svg class="i" aria-hidden="true"><use href="#i-message-circle"/></svg></i>Anything we should know</h2>
+          <div class="fld" data-f="note">
+            <label class="fld__l" for="fNote"><span>Special requests</span><em>optional</em></label>
+            <span class="fld__box"><textarea id="fNote" name="requests" rows="3" placeholder="A child seat, a wheelchair, a birthday, food you do not eat"></textarea><svg class="i" aria-hidden="true"><use href="#i-message-circle"/></svg></span>
+          </div>
+        </div>
+
+        <div class="cset" role="group" aria-labelledby="cH4">
+          <h2 class="ccard__h" id="cH4"><i><svg class="i" aria-hidden="true"><use href="#i-credit-card"/></svg></i>How you would like to complete it</h2>
+          <div class="cpay" id="cPay" role="radiogroup" aria-label="How you would like to complete the booking">
+            <button type="button" class="popt" role="radio" data-cpay="arrival"><span class="popt__ic"><svg class="i" aria-hidden="true"><use href="#i-hand-coins"/></svg></span><span class="popt__t"><b>Instant enquiry · pay on arrival</b><small>No payment now. We confirm on WhatsApp and you pay on the day.</small></span><i class="popt__k"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></i></button>
+            <button type="button" class="popt" role="radio" data-cpay="online"><span class="popt__ic"><svg class="i" aria-hidden="true"><use href="#i-credit-card"/></svg></span><span class="popt__t"><b>Pay online</b><small>Pay securely now by card. Your voucher comes on WhatsApp.</small></span><i class="popt__k"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></i></button>
+          </div>
+          <p class="cnote" id="cNote"><svg class="i" aria-hidden="true"><use href="#i-info"/></svg><span id="cNoteT"></span></p>
+        </div>
+        <button class="btn btn--orange cgo" type="submit" id="cGo">Send my booking</button>
+      </form>
+
+    </div>
+  </div>
+
+  <!-- NO BOOKING: the page was opened by itself -->
+  <div class="ccard cempty" id="cNone" hidden>
+    <h1 class="ccard__h"><i><svg class="i" aria-hidden="true"><use href="#i-ticket"/></svg></i>No booking to check out yet</h1>
+    <p>Choose a tour, pick your date and your guests, and press Book now. Your booking then waits for you here.</p>
+    <a class="btn btn--orange" href="category.html">See all tours <svg class="i" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+  </div>
+
+</div>
+</main>
+
+<footer class="cfoot wrap">Al Emirates Tours and Travels · Dubai · Questions? <a href="https://wa.me/971581320909" target="_blank" rel="noopener">WhatsApp +971 58 132 0909</a></footer>
+
+<!-- THE BAR: the booking and its price, always at the bottom of the screen; its button sends the form -->
+<div class="sticky sticky--book is-on" id="cBar" hidden>
+  <a class="sticky__info" id="cBarInfo" href="#cSum"><img id="cBarImg" src="" alt="" width="44" height="44"><span><b id="cBarName"></b><small id="cBarSub"></small></span></a>
+  <b class="sticky__total" id="cBarTotal" data-label="Total"></b>
+  <a class="wa" href="https://wa.me/971581320909" target="_blank" rel="noopener" aria-label="WhatsApp"><svg class="i" aria-hidden="true"><use href="#i-whatsapp"/></svg></a>
+  <button class="btn btn--orange" type="submit" form="cForm" id="cBarGo">Send my booking</button>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="shared/data.js"></script>
+<script src="shared/sprite.js"></script>
+<script src="shared/sprite-v8.js"></script>
+<script src="shared/sprite-tour.js"></script>
+<script src="shared/pages.js"></script>
+<script src="shared/forms.js"></script>
+<script src="shared/only.js"></script>
+<script src="shared/core.js"></script>
+<script src="checkout.js"></script>
+</body>
+</html>

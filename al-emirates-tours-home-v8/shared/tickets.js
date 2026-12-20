@@ -43,6 +43,9 @@
      Its time slots are the generator of the ticket product; a tour may carry a latest start ("last"), so a ten-hour day cannot be
      booked for the late afternoon. It has no separate Private Transfer (pick-up and drop-off are in the price) and no map. */
   const CITY = window.AET_CITY || {};
+  // 20 Dec 2026: the city block got the other vehicles of the fleet and "show" (how many vehicles stand as cards). Settings saved in a
+  // browser before that day carry the two vehicles only, so they are left aside and the new starting values show (rev).
+  const CITYREV = 2;
   const FLEET = [['7 Seater', 200], ['Fortuner', 300], ['Lexus', 350], ['Nissan Patrol', 399], ['Luxury GMC', 400], ['Land Cruiser', 400], ['15 Seater Coach', 450], ['Prado', 500], ['Mercedes Benz Viano', 500], ['28 Seater Coaster', 900], ['37 Seater Coach', 1200], ['53 Seater Coach', 1800]];
   // the company's own product picture of each vehicle (300 px copies, taken from alemiratestours.com on Adeel's OK, 5 Dec 2026)
   const PICS = { Fortuner: 'img/aet-t-private-city-tour-by-fortuner.jpg', '7 Seater': 'img/fleet-7-seater.jpg', Lexus: 'img/fleet-lexus.jpg', 'Nissan Patrol': 'img/fleet-nissan-patrol.jpg', 'Luxury GMC': 'img/fleet-luxury-gmc.jpg', 'Land Cruiser': 'img/fleet-land-cruiser.jpg', '15 Seater Coach': 'img/fleet-15-seater-coach.jpg', Prado: 'img/fleet-prado.jpg', 'Mercedes Benz Viano': 'img/fleet-mercedes-benz-viano.jpg', '28 Seater Coaster': 'img/fleet-28-seater-coaster.jpg', '37 Seater Coach': 'img/fleet-37-seater-coach.jpg', '53 Seater Coach': 'img/fleet-53-seater-coach.jpg' };
@@ -131,7 +134,7 @@
       out.types = [{ n: 'Yacht hire', a: rate, c: rate }]; out.tr.veh.forEach((v) => { v.by = [null]; });
       out.slots = { step: 60, fmt: 12, on: gen(60).filter((x) => x >= (y.from || '09:00') && x <= (y.to || '21:00')) }; }
     if (isCity(slug)) { const c = JSON.parse(JSON.stringify(CITY[slug]));
-      out.city = { locs: c.locs, veh: c.veh, tours: c.tours }; out.slots = { step: 60, fmt: 12, on: gen(60).filter((x) => x >= c.from && x <= c.to) };
+      out.city = { rev: CITYREV, show: c.show || 2, locs: c.locs, veh: c.veh, tours: c.tours }; out.slots = { step: 60, fmt: 12, on: gen(60).filter((x) => x >= c.from && x <= c.to) };
       out.types = [{ n: c.name, a: 0, c: 0 }]; out.tr.on = false; out.tr.veh.forEach((v) => { v.by = [null]; }); out.map = { q: '', name: '', addr: '', how: '' }; }
     return out;
   }
@@ -152,7 +155,7 @@
   const validYacht = (y) => typeof y === 'object' && whole(y.max) && y.max >= 1 && y.max <= 500 && whole(y.maxA) && y.maxA >= 1 && y.maxA <= y.max && whole(y.maxC) && y.maxC >= 0 && y.maxC <= y.max
     && num(y.ft) && y.ft > 0 && typeof y.loc === 'string' && !!y.loc.trim() && num(y.rate) && y.rate > 0 && Array.isArray(y.hours) && y.hours.some((x) => x && x.on)
     && y.hours.every((x) => x && whole(x.h) && x.h >= 1 && x.h <= 24 && (x.p == null || (num(x.p) && x.p > 0)));
-  function load(slug) { try { const s = JSON.parse(localStorage.getItem(KEY(slug)) || 'null'); return valid(s) ? s : null; } catch (e) { return null; } }
+  function load(slug) { try { const s = JSON.parse(localStorage.getItem(KEY(slug)) || 'null'); return valid(s) && !(s.city && s.city.rev !== CITYREV) ? s : null; } catch (e) { return null; } }
   function save(slug, s) { if (!valid(s)) return false; try { localStorage.setItem(KEY(slug), JSON.stringify(s)); return true; } catch (e) { return false; } }
   function clear(slug) { try { localStorage.removeItem(KEY(slug)); } catch (e) { /* nothing saved */ } }
   // the settings in the words of the tickets page (tour.js): types with their own transfer prices, the product's vehicle prices,
@@ -172,6 +175,6 @@
     return out; }
   // 16 Dec 2026: a city product in the words of the page: "cy" carries the choices; the time slots keep their 24 hour value beside the words
   function toPageCity(s) { const out = toPage(s); out.noTr = true;
-    out.cy = { locs: s.city.locs, veh: s.city.veh, tours: s.city.tours, slots: s.slots.on.slice().sort().map((x) => [x, fmt(x, s.slots.fmt)]) }; return out; }
+    out.cy = { show: s.city.show || 2, locs: s.city.locs, veh: s.city.veh, tours: s.city.tours, slots: s.slots.on.slice().sort().map((x) => [x, fmt(x, s.slots.fmt)]) }; return out; }
   window.AET_TICKETS = { CITY, isCity, title, FLEET, PICS, PRODUCTS, YHOURS, parse, fmt, gen, isTicket, isCruise, isYacht, kind, hWord, hPrice, defaults, valid, load, save, clear, toPage: (s) => (s.city ? toPageCity(s) : s.yacht ? toPageYacht(s) : toPage(s)), tour, form };
 })();

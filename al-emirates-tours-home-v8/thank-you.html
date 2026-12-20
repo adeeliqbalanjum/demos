@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thank you · your booking is confirmed · Al Emirates Tours · concept</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Concept prototype for Al Emirates Tours: the Thank You page after a successful online payment.">
+<meta name="theme-color" content="#05073C">
+<link rel="icon" href="shared/img/favicon.png">
+<link rel="stylesheet" href="shared/base.css">
+<link rel="stylesheet" href="v8.css">
+<link rel="stylesheet" href="tour.css">
+<link rel="stylesheet" href="book.css">
+</head>
+<body class="v8 thx thx--paid" data-thanks="paid">
+
+<!-- THANK YOU PAGE, SUCCESSFUL PAYMENT (20 Dec 2026, client): "One Thank You page for successful payments. Another Thank You page
+     for instant enquiries." This is the one a paid booking ends on (checkout.html, Pay online). Its own address, so each
+     page can carry its own conversion tag in WordPress. The words and the booking are drawn by thanks.js from the order the
+     checkout page handed over; opened by itself the page shows its words without a booking. Nothing was sent or charged in this preview. -->
+
+<header class="rnav is-solid" id="nav">
+  <div class="rnav__left">
+    <a class="rnav__logo" href="index.html" aria-label="Al Emirates Tours, home"><img src="shared/img/logo-official.png" alt="Al Emirates Tours and Travels" width="172" height="47"></a>
+  </div>
+  <div class="rnav__right">
+    <a class="wapill rnav__wa" href="https://wa.me/971581320909" target="_blank" rel="noopener" aria-label="Chat on WhatsApp, we are online"><i class="wapill__dot"></i><svg class="i" aria-hidden="true"><use href="#i-whatsapp"/></svg><span>WhatsApp</span></a>
+  </div>
+</header>
+
+<main id="top">
+<div class="wrap thx__in">
+
+  <section class="ccard thx__hero">
+    <span class="thx__tick"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></span>
+    <span class="thx__eb">Payment received</span>
+    <h1 class="thx__h1" id="tH1">Thank you. Your booking is confirmed.</h1>
+    <p class="thx__p" id="tP">Your payment went through and your place is booked. Your voucher comes to you on WhatsApp.</p>
+    <span class="thx__ref" id="tRef" hidden>Booking reference <b id="tRefN"></b></span>
+  </section>
+
+  <div class="thx__cols">
+    <section class="ccard csum" id="tSum" aria-label="Your booking" hidden>
+      <div class="csum__top"><span id="tImg"></span><div><small>Your booking</small><b id="tName"></b></div></div>
+      <div class="csum__when" id="tWhen"></div>
+      <dl class="crows" id="tRows"></dl>
+      <div class="ctot" id="tTot"></div>
+    </section>
+    <section class="ccard" aria-labelledby="tNextH">
+      <h2 class="ccard__h" id="tNextH"><i><svg class="i" aria-hidden="true"><use href="#i-list-checks"/></svg></i>What happens next</h2>
+      <ol class="thx__next" id="tNext"></ol>
+    </section>
+  </div>
+
+  <div class="thx__acts">
+    <a class="btn btn--green" id="tWa" href="https://wa.me/971581320909" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#i-whatsapp"/></svg> <span id="tWaT">Message us on WhatsApp</span></a>
+    <a class="btn btn--ghost" href="category.html">Book another tour</a>
+    <a class="btn btn--ghost" href="index.html">Back to the home page</a>
+  </div>
+
+  <p class="thx__proto"><b>Preview of the design.</b> No payment was taken and nothing was sent. On the live site this page opens after the payment service confirms the payment.</p>
+
+</div>
+</main>
+
+<footer class="cfoot wrap">Al Emirates Tours and Travels · Dubai · Questions? <a href="https://wa.me/971581320909" target="_blank" rel="noopener">WhatsApp +971 58 132 0909</a></footer>
+
+<script src="shared/data.js"></script>
+<script src="shared/sprite.js"></script>
+<script src="shared/sprite-v8.js"></script>
+<script src="shared/sprite-tour.js"></script>
+<script src="shared/pages.js"></script>
+<script src="shared/forms.js"></script>
+<script src="shared/only.js"></script>
+<script src="shared/core.js"></script>
+<script src="thanks.js"></script>
+</body>
+</html>

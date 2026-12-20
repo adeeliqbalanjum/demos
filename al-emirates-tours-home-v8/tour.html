@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="shared/base.css">
 <link rel="stylesheet" href="v8.css">
 <link rel="stylesheet" href="tour.css">
+<link rel="stylesheet" href="book.css">
 </head>
 <body class="v8 tourp">
 
@@ -86,7 +87,9 @@
          seats of the vehicle and the inclusions of the chosen tour. All three lists come from the product's settings. -->
     <div class="bcity" id="buyCity" hidden>
       <div class="bcity__g"><p class="blabel" id="ctLocL">Location</p><div class="bloc" id="ctLocs" role="radiogroup" aria-labelledby="ctLocL"></div></div>
-      <div class="bcity__g"><p class="blabel" id="ctVehL">Vehicle</p><div class="bcars" id="ctVehs" role="radiogroup" aria-labelledby="ctVehL"></div></div>
+      <div class="bcity__g"><p class="blabel blabel--n"><span id="ctVehL">Vehicle</span><em id="ctVehN"></em></p>
+        <div class="bcity__v" role="radiogroup" aria-labelledby="ctVehL"><div class="bcars" id="ctVehs"></div><div class="bvehs__list" id="ctVehList" hidden></div></div>
+        <button type="button" class="bvehs__more" id="ctVehMore" aria-controls="ctVehList" aria-expanded="false" hidden></button></div>
       <div class="bcity__g"><p class="blabel" id="ctTourL">Tour</p><div class="bcity__t" id="ctTours" role="radiogroup" aria-labelledby="ctTourL"></div></div>
     </div>
     <div class="btypes" id="buyType" hidden><p class="blabel">Ticket type</p><div class="pkgs" id="buyTypeList" role="radiogroup" aria-label="Ticket type"></div></div>

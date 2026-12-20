@@ -5,6 +5,7 @@
    product settings screen, and never a change of the booking code.
      locs:  { id, n, cmp }                  a location; cmp = the name of the tab that compares its tours
      veh:   { n, max, pic }                 a vehicle, the guests it takes (adults and children together), its picture (a name of PICS)
+     show:  2                               how many vehicles stand as cards; the others open under "View more vehicles" (20 Dec 2026, client)
      tours: { n, loc, dur, last, p,         name, location id, duration, the latest start ('' = any time slot), the price per vehicle
               sum, best,                    what it covers and who it is for (the comparison)
               inc, exc,                     included, not included: one line each
@@ -19,6 +20,14 @@
    - 12-Seater prices: a STAND-IN, the form of "Private City Tour by 15 Seater Coach" (650, 1,200, 1,300). TO CONFIRM.
    - One-Way Transfer Abu Dhabi 450 and 650: EXAMPLES, no price for it exists anywhere on the live site. TO CONFIRM. Its direction
      (from Dubai to Abu Dhabi), its inclusions and its exclusions are worded here and have to be confirmed too.
+   - 20 Dec 2026 (client: "we have many more vehicles, including 35-seater and 50-seater"): the ten other vehicles of the fleet. Their
+     names, pictures and prices are the company's own: each vehicle has its "Private City Tour by ..." form on the live site (Half Day
+     Dubai, Full Day Dubai, Full Day Abu Dhabi; read 30 Nov 2026, shared/forms.js). Guest limits: the cars carry the limit of their own
+     live form (Lexus 4, Fortuner 6, Nissan Patrol 6, Land Cruiser 6, Prado 7, Luxury GMC 7, Mercedes Benz Viano 9); the coaches the
+     seats in their name (28, 37, 53). TO CONFIRM. His site has a 37 and a 53 seater, no 35 or 50 seater. No One-Way Transfer price
+     exists for these ten (null = not offered) until the company gives one.
+   - The 7-Seater Car carries the prices of this page's own form (600 / 800 / 900 = the Fortuner form); the company's "7 Seater"
+     product says 400 / 650 / 700. TO CONFIRM which is right.
    - Time slots (8:00 AM to 6:00 PM) and the latest starts: EXAMPLES. The live form shows 9:00 AM only.
    - Routes, stops, the example days, the fees that are extra, the dress code: the pages the client named, dubaidesertventures.com
      /dubai-city-tour/ and its Abu Dhabi tour page (the copies of 22 Nov 2026 in the Internet Archive, because the site itself did not
@@ -40,17 +49,20 @@
     'private-city-tour-by-fortuner': {
       name: 'Private City Tour',
       locs: [{ id: 'dubai', n: 'Dubai', cmp: 'Half or Full Day' }, { id: 'abudhabi', n: 'Abu Dhabi', cmp: 'Tour or Transfer' }],
-      veh: [{ n: '7-Seater Car', max: 7, pic: '7 Seater' }, { n: '12-Seater Car', max: 12, pic: '15 Seater Coach' }],
+      show: 2,
+      veh: [{ n: '7-Seater Car', max: 7, pic: '7 Seater' }, { n: '12-Seater Car', max: 12, pic: '15 Seater Coach' },
+        { n: 'Lexus', max: 4, pic: 'Lexus' }, { n: 'Fortuner', max: 6, pic: 'Fortuner' }, { n: 'Nissan Patrol', max: 6, pic: 'Nissan Patrol' }, { n: 'Land Cruiser', max: 6, pic: 'Land Cruiser' }, { n: 'Prado', max: 7, pic: 'Prado' },
+        { n: 'Luxury GMC', max: 7, pic: 'Luxury GMC' }, { n: 'Mercedes Benz Viano', max: 9, pic: 'Mercedes Benz Viano' }, { n: '28-Seater Coaster', max: 28, pic: '28 Seater Coaster' }, { n: '37-Seater Coach', max: 37, pic: '37 Seater Coach' }, { n: '53-Seater Coach', max: 53, pic: '53 Seater Coach' }],
       from: '08:00', to: '18:00',
       tours: [
-        { n: 'Half-Day Dubai Tour', loc: 'dubai', dur: '4 to 5 hours', last: '14:00', p: [600, 650],
+        { n: 'Half-Day Dubai Tour', loc: 'dubai', dur: '4 to 5 hours', last: '14:00', p: [600, 650, 500, 600, 600, 800, 700, 900, 900, 1500, 1900, 3100],
           sum: 'The modern city: Jumeirah Mosque, Burj Al Arab, the Palm, Dubai Marina and Downtown.', best: 'Short stays, young children, or a day that ends with an evening desert safari.',
           inc: [PICK, CAR, GUIDE, FUEL, WATER, 'A route shaped to your wishes'],
           exc: ['Attraction tickets, such as At the Top at Burj Khalifa', 'Meals and beverages'],
           start: 'Pick-up at your hotel or residence in Dubai', route: NEWDXB.concat([DOWNTOWN]), end: 'Drop-off at your door, with the same driver',
           note: 'Runs as a morning (about 9:00 AM to 1:30 PM) or an afternoon (about 2:00 PM to 6:30 PM).', plan: [],
           know: [['What to wear', 'Comfortable shoes and light clothing'], ['What to wear', 'Sunglasses and a hat for the photo stops']].concat(FLEX, CANCEL) },
-        { n: 'Full-Day Dubai Tour', loc: 'dubai', dur: '8 to 10 hours', last: '10:00', p: [800, 1200],
+        { n: 'Full-Day Dubai Tour', loc: 'dubai', dur: '8 to 10 hours', last: '10:00', p: [800, 1200, 900, 800, 999, 1600, 1000, 1700, 1700, 2500, 3100, 4900],
           sum: 'Everything in the half day, plus old Dubai: Al Fahidi, an abra across the Creek, the Gold and Spice Souks, and the Museum of the Future.', best: 'A first visit, when you want both the old town and the skyline.',
           inc: [PICK, CAR, GUIDE, FUEL, WATER, 'A route shaped to your wishes'],
           exc: ['Attraction tickets, such as At the Top at Burj Khalifa and the Museum of the Future', 'The abra fare (a few dirhams, paid on the boat)', 'Meals and beverages'],
@@ -59,7 +71,7 @@
           end: 'Drop-off at your door, with the same driver', note: '',
           plan: [['9:00 AM', 'Pick-up', 'Your guide meets you at your hotel.'], ['9:30 AM', 'Al Fahidi Historical District', 'The wind towers and courtyard houses.'], ['10:30 AM', 'The abra and the souks', 'Across the Creek, then the Spice and Gold Souks.'], ['12:00 PM', 'Jumeirah Mosque and Burj Al Arab', 'Along the coast for the first big photo.'], ['1:00 PM', 'Lunch break', 'A place of your choice, not in the price.'], ['2:15 PM', 'Palm Jumeirah and Atlantis', 'Out along the Palm.'], ['3:15 PM', 'Dubai Marina', 'The waterfront and the yachts.'], ['4:00 PM', 'Sheikh Zayed Road and the Museum of the Future', 'The skyline drive and a photo stop.'], ['5:00 PM', 'Downtown and Dubai Mall', 'Burj Khalifa from below, then time in the mall.'], ['6:30 PM', 'Back at your hotel', 'With the same driver.']],
           know: [['What to wear', 'Comfortable shoes: there is walking in Al Fahidi and the souks'], ['What to wear', 'Light, modest clothing suits every stop'], ['What to wear', 'Sunglasses and a hat for the photo stops']].concat(FLEX, CANCEL) },
-        { n: 'Full-Day Abu Dhabi Tour', loc: 'abudhabi', dur: '8 to 10 hours', last: '10:00', p: [900, 1300],
+        { n: 'Full-Day Abu Dhabi Tour', loc: 'abudhabi', dur: '8 to 10 hours', last: '10:00', p: [900, 1300, 1000, 900, 1399, 1700, 1100, 1900, 1800, 2900, 3500, 5500],
           sum: 'The capital in one day: inside the Sheikh Zayed Grand Mosque, the palaces, the Corniche, Heritage Village and Yas Island.', best: 'Guests who want to see the capital and be back in Dubai the same evening.',
           inc: [PICK, CAR, GUIDE, FUEL, WATER, 'Time inside the Sheikh Zayed Grand Mosque', 'A route shaped to your wishes'],
           exc: ['The entry fee of the Sheikh Zayed Grand Mosque', 'The Qasr Al Watan ticket', 'Theme park tickets (Ferrari World, Warner Bros. World, Yas Waterworld)', 'Meals and beverages'],
@@ -69,7 +81,7 @@
           plan: [['8:30 AM', 'Pick-up in Dubai', 'Your guide meets you at your hotel.'], ['10:00 AM', 'Sheikh Zayed Grand Mosque', 'About an hour and a half inside.'], ['11:45 AM', 'Qasr Al Watan or the palaces', 'Go in (ticket extra), or stop at Emirates Palace and Etihad Towers.'], ['1:15 PM', 'Lunch break', 'A place of your choice, not in the price.'], ['2:15 PM', 'The Corniche and Heritage Village', 'The waterfront, then crafts and the small souk.'], ['3:30 PM', 'Dates Market or Marina Mall', 'For gifts or a coffee.'], ['4:15 PM', 'Saadiyat and Yas Islands', 'Ending at Ferrari World.'], ['5:00 PM', 'The drive back', 'About an hour and a half.'], ['6:30 PM', 'Back at your hotel', 'With the same driver.']],
           know: [['Grand Mosque visit', 'An online access pass is booked ahead for your time; your guide helps you with it'], ['Grand Mosque visit', 'Visitors pay a small entry fee'], ['Grand Mosque visit', 'On Fridays visits stop around midday, so we plan the day around the opening hours'],
             ['Dress code at the mosque', 'Women: loose, ankle-length clothing with long sleeves, hair covered'], ['Dress code at the mosque', 'Men: long trousers and a shirt with sleeves'], ['Dress code at the mosque', 'Bring your own abaya: the mosque no longer lends them']].concat(FLEX, CANCEL) },
-        { n: 'One-Way Transfer Abu Dhabi', loc: 'abudhabi', dur: 'About 1.5 hours', last: '', p: [450, 650],
+        { n: 'One-Way Transfer Abu Dhabi', loc: 'abudhabi', dur: 'About 1.5 hours', last: '', p: [450, 650, null, null, null, null, null, null, null, null, null, null],
           sum: 'A private ride from your door in Dubai to your address in Abu Dhabi, without sightseeing.', best: 'Guests who move on to a hotel in the capital.',
           inc: ['Private pick-up at any hotel or residence in Dubai', 'Drop-off at your address in Abu Dhabi', CAR, FUEL, WATER],
           exc: ['Sightseeing stops and a tour guide', 'The way back to Dubai'],
