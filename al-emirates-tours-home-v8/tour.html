@@ -85,12 +85,15 @@
          cards on the page, each with its own price, in the look of the package cards; the chosen one sets the price of the form. -->
     <!-- 16 Dec 2026 (client, the private city tour form): location, vehicle, tour of that location; then the date, the guests within the
          seats of the vehicle and the inclusions of the chosen tour. All three lists come from the product's settings. -->
+    <!-- 21 Dec 2026 (client, the Dubai City Tour): a product may be booked as a Shared Tour (adults and children, a price per
+         person) or as a Private Tour (a vehicle, one price for it). Two buttons; the fields and the price follow the one chosen. -->
     <div class="bcity" id="buyCity" hidden>
-      <div class="bcity__g"><p class="blabel" id="ctLocL">Location</p><div class="bloc" id="ctLocs" role="radiogroup" aria-labelledby="ctLocL"></div></div>
-      <div class="bcity__g"><p class="blabel blabel--n"><span id="ctVehL">Vehicle</span><em id="ctVehN"></em></p>
+      <div class="bcity__g" id="ctModeG" hidden><p class="blabel" id="ctModeL">Tour type</p><div class="pkgs" id="ctModes" role="radiogroup" aria-labelledby="ctModeL"></div></div>
+      <div class="bcity__g" id="ctLocG"><p class="blabel" id="ctLocL">Location</p><div class="bloc" id="ctLocs" role="radiogroup" aria-labelledby="ctLocL"></div></div>
+      <div class="bcity__g" id="ctVehG"><p class="blabel blabel--n"><span id="ctVehL">Vehicle</span><em id="ctVehN"></em></p>
         <div class="bcity__v" role="radiogroup" aria-labelledby="ctVehL"><div class="bcars" id="ctVehs"></div><div class="bvehs__list" id="ctVehList" hidden></div></div>
         <button type="button" class="bvehs__more" id="ctVehMore" aria-controls="ctVehList" aria-expanded="false" hidden></button></div>
-      <div class="bcity__g"><p class="blabel" id="ctTourL">Tour</p><div class="bcity__t" id="ctTours" role="radiogroup" aria-labelledby="ctTourL"></div></div>
+      <div class="bcity__g" id="ctTourG"><p class="blabel" id="ctTourL">Tour</p><div class="bcity__t" id="ctTours" role="radiogroup" aria-labelledby="ctTourL"></div></div>
     </div>
     <div class="btypes" id="buyType" hidden><p class="blabel">Ticket type</p><div class="pkgs" id="buyTypeList" role="radiogroup" aria-label="Ticket type"></div></div>
     <!-- 11 Dec 2026 (client, the cruise form): ONE selection box for the cruise packages instead of a card each, for any number of
@@ -115,6 +118,9 @@
       <div class="bfield"><span class="blabel">Adults <em id="adultNote" hidden></em></span><span class="ctl"><button type="button" data-step="adults" data-by="-1" aria-label="Fewer adults"><svg class="i" aria-hidden="true"><use href="#i-minus"/></svg></button><b id="buyAdults">2</b><button type="button" class="plus" data-step="adults" data-by="1" aria-label="More adults"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></button></span><small class="bgp" id="adultPrice" hidden></small></div>
       <div class="bfield"><span class="blabel">Children <em id="kidsAge">3 to 12</em></span><span class="ctl"><button type="button" data-step="children" data-by="-1" aria-label="Fewer children"><svg class="i" aria-hidden="true"><use href="#i-minus"/></svg></button><b id="buyChildren">0</b><button type="button" class="plus" data-step="children" data-by="1" aria-label="More children"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></button></span><small class="bgp" id="childPrice" hidden></small></div>
     </div>
+    <!-- 21 Dec 2026 (client, the buggy form): what is booked is counted per buggy (or per bike), not per guest. Each one is a row
+         with its picture, its name, its price and a plus / minus counter. The rows come from shared/rides.js; tour.js draws them. -->
+    <div class="bride" id="buyRide" hidden><p class="blabel blabel--n"><span id="rideL"></span><em id="rideN"></em></p><div class="rqs" id="rideMain"></div></div>
     <p class="bcar" id="buyCar" hidden></p>
     <!-- 13 Dec 2026 (client, the yacht form): the most guests the yacht takes, under the guest boxes. The number is a setting of
          the product; the customer cannot choose more. tour.js fills it. -->
@@ -132,6 +138,16 @@
     <div class="badd" id="buyAdd" hidden>
       <label class="bswitch" id="buySwitch"><span class="bswitch__ph" aria-hidden="true"><img src="shared/img/tour-x-buggy-4-s.jpg" alt="" width="168" height="168"><img src="shared/img/tour-x-quad-s.jpg" alt="" width="168" height="168"><img src="shared/img/tour-x-falcon-s.jpg" alt="" width="168" height="168"></span><span class="bswitch__t"><b>Add-ons</b><small id="buyAddSub">Quad bike, buggy, dirt bike, falcon photo</small></span><input type="checkbox" id="buyAddon" role="switch" aria-label="Show the add-ons" aria-controls="buyXs"><i class="bswitch__k" aria-hidden="true"></i></label>
       <div class="bxs" id="buyXs" hidden></div>
+    </div>
+    <!-- 21 Dec 2026 (client, the buggy form): its add-ons, all optional, counted only when chosen: rows with a counter (the quad
+         bike; on the bike page the five buggies), the Private Pickup behind a switch, and the Desert Safari, whose switch opens the
+         list of the desert safari packages. Their sum stands as "Add-ons" in the box with the grand total. -->
+    <div class="badd" id="buyRideAdd" hidden>
+      <p class="blabel blabel--n"><span>Add-ons</span><em>optional</em></p>
+      <div class="rqs" id="rideAdds"></div>
+      <label class="bswitch" id="ridePickSwitch"><span class="bswitch__ico" aria-hidden="true"><svg class="i"><use href="#i-car"/></svg></span><span class="bswitch__t"><b>Private Pickup</b><small id="ridePickSub"></small></span><input type="checkbox" id="ridePickOn" role="switch" aria-label="Add a private pickup"><i class="bswitch__k" aria-hidden="true"></i></label>
+      <label class="bswitch" id="rideSafSwitch"><span class="bswitch__ico" aria-hidden="true"><svg class="i"><use href="#i-sun"/></svg></span><span class="bswitch__t"><b>Desert Safari</b><small id="rideSafSub"></small></span><input type="checkbox" id="rideSafOn" role="switch" aria-label="Show the desert safari packages" aria-controls="rideSafs"><i class="bswitch__k" aria-hidden="true"></i></label>
+      <div class="rqs" id="rideSafs" hidden></div>
     </div>
     <!-- 4 Dec 2026 (client): the add-on of the tickets form: Private Transfer, behind a switch.
          5 Dec 2026 (client, round 2): the drop-down is gone. The vehicles come one under the other as cards with a picture, the
@@ -338,6 +354,7 @@
 <script src="shared/pages.js"></script>
 <script src="shared/forms.js"></script>
 <script src="shared/city.js"></script>
+<script src="shared/rides.js"></script>
 <script src="shared/tickets.js"></script>
 <script src="shared/only.js"></script>
 <script src="shared/core.js"></script>

@@ -80,6 +80,14 @@
                 <!-- 16 Dec 2026 (client, the private city tour form): the locations, the vehicles with their guest limits, and the tours.
                      Every list takes any number of rows, so a new service is a new row and never a change of the booking form. -->
                 <div class="ybox" id="cityBox" hidden>
+                  <!-- 21 Dec 2026 (client, the Dubai City Tour): a product may be booked as a Shared Tour beside the Private Tour -->
+                  <h3 class="ybox__h">Tour types</h3>
+                  <p class="hint">The booking form can offer two buttons: <b>Shared Tour</b> (a price per adult and per child, no vehicle to choose) and <b>Private Tour</b> (one price per vehicle, set under "Tours and prices"). The customer chooses one of the two and only that one is counted. Without the tick the product is a private tour only.</p>
+                  <label class="check check--main"><input type="checkbox" id="cShOn"><span>Offer a Shared Tour on this product</span></label>
+                  <div class="opts" id="cShWrap">
+                    <fieldset><legend>Shared Tour, price per adult (AED)</legend><label class="timef"><span class="sr">Shared Tour, price per adult, AED</span><input type="number" id="cShA" min="0" step="1" inputmode="decimal"></label></fieldset>
+                    <fieldset><legend>Shared Tour, price per child (AED)</legend><label class="timef"><span class="sr">Shared Tour, price per child, AED</span><input type="number" id="cShC" min="0" step="1" inputmode="decimal"></label></fieldset>
+                  </div>
                   <h3 class="ybox__h">Locations</h3>
                   <p class="hint">The first choice on the booking form. Each tour below belongs to one location and shows only there.</p>
                   <div class="rows" id="cLocs"></div><button type="button" class="btn" data-cadd="locs">Add location</button>

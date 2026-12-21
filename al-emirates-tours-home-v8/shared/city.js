@@ -32,7 +32,17 @@
    - Routes, stops, the example days, the fees that are extra, the dress code: the pages the client named, dubaidesertventures.com
      /dubai-city-tour/ and its Abu Dhabi tour page (the copies of 22 Nov 2026 in the Internet Archive, because the site itself did not
      answer on 16 Dec 2026). Facts only, in our own words.
-   - Pickup in Dubai, licensed guide, water, cancellation and refund: the company's own page /to_book/private-city-tour-by-fortuner/. */
+   - Pickup in Dubai, licensed guide, water, cancellation and refund: the company's own page /to_book/private-city-tour-by-fortuner/.
+
+   21 Dec 2026 (client, on the page "Dubai City Tour"): TWO WAYS TO BOOK ONE TOUR, a Shared Tour or a Private Tour, never both.
+     shared: { a, c }                       the Shared Tour: the price of one adult and of one child (AED). Adults and children only,
+                                            no infants line. A product without "shared" is a private tour only (as the one above).
+   The Private Tour is the form above: a vehicle, one price for it, the guests within its seats.
+   - Shared Tour AED 79 per adult and AED 69 per child (3 to 12 years): the booking form of that page on the live site.
+   - Private Tour: the two vehicles of the same live form, "Private car 7 seater (Max 6 Adults per car)" AED 599 and "Private Van 13
+     seater (Max 12 Adults per Van)" AED 999. The van shows the company's picture of its 15 seater coach. More vehicles (the fleet of
+     the Private City Tour) are new rows: TO CONFIRM whether the company wants them here, and at which prices.
+   - One time, 8:00 AM, and "6 hours": the live form and the live page. Included and not included: the lists of the live page. */
 (function () {
   const PICK = 'Private pick-up and drop-off at any hotel or residence in Dubai', CAR = 'Private air-conditioned vehicle, for your group only', GUIDE = 'Licensed, English-speaking tour guide', FUEL = 'Fuel, parking and road tolls', WATER = 'Cold bottled water in the vehicle';
   const CANCEL = [['Cancellation', 'Free up to 24 hours before the tour'], ['Cancellation', 'A 100% charge applies within 24 hours of the tour'], ['Cancellation', 'Refunds, where due, are paid within 7 business days']];
@@ -87,6 +97,20 @@
           exc: ['Sightseeing stops and a tour guide', 'The way back to Dubai'],
           start: 'Pick-up at your hotel or residence in Dubai', route: [['The road to Abu Dhabi', 'Drive', 'About 140 km, roughly an hour and a half, depending on traffic.']], end: 'Drop-off at your address in Abu Dhabi', note: '', plan: [],
           know: [['Before the ride', 'Give us the pick-up place and the address in Abu Dhabi when you book'], ['Before the ride', 'Tell us about large or extra luggage in advance']].concat(CANCEL) },
+      ],
+    },
+    'dubai-city-tour': {
+      name: 'Dubai City Tour',
+      shared: { a: 79, c: 69 },
+      locs: [{ id: 'dubai', n: 'Dubai', cmp: 'Tour Options' }],
+      show: 2,
+      veh: [{ n: 'Private Car 7-Seater', max: 6, pic: '7 Seater' }, { n: 'Private Van 13-Seater', max: 12, pic: '15 Seater Coach' }],
+      from: '08:00', to: '08:00',
+      tours: [
+        { n: 'Dubai City Tour', loc: 'dubai', dur: '6 hours', last: '', p: [599, 999], sum: '', best: '',
+          inc: ['Door to door pick-up and drop (Dubai)', 'Air-conditioned vehicle', 'Professional English-speaking tour guide', 'Scenic stops at the main attractions', 'Bottled water'],
+          exc: ['Tickets for attractions such as Burj Khalifa', 'Food and drinks (unless stated)', 'Personal expenses', 'Tips and gratuities'],
+          start: '', route: [], end: '', note: '', plan: [], know: [] },
       ],
     },
   };

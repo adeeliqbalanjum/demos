@@ -134,7 +134,10 @@
       out.types = [{ n: 'Yacht hire', a: rate, c: rate }]; out.tr.veh.forEach((v) => { v.by = [null]; });
       out.slots = { step: 60, fmt: 12, on: gen(60).filter((x) => x >= (y.from || '09:00') && x <= (y.to || '21:00')) }; }
     if (isCity(slug)) { const c = JSON.parse(JSON.stringify(CITY[slug]));
-      out.city = { rev: CITYREV, show: c.show || 2, locs: c.locs, veh: c.veh, tours: c.tours }; out.slots = { step: 60, fmt: 12, on: gen(60).filter((x) => x >= c.from && x <= c.to) };
+      out.city = { rev: CITYREV, show: c.show || 2, locs: c.locs, veh: c.veh, tours: c.tours };
+      // 21 Dec 2026: the Shared Tour of a city product (adult and child price); the Private Tour is the rest of the block
+      if (c.shared) out.city.shared = { on: true, a: c.shared.a, c: c.shared.c };
+      out.slots = { step: 60, fmt: 12, on: gen(60).filter((x) => x >= c.from && x <= c.to) };
       out.types = [{ n: c.name, a: 0, c: 0 }]; out.tr.on = false; out.tr.veh.forEach((v) => { v.by = [null]; }); out.map = { q: '', name: '', addr: '', how: '' }; }
     return out;
   }
@@ -150,7 +153,8 @@
     && Array.isArray(c.veh) && c.veh.length > 0 && c.veh.every((v) => v && str(v.n) && !!v.n.trim() && whole(v.max) && v.max >= 1 && v.max <= 100)
     && Array.isArray(c.tours) && c.tours.length > 0 && c.tours.every((t) => t && str(t.n) && !!t.n.trim() && c.locs.some((l) => l.id === t.loc) && Array.isArray(t.p) && t.p.length === c.veh.length
       && t.p.every((p) => p == null || (num(p) && p > 0)) && t.p.some(num) && Array.isArray(t.inc) && t.inc.every(str) && Array.isArray(t.exc) && t.exc.every(str) && rows(t.route, 3) && rows(t.plan, 3) && rows(t.know, 2))
-    && c.locs.every((l) => c.tours.some((t) => t.loc === l.id));
+    && c.locs.every((l) => c.tours.some((t) => t.loc === l.id))
+    && (c.shared == null || (typeof c.shared === 'object' && typeof c.shared.on === 'boolean' && (!c.shared.on || (num(c.shared.a) && c.shared.a > 0 && num(c.shared.c) && c.shared.c >= 0))));   // an unticked Shared Tour may be empty
   const whole = (x) => typeof x === 'number' && isFinite(x) && x === Math.floor(x);
   const validYacht = (y) => typeof y === 'object' && whole(y.max) && y.max >= 1 && y.max <= 500 && whole(y.maxA) && y.maxA >= 1 && y.maxA <= y.max && whole(y.maxC) && y.maxC >= 0 && y.maxC <= y.max
     && num(y.ft) && y.ft > 0 && typeof y.loc === 'string' && !!y.loc.trim() && num(y.rate) && y.rate > 0 && Array.isArray(y.hours) && y.hours.some((x) => x && x.on)
@@ -175,6 +179,6 @@
     return out; }
   // 16 Dec 2026: a city product in the words of the page: "cy" carries the choices; the time slots keep their 24 hour value beside the words
   function toPageCity(s) { const out = toPage(s); out.noTr = true;
-    out.cy = { show: s.city.show || 2, locs: s.city.locs, veh: s.city.veh, tours: s.city.tours, slots: s.slots.on.slice().sort().map((x) => [x, fmt(x, s.slots.fmt)]) }; return out; }
+    out.cy = { show: s.city.show || 2, shared: s.city.shared && s.city.shared.on ? { a: s.city.shared.a, c: s.city.shared.c } : null, locs: s.city.locs, veh: s.city.veh, tours: s.city.tours, slots: s.slots.on.slice().sort().map((x) => [x, fmt(x, s.slots.fmt)]) }; return out; }
   window.AET_TICKETS = { CITY, isCity, title, FLEET, PICS, PRODUCTS, YHOURS, parse, fmt, gen, isTicket, isCruise, isYacht, kind, hWord, hPrice, defaults, valid, load, save, clear, toPage: (s) => (s.city ? toPageCity(s) : s.yacht ? toPageYacht(s) : toPage(s)), tour, form };
 })();

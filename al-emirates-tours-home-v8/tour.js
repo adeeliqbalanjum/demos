@@ -113,7 +113,17 @@ const HASPK = PKGS_SLUGS().indexOf(THIS) > -1;
    a private boat, a choice of service, a jump) is a row with its price and a counter; so are the extras. A time is a chip when the
    live form offers more than one. A tour whose live page has no booking form gets the WhatsApp button only.
    The three safari pages with the package cards (the form the client approved on 28 Nov) keep that card. */
-const FM = !HASPK && A.FORMS[THIS] && (A.FORMS[THIS].none || A.FORMS[THIS].l) ? A.FORMS[THIS] : null, FL = FM && FM.l ? FM.l : [], FX = FM && FM.x ? FM.x : [];
+const FM = !HASPK && A.FORMS[THIS] && (A.FORMS[THIS].none || A.FORMS[THIS].l) ? A.FORMS[THIS] : null;
+/* 21 Dec 2026 (client: the buggy form, the sixth form). A ride (RD; which product, and everything it offers, in shared/rides.js)
+   is counted PER BUGGY or PER BIKE, not per guest:
+   1. no Adult and Child boxes; each buggy is a row with its picture, its price and a plus / minus counter;
+   2. add-ons, all optional, counted only when chosen: rows with a counter (the quad bike; on the bike page the five buggies), the
+      Private Pickup behind a switch, the Desert Safari with the list of its packages;
+   3. the facts: Pickup "Optional", Price "Per buggy", Kind "Dune Buggy Ride"; the checkout asks for a pickup place only when the
+      Private Pickup or a desert safari is in the booking;
+   4. the lines of the live form (Adult, Children, the ATV extras) are not drawn: the rows of shared/rides.js stand in their place. */
+const RDS = window.AET_RIDES || { products: {}, safaris: [] }, RD = !RICH && FM && !FM.none ? RDS.products[THIS] || null : null;
+const FL = FM && FM.l && !RD ? FM.l : [], FX = FM && FM.x && !RD ? FM.x : [];
 /* 13 Dec 2026 (client: the yacht form, the fourth form after the desert safari, the tickets and the cruise). A yacht hired by the
    hour (YA; which one, and its settings, in shared/tickets.js: the first is the 36 FT yacht) takes the tickets form with its own rules:
    1. six facts: guests, feet, location and the hourly price FROM THE PRODUCT'S SETTINGS, then "Confirmed on WhatsApp" and the rating;
@@ -323,6 +333,12 @@ function yaWa(S, d) { const k = yaG(S), o = typeOf(), tr = trOf();
   return waLink('Hi, I would like to book the ' + NAME + '\nDate: ' + WD[d.getDay()] + ', ' + d.getDate() + ' ' + MO[d.getMonth()] + (TIMES.length ? '\nDeparture: ' + TIMES[TI] : '') + '\nDuration: ' + o[0] + ' (' + A.AEDS(o[1]) + ')\nGuests: ' + yaWho(k) + (tr ? '\nPrivate transfer: ' + tr[0] + ' (' + A.AEDS(tr[1]) + ')\nGrand total: ' + A.AEDS(A.total()) : '')); }
 /* 16 Dec 2026 (client, city tour): the choice (location, vehicle, tour), and what follows from it */
 const CY = CT ? CFG.cy : null; let cL = 0, cV = 0, cT = 0;
+/* 21 Dec 2026 (client, the Dubai City Tour): a city product may carry a SHARED TOUR beside the private one (SHR: the price of an
+   adult and of a child, a setting of the product). Two buttons; one of them is chosen, and only that one is counted:
+   Shared Tour = adults and children at their price per person (no infants line, no vehicle);
+   Private Tour = the form of the Private City Tour: a vehicle, one price for it, the guests within its seats. */
+const SHR = CT ? CY.shared || null : null, SHMAX = 20; let cM = SHR ? 'shared' : 'private';
+const ctSh = () => !!SHR && cM === 'shared', ctMax = () => (ctSh() ? SHMAX : ctV().max), ctMode = () => (SHR ? (ctSh() ? 'Shared Tour' : 'Private Tour') : '');
 const ctV = () => CY.veh[cV], ctT = () => CY.tours[cT], ctL = () => CY.locs[cL], ctP = () => ctT().p[cV];
 const ctOf = (l, v) => CY.tours.map((t, i) => i).filter((i) => CY.tours[i].loc === CY.locs[l].id && CY.tours[i].p[v] != null);   // the tours of a location that go with a vehicle
 function ctTimes() { const was = TIMES[TI], last = ctT().last, ok = CY.slots.filter((x) => !last || x[0] <= last), l = ok.length ? ok : CY.slots;   // the slots of the product, up to the latest start of the tour
@@ -330,13 +346,40 @@ function ctTimes() { const was = TIMES[TI], last = ctT().last, ok = CY.slots.fil
 // a vehicle without a tour in this location is never left standing: the first tour that fits is taken
 function ctPick(l, v, t) { cL = l; cV = v; let fit = ctOf(cL, cV); if (!fit.length) { const i = CY.veh.findIndex((x, k) => ctOf(cL, k).length); if (i > -1) { cV = i; fit = ctOf(cL, cV); } } cT = fit.indexOf(t) > -1 ? t : fit[0]; ctTimes(); }
 if (CT) ctPick(0, 0, 0);
-const ctG = (S) => { const m = ctV().max, a = Math.max(1, Math.min(S.adults, m)), c = Math.max(0, Math.min(S.children, m - a)); return { a, c, g: a + c }; };
+const ctG = (S) => { const m = ctMax(), a = Math.max(1, Math.min(S.adults, m)), c = Math.max(0, Math.min(S.children, m - a)); return { a, c, g: a + c }; };
 const ctWho = (k) => gWords(k.g) + ' (' + k.a + (k.a === 1 ? ' adult' : ' adults') + (k.c ? ', ' + k.c + (k.c === 1 ? ' child' : ' children') : '') + ')';
 // 20 Dec 2026: rows = the lines of the summary on the checkout page, bar = the words of the bar under the page, pickup = the checkout asks for the pickup place
-const ctCalc = (S) => { const k = ctG(S); return { amount: ctP(), text: ctL().n + ' · ' + ctT().n + ' · ' + ctV().n + ' · ' + ctWho(k), time: TIMES.length ? TIMES[TI] : '', noGuests: true, maxG: ctV().max, label: '', parts: '',
-  rows: [['Location', ctL().n], ['Tour', ctT().n], ['Duration', ctT().dur], ['Vehicle', ctV().n + ', private'], ['Guests', k.a + (k.a === 1 ? ' adult' : ' adults') + (k.c ? ', ' + k.c + (k.c === 1 ? ' child' : ' children') : '')]], sum: [], pickup: true, bar: ctT().n + ' · ' + ctV().n + ' · ' + gWords(k.g) }; };
-const ctWa = (S, d) => waLink('Hi, I would like to book the ' + NAME + '\nLocation: ' + ctL().n + '\nVehicle: ' + ctV().n + '\nTour: ' + ctT().n + '\nDate: ' + WD[d.getDay()] + ', ' + d.getDate() + ' ' + MO[d.getMonth()] + (TIMES.length ? '\nTime: ' + TIMES[TI] : '') + '\nGuests: ' + ctWho(ctG(S)) + '\nPrice: ' + A.AEDS(ctP()));
-const ctFacts = () => [['clock', 'Duration', esc(ctT().dur)], ['map-pin', 'Place', esc(ctL().n)], ['car', 'Pickup', 'From your hotel'], ['banknote', 'Price', 'Per vehicle'], ['users', 'Guests', 'Up to ' + ctV().max], ['compass', 'Service', esc(NAME)]];
+const ctKids = (k) => k.a + (k.a === 1 ? ' adult' : ' adults') + (k.c ? ', ' + k.c + (k.c === 1 ? ' child' : ' children') : '');
+const ctSum = (k) => (ctSh() ? k.a * SHR.a + k.c * SHR.c : ctP());                   // the Shared Tour counts the guests, the Private Tour the vehicle: never both
+const ctCalc = (S) => { const k = ctG(S), time = TIMES.length ? TIMES[TI] : '', mode = ctMode();
+  if (ctSh()) return { amount: ctSum(k), text: 'Shared Tour · ' + ctWho(k), time, noGuests: true, maxG: SHMAX, label: '', parts: '',
+    rows: [['Tour type', 'Shared Tour'], ['Duration', ctT().dur], ['Guests', ctKids(k)]], sum: [], pickup: true, bar: 'Shared Tour · ' + ctKids(k) };
+  return { amount: ctP(), text: (mode ? mode + ' · ' : '') + (CY.locs.length > 1 ? ctL().n + ' · ' : '') + (CY.tours.length > 1 ? ctT().n + ' · ' : '') + ctV().n + ' · ' + ctWho(k), time, noGuests: true, maxG: ctV().max, label: '', parts: '',
+    rows: [mode ? ['Tour type', mode] : null, CY.locs.length > 1 ? ['Location', ctL().n] : null, CY.tours.length > 1 ? ['Tour', ctT().n] : null, ['Duration', ctT().dur], ['Vehicle', ctV().n + (/private/i.test(ctV().n) ? '' : ', private')], ['Guests', ctKids(k)]], sum: [], pickup: true,
+    bar: (CY.tours.length > 1 ? ctT().n : mode || ctT().n) + ' · ' + ctV().n + ' · ' + gWords(k.g) }; };
+const ctWa = (S, d) => { const k = ctG(S), mode = ctMode(); return waLink('Hi, I would like to book the ' + NAME + (mode ? '\nTour type: ' + mode : '') + (CY.locs.length > 1 ? '\nLocation: ' + ctL().n : '') + (ctSh() ? '' : '\nVehicle: ' + ctV().n) + (CY.tours.length > 1 ? '\nTour: ' + ctT().n : '') + '\nDate: ' + WD[d.getDay()] + ', ' + d.getDate() + ' ' + MO[d.getMonth()] + (TIMES.length ? '\nTime: ' + TIMES[TI] : '') + '\nGuests: ' + ctWho(k) + '\nPrice: ' + A.AEDS(ctSum(k))); };
+const ctFacts = () => [['clock', 'Duration', esc(ctT().dur)], ['map-pin', 'Place', esc(ctL().n)], ['car', 'Pickup', 'From your hotel'], ['banknote', 'Price', ctSh() ? 'Per person' : 'Per vehicle'], ctSh() ? ['users', 'Tour type', 'Shared Tour'] : ['users', 'Guests', 'Up to ' + ctV().max], ['compass', 'Service', esc(NAME)]];
+/* ---------- the ride form (21 Dec 2026, client): what is booked, its add-ons, the sums ----------
+   RQ holds the counters: m = the buggies or bikes, a = the add-ons with a counter, s = the desert safari packages. rPick = the
+   Private Pickup, rSaf = the Desert Safari switch (off: its packages are out of the booking). Two amounts, kept apart as on the
+   safari form: what is booked (main) and the add-ons (add); the grand total is their sum. A booking needs one buggy or bike. */
+const rW = (n, one, many) => n + ' ' + (n === 1 ? one : many);
+const RSAF = RD && RD.safari ? RDS.safaris.map(bySlug).filter(Boolean).map((t) => { const car = t.unit === 'per car' || /private 4x4|per car/i.test((((A.FORMS[t.slug] || {}).l || [])[0] || [''])[0]); return { t, car, v: car ? t.price : A.pAdult(t), max: car ? 5 : 20 }; }) : [];
+const RQ = RD ? { m: RD.main.map(() => 0), a: RD.add.map(() => 0), s: RSAF.map(() => 0) } : null; let rPick = false, rSaf = false;
+const rdList = (k) => (k === 'm' ? RD.main : k === 'a' ? RD.add : RSAF);
+const rdName = (o) => o.n + (o.note && /zone/i.test(o.note) && !/zone/i.test(o.n) ? ' (' + o.note.replace(/^.*·\s*/, '') + ')' : '');   // "Quad Bike (Inside Zone)" in the words of the booking
+function rdSum() { const m = [], x = [], sf = [], sum = (l) => l.reduce((n, r) => n + r[1], 0);
+  RD.main.forEach((o, i) => { if (RQ.m[i]) m.push([RQ.m[i] + ' × ' + o.n, RQ.m[i] * o.v]); });
+  RD.add.forEach((o, i) => { if (RQ.a[i]) x.push([RQ.a[i] + ' × ' + rdName(o), RQ.a[i] * o.v]); });
+  if (rSaf) RSAF.forEach((p, i) => { if (RQ.s[i]) sf.push([p.t.name + ', ' + (p.car ? rW(RQ.s[i], 'car', 'cars') : rW(RQ.s[i], 'guest', 'guests')), RQ.s[i] * p.v]); });
+  const pk = rPick && RD.pickup ? [['Private Pickup', RD.pickup]] : [], all = x.concat(pk, sf);
+  return { m, x, pk, sf, all, main: sum(m), add: sum(all) }; }
+function rdCalc() { const k = rdSum(), names = (l) => l.map((r) => r[0]).join(', ');
+  return { amount: k.main + k.add, text: k.m.concat(k.all).map((r) => r[0]).join(' + ') || 'Nothing chosen yet', time: TIMES.length ? TIMES[TI] : '', noGuests: true, hold: !k.main, label: k.add ? 'Grand total' : '', parts: k.add ? RD.label + ' ' + A.AEDS(k.main) + ' + add-ons ' + A.AEDS(k.add) : '',
+    rows: [k.m.length ? [RD.label, names(k.m)] : null, k.x.length ? ['Add-ons', names(k.x)] : null, k.pk.length ? ['Private Pickup', 'Yes'] : null, k.sf.length ? ['Desert Safari', names(k.sf)] : null],
+    sum: k.add ? [[RD.label, k.main], ['Add-ons', k.add]] : [], pickup: !!(k.pk.length || k.sf.length), bar: k.m.length ? names(k.m.concat(k.all)) : 'Choose your ' + RD.per }; }
+function rdWa(S, d) { const k = rdSum(), line = (r) => r[0] + ' = ' + A.AEDS(r[1]);
+  return waLink('Hi, I would like to book the ' + NAME + '\nDate: ' + WD[d.getDay()] + ', ' + d.getDate() + ' ' + MO[d.getMonth()] + (TIMES.length ? '\nTime: ' + TIMES[TI] : '') + (k.m.length ? '\n' + k.m.map(line).join('\n') : '') + (k.all.length ? '\nAdd-ons: ' + k.all.map(line).join(', ') + '\nGrand total: ' + A.AEDS(k.main + k.add) : k.main ? '\nTotal: ' + A.AEDS(k.main) : '')); }
 // the place for the map: the product's own, else its name without the word "Tickets" (Google finds the venues by their names)
 // 15 Dec 2026: a yacht whose departure point is not known (no place in its settings) shows no map and no "Google Maps" tab
 const MAP = CT || (YA && !((TK.map || {}).q || (TK.map || {}).name)) ? null : TKT ? TK.map || { q: T.name.replace(/\s+tickets?\b/ig, '').replace(/\s+/g, ' ').trim() + ', ' + T.place, name: T.name.replace(/\s+tickets?\b/ig, '').trim(), addr: T.place } : null;
@@ -354,6 +397,13 @@ if (!RICH) {
     ['calendar-check', 'Booking', 'Confirmed on WhatsApp'], ['compass', 'Kind', A.CATN[T.cat] || 'Tour'], ['star', 'Rated on our site', T.rating + ' out of 5'], ['message-circle', 'Help', 'WhatsApp, 24/7']].filter(Boolean).slice(0, 6);   // six boxes: two full rows on a phone and on a wide screen
   HIGHLIGHTS = []; INCLUDED = PG.inc || []; EXCLUDED = PG.exc || []; ADDONS = []; KNOW = []; GUIDE = [];
   QA = A.FAQS;                                       // the four questions of the home page: they hold for every booking
+  if (RD) {                                          // the ride form (21 Dec 2026): the three facts the client marked; the pickup and the safari evening are add-ons now
+    FACTS = [['map-pin', 'Place', T.place], ['car', 'Pickup', RD.pickup ? 'Optional, ' + money(RD.pickup) : 'Not included'], ['banknote', 'Price', 'Per ' + RD.per], ['calendar-check', 'Booking', 'Confirmed on WhatsApp'], ['compass', 'Kind', esc(RD.kind)], ['star', 'Rated on our site', T.rating + ' out of 5']];
+    INCLUDED = (PG.inc || []).filter((x) => RD.keep.test(x)); EXCLUDED = (RD.out || []).concat(PG.exc || []);
+    QA = [['How is the price counted?', 'Per ' + RD.per + ', not per person. Choose how many you need of each one: its price stands beside it, and the form adds them up.'],
+      RD.pickup ? ['Is hotel pickup included?', 'No, it is optional. You can add the Private Pickup for ' + A.AEDS(RD.pickup) + ' when you book.'] : null,
+      RD.safari ? ['Can I add a desert safari?', 'Yes. Switch on Desert Safari in the booking form and choose a package. Its price goes into your total only when you choose one.'] : null].filter(Boolean).concat(A.FAQS);
+    RD.main.forEach((o) => { if (o.img && !GALLERY.some((g) => g[0] === o.img)) GALLERY.push([o.img, o.n.replace(/ · .*$/, '')]); }); }
   if (TKT) {                                         // the tickets form (4 Dec 2026): the four facts the client marked, and the six parts of the page
     FACTS = [['zap', 'Booking', 'Instant Confirmation'], ['map-pin', 'Place', T.place], ['banknote', 'Price', 'Per person'], ['globe', 'Language', 'English'], ['smartphone', 'Ticket', 'Mobile Voucher with QR Code'], ['ban', 'Cancellation', 'Non-refundable']];
     // the cruise (11 Dec 2026, client): the boarding time where the voucher stood, and the free cancellation, in his own words
@@ -370,8 +420,8 @@ if (!RICH) {
           TK.noTr ? [] : [['Is hotel transfer included?', 'It is not in the price. You can add a Private Transfer when you book, and its price goes into your grand total.']],
           cancel.length ? [['Can I cancel my booking?', cancel.slice(0, 2).join('. ') + '.']] : [], TK.qa || []); }
     if (CT) { FACTS = ctFacts(); INCLUDED = ctT().inc; EXCLUDED = ctT().exc; KNOW = [['info', 'x', ['x']]]; HL = [];   // the parts are drawn by ctPage below, for the chosen tour
-      QA = [['Is the price per person or per vehicle?', 'Per vehicle. One price for your whole group, whether you are two guests or the vehicle is full.'],
-        ['How many guests can join?', CY.veh.map((v) => 'The ' + esc(v.n) + ' takes up to ' + v.max + ' guests').join('. ') + '. Adults and children count together. For a larger group send us a message on WhatsApp.']].concat(TK.qa || []); }
+      QA = [['Is the price per person or per vehicle?', SHR ? 'That is your choice. Shared Tour: ' + A.AEDS(SHR.a) + ' per adult and ' + A.AEDS(SHR.c) + ' per child. Private Tour: one price for the vehicle, whether you are two guests or the vehicle is full. Only the one you choose is counted.' : 'Per vehicle. One price for your whole group, whether you are two guests or the vehicle is full.'],
+        ['How many guests can join?', (SHR ? 'On the Shared Tour every guest books a seat. On the Private Tour: ' : '') + CY.veh.map((v) => 'The ' + esc(v.n) + ' takes up to ' + v.max + ' guests').join('. ') + '. Adults and children count together. For a larger group send us a message on WhatsApp.']].concat(TK.qa || []); }
     if (CRU) { const cancel = TK.cancel || 'Free cancellation up to 24 hours before the booking', anyTr = !!SH || !TK.noTr;
       KNOW = [['clock', 'Boarding', (BOARD ? ['Boarding time: ' + BOARD] : []).concat(TK.board || [])], ['calendar-check', 'Cancellation', [cancel, 'Tell us on WhatsApp and we cancel or move the booking']], TK.deck ? ['sailboat', 'On board', TK.deck] : null].filter((k) => k && k[2].length);
       QA = (BOARD ? [['What time is boarding?', 'Boarding is at ' + BOARD + '. You choose the date when you book; there is no time slot to pick.']] : []).concat([['Can I cancel my booking?', 'Yes. ' + cancel + '.']],
@@ -413,7 +463,7 @@ $('#tName').textContent = NAME; $('#crumbName').textContent = NAME; document.tit
 $('#crumbCat').textContent = KIND[0]; $('#crumbCat').href = A.catPage(T.cat); $('#rowUnit').textContent = 'from, ' + T.unit;
 $('#tLabels').innerHTML = T.labels.map((k) => '<span class="lab lab--' + k + '">' + ICO(LABELS[k][1]) + LABELS[k][0] + '</span>').join('') + (T.save ? '<span class="lab lab--save">' + ICO('badge-percent') + 'Save ' + T.save + '%</span>' : '') + '<span class="lab lab--place">' + ICO('map-pin') + esc(CT ? CY.locs.map((l) => l.n).join(' and ') : T.place) + '</span>';
 $('#tFacts').innerHTML = FACTS.map(([ic, s, b]) => '<li class="tfact"><i class="ic">' + ICO(ic) + '</i><span><small>' + s + '</small><b>' + b + '</b></span></li>').join('');
-const FROM = CT ? Math.min.apply(null, CY.tours[0].p.filter((x) => x != null)) : YA ? Y.rate : PS ? Math.min.apply(null, TK.types.map((o) => o[1])) : T.price;   // a yacht: its hourly price   // saved product settings: "from" = the cheapest ticket option
+const FROM = RD ? Math.min.apply(null, RD.main.map((o) => o.v)) : CT ? (SHR ? Math.min(SHR.a, SHR.c) : Math.min.apply(null, CY.tours[0].p.filter((x) => x != null))) : YA ? Y.rate : PS ? Math.min.apply(null, TK.types.map((o) => o[1])) : T.price;   // a yacht: its hourly price   // saved product settings: "from" = the cheapest ticket option
 $('#rowPrice').innerHTML = money(FROM); $('#rowOld').innerHTML = T.old && !PS ? money(T.old) : '';
 $('#buySave').innerHTML = T.save ? '<span class="lab lab--save">' + ICO('badge-percent') + 'Save ' + T.save + '%</span>' : '';
 $('#tHl').innerHTML = HIGHLIGHTS.map((x) => '<li>' + ICO('circle-check') + '<span>' + esc(x) + '</span></li>').join(''); $('#tHl').hidden = !HIGHLIGHTS.length;
@@ -432,7 +482,8 @@ if (!HASPK) { buyPkgs.hidden = true; $('#buyTitle').textContent = { safari: 'Boo
   $('#kidsAge').hidden = true; $('#buyIncBox').hidden = !CINC.length; $('#buyIncBox').classList.add('binc--one'); $('#buyIncLabel').textContent = PG.k === 'h' ? 'Highlights' : 'What\'s included';
   $('#buyNote').textContent = CRU ? 'No payment now · free cancellation up to 24 hours before' : 'No payment now · confirmation on WhatsApp' + (T.pickup ? ' · pickup included' : '');
   // "pay on arrival" is the company's line for its safaris, cruises and tours with a driver; tickets and visas only say "Book now"
-  if (T.cat === 'tickets' || T.cat === 'visa') $('#buyGo').textContent = 'Book now'; }
+  if (T.cat === 'tickets' || T.cat === 'visa') $('#buyGo').textContent = 'Book now';
+  if (RD) { $('#buyTitle').textContent = RD.title; $('#buyNote').textContent = 'No payment now · confirmation on WhatsApp' + (RD.pickup ? ' · pickup optional' : ''); } }
 if (FM && FM.none) {                                                                  // no booking form on the live page: ask on WhatsApp
   ['buyGuests', 'buyTotalRow', 'buyGo'].forEach((id) => { $('#' + id).hidden = true; }); $('.bdate', buy).hidden = true;
   $('#buyAsk').hidden = false; $('#buyAsk').innerHTML = '<b>From ' + money(T.price) + ' ' + esc(T.unit) + '</b><span>This one is arranged by message. Tell us your dates and we answer with the details and the price.</span>';
@@ -441,8 +492,8 @@ if (FM && FM.none) {                                                            
   $('#buyGuests').hidden = !GUESTS && !YA && !CT;
   if (GUESTS) { const hc = iChild > -1 ? hint(FL[iChild][0]) : ''; $('#kidsAge').hidden = !hc; $('#kidsAge').textContent = hc.replace(/ ?years/, ''); }
   if (TIMES.length) { $('#buyTimes').hidden = TKT && TIMES.length > 1;   // on a ticket page the time slots stand in the calendar
-     $('#buyTimesLabel').textContent = TIMES.length > 1 ? 'Choose a time' : YA ? 'Departure time' : T.cat === 'safari' ? 'Pickup time' : 'Time'; }
-  A.setCalc(THIS, (S) => { if (YA) return yaCalc(S); if (CT) return ctCalc(S); const parts = []; let sum = 0;
+     $('#buyTimesLabel').textContent = TIMES.length > 1 ? 'Choose a time' : YA ? 'Departure time' : T.cat === 'safari' && !RD ? 'Pickup time' : 'Time'; }
+  A.setCalc(THIS, (S) => { if (YA) return yaCalc(S); if (CT) return ctCalc(S); if (RD) return rdCalc(); const parts = []; let sum = 0;
     if (GUESTS) { sum += S.adults * PA() + S.children * PC(); if (S.adults) parts.push(S.adults + (S.adults === 1 ? ' adult' : ' adults')); if (S.children) parts.push(S.children + (S.children === 1 ? ' child' : ' children')); }
     OTHER.forEach((i) => { if (LQ[i]) { sum += LQ[i] * FL[i][1]; parts.push(LQ[i] + ' × ' + short(FL[i][0])); } });
     FX.forEach((x, i) => { if (XQ[i]) { sum += XQ[i] * x[1]; parts.push(XQ[i] + ' × ' + x[0]); } });
@@ -487,6 +538,38 @@ document.addEventListener('click', (e) => { const b = e.target.closest('[data-xa
   if (b.closest('#addons')) toast(v ? v + ' × ' + ADDX[i].n + ' in your booking: ' + AED(A.total()) + ' total.' : ADDX[i].n + ' removed from your booking.');
   const f = $('[data-xa="' + i + '"][data-by="' + b.dataset.by + '"]', b.closest('.bxs')); if (f && !f.disabled) f.focus({ preventScroll: true }); });
 $('#buyAddon').addEventListener('change', (e) => { xOn = e.target.checked; if (!xOn) XA.fill(0); A.set({}); });
+/* ---------- the ride form (21 Dec 2026, client): the rows with their counters, the Private Pickup, the Desert Safari ----------
+   A row: the picture (a drawn tile until the company sends one), the name, the price for one and what it is for, the counter.
+   The rows are drawn again at every change, so the prices follow the currency; the tapped button keeps the focus. */
+const rqRow = (key, i, o, q, small) => { const sub = 'per ' + (o.seats ? 'buggy' : 'bike') + (o.seats ? ' · ' + rW(o.seats, 'seat', 'seats') : '') + (o.note ? ' · ' + o.note : ''), id = key + ':' + i;
+  return '<div class="rq' + (small ? ' rq--s' : '') + (q ? ' is-on' : '') + '"><span class="rq__ph">' + (o.img ? '<img src="' + P(o.img) + '" alt="' + esc(o.alt || '') + '" width="400" height="300">' : ICO('image')) + '</span><span class="rq__b"><b>' + esc(o.n) + '</b><span class="rq__f"><small><em>' + AED(o.v) + '</em>' + esc(sub) + '</small>'
+    + '<span class="ctl"><button type="button" data-rq="' + id + '" data-by="-1" aria-label="Fewer: ' + esc(o.n) + '"' + (q ? '' : ' disabled') + '>' + ICO('minus') + '</button><b aria-live="polite">' + q + '</b><button type="button" class="plus" data-rq="' + id + '" data-by="1" aria-label="More: ' + esc(o.n) + '"' + (q >= o.max ? ' disabled' : '') + '>' + ICO('plus') + '</button></span></span></span></div>'; };
+const rqSaf = (p, i) => { const q = RQ.s[i], n = p.t.name, id = 's:' + i, what = p.car ? 'cars' : 'guests';
+  return '<div class="rq rq--n' + (q ? ' is-on' : '') + '"><span class="rq__b"><b>' + esc(n) + '</b><span class="rq__f"><small><em>' + AED(p.v) + '</em>' + (p.car ? 'per car, up to ' + A.CAR + ' guests' : 'per person') + '</small>'
+    + '<span class="ctl"><button type="button" data-rq="' + id + '" data-by="-1" aria-label="Fewer ' + what + ': ' + esc(n) + '"' + (q ? '' : ' disabled') + '>' + ICO('minus') + '</button><b aria-live="polite">' + q + '</b><button type="button" class="plus" data-rq="' + id + '" data-by="1" aria-label="More ' + what + ': ' + esc(n) + '"' + (q >= p.max ? ' disabled' : '') + '>' + ICO('plus') + '</button></span></span></span></div>'; };
+function rdDraw() { const k = rdSum(), other = A.cur !== 'AED', names = (l) => l.map((r) => r[0]).join(', ');
+  $('#rideL').textContent = RD.label; $('#rideN').textContent = 'price per ' + RD.per;
+  $('#rideMain').innerHTML = RD.main.map((o, i) => rqRow('m', i, o, RQ.m[i], false)).join('');
+  $('#rideAdds').innerHTML = RD.add.map((o, i) => rqRow('a', i, o, RQ.a[i], true)).join(''); $('#rideAdds').hidden = !RD.add.length;
+  $('#ridePickSwitch').hidden = !RD.pickup; $('#ridePickOn').checked = rPick; $('#ridePickSub').innerHTML = rPick ? '<em>In your booking · ' + AED(RD.pickup) + '</em>' : 'Optional · ' + AED(RD.pickup || 0);
+  $('#rideSafSwitch').hidden = !RSAF.length; $('#rideSafOn').checked = rSaf; $('#rideSafSwitch').classList.toggle('is-open', rSaf); $('#rideSafs').hidden = !rSaf || !RSAF.length;
+  $('#rideSafSub').innerHTML = k.sf.length ? '<em>' + esc(names(k.sf)) + '</em>' : RSAF.length ? 'Optional · ' + RSAF.length + ' packages, from ' + AED(Math.min.apply(null, RSAF.map((p) => p.v))) : '';
+  $('#rideSafs').innerHTML = rSaf ? RSAF.map(rqSaf).join('') : '';
+  // first the price of what is booked alone; the box with the add-ons and the grand total comes once an add-on is chosen
+  $('#buyTotalLabel').textContent = k.m.length ? k.m.map((r) => r[0]).join(' + ') + (other ? ' · you pay ' + A.AEDS(k.main) : '') : 'Choose your ' + RD.per;
+  $('#buyTotal').textContent = AED(k.main); $('#buyGo').disabled = !k.main;
+  $('#buyGrand').hidden = !k.add; if (k.add) { $('#gTourL').textContent = RD.label; $('#gTour').textContent = AED(k.main); $('#gAddL').textContent = 'Add-ons'; $('#gAdd').textContent = AED(k.add); $('#gAddList').textContent = names(k.all); $('#gTotal').textContent = AED(k.main + k.add);
+    $('#gNote').hidden = !other; $('#gNote').textContent = other ? 'You pay ' + A.AEDS(k.main + k.add) + ' in UAE Dirham' : ''; }
+  $('#buyTimesLabel').textContent = rPick ? 'Pickup time' : 'Time'; }
+if (RD) {
+  $('#buyRide').hidden = false; $('#buyRideAdd').hidden = !(RD.add.length || RD.pickup || RSAF.length);
+  $('#ridePickOn').addEventListener('change', (e) => { rPick = e.target.checked; A.set({}); });
+  $('#rideSafOn').addEventListener('change', (e) => { rSaf = e.target.checked; if (!rSaf) RQ.s.fill(0); A.set({}); });
+  buy.addEventListener('click', (e) => { const b = e.target.closest('[data-rq]'); if (!b) return; const p = b.dataset.rq.split(':'), i = +p[1], v = RQ[p[0]][i] + (+b.dataset.by); if (v < 0 || v > rdList(p[0])[i].max) return;
+    RQ[p[0]][i] = v; A.set({}); const same = $('[data-rq="' + b.dataset.rq + '"][data-by="' + b.dataset.by + '"]', buy), f = same && !same.disabled ? same : $('[data-rq="' + b.dataset.rq + '"]:not(:disabled)', buy); if (f) f.focus({ preventScroll: true }); });
+  // "Book now" above the card and in the bar: without a buggy the engine leads back to the card, and the page says why
+  document.addEventListener('click', (e) => { if (e.target.closest('[data-book]') && !e.target.closest('.sticky__info') && !rdSum().main) toast('Choose your ' + RD.per + ' first: tap the plus beside it.'); }, true);
+}
 /* ---------- tickets: the calendar with its time slots, the ticket type, the private transfer (4 Dec 2026, client) ----------
    The date box opens a calendar inside the card: the month (today and later, twelve months ahead), and under it the time slots of
    the product, the ones of its live form. "Done" closes it; the box then shows the day and the time. Today and Tomorrow stay. */
@@ -567,9 +650,13 @@ const ctTour = (i) => { const t = CY.tours[i], on = i === cT; return '<button ty
    A chosen vehicle of the list stays in view when the list is closed again. A row shows the price of the tour that is chosen; a
    vehicle that is not offered with that tour says so, and a tap on it takes the first tour it is offered with (the page says so). */
 const CVSHOW = CT ? Math.max(1, CY.show || 2) : 0; let cvAll = false;
-function ctCard() {
+function ctCard() { const sh = ctSh();
+  if (SHR) { const ps = CY.tours[cT].p.filter((x) => x != null), pv = Math.min.apply(null, ps);   // 21 Dec 2026: Shared Tour or Private Tour, each with what it costs
+    $('#ctModes').innerHTML = [['shared', 'Shared Tour', AED(SHR.a), SHR.c !== SHR.a ? 'per adult · child ' + AED(SHR.c) : 'per person'], ['private', 'Private Tour', AED(pv), ps.some((x) => x !== pv) ? 'from, per vehicle' : 'per vehicle']]
+      .map(([k, n, p, u]) => '<button type="button" class="pkg' + (k === cM ? ' is-on' : '') + '" role="radio" aria-checked="' + (k === cM) + '" data-cm="' + k + '"><small>' + n + '</small><b>' + p + '</b><span>' + u + '</span></button>').join(''); }
+  $('#ctModeG').hidden = !SHR; $('#ctLocG').hidden = CY.locs.length < 2; $('#ctVehG').hidden = sh; $('#ctTourG').hidden = sh || CY.tours.length < 2;   // a group without a choice is not shown
   $('#ctLocs').innerHTML = CY.locs.map((l, i) => '<button type="button" class="bloc__b' + (i === cL ? ' is-on' : '') + '" role="radio" aria-checked="' + (i === cL) + '" data-cl="' + i + '">' + ICO('map-pin') + '<b>' + esc(l.n) + '</b></button>').join('');
-  $('#ctVehs').innerHTML = CY.veh.slice(0, CVSHOW).map((v, i) => { const on = i === cV, none = !ctOf(cL, i).length, pic = FLEETPIC[v.pic]; return '<button type="button" class="bcarx' + (on ? ' is-on' : '') + '" role="radio" aria-checked="' + on + '" data-cv="' + i + '"' + (none ? ' disabled' : '') + '><span class="bcarx__ph">' + (pic ? '<img src="' + P(pic) + '" alt="" width="144" height="108">' : ICO('car')) + '</span><b>' + esc(v.n) + '</b><small>Max ' + v.max + ' guests</small></button>'; }).join('');
+  $('#ctVehs').innerHTML = CY.veh.slice(0, CVSHOW).map((v, i) => { const on = i === cV, none = !ctOf(cL, i).length, pic = FLEETPIC[v.pic]; return '<button type="button" class="bcarx' + (on ? ' is-on' : '') + '" role="radio" aria-checked="' + on + '" data-cv="' + i + '"' + (none ? ' disabled' : '') + '><span class="bcarx__ph">' + (pic ? '<img src="' + P(pic) + '" alt="" width="144" height="108">' : ICO('car')) + '</span><b>' + esc(v.n) + '</b><small>' + (CY.tours.length === 1 && CY.tours[0].p[i] != null ? '<em>' + AED(CY.tours[0].p[i]) + '</em>' : '') + 'Max ' + v.max + ' guests</small></button>'; }).join('');   // 21 Dec 2026: with one tour the card of the vehicle carries its price
   const rest = CY.veh.length - CVSHOW, pickd = cV >= CVSHOW;
   $('#ctVehList').innerHTML = CY.veh.map((v, i) => { if (i < CVSHOW) return ''; const on = i === cV, fit = ctOf(cL, i), none = !fit.length, same = fit.indexOf(cT) > -1, pic = FLEETPIC[v.pic];
     return '<button type="button" class="bveh bveh--cv' + (on ? ' is-on' : '') + '" role="radio" aria-checked="' + on + '" data-cv="' + i + '"' + (none ? ' disabled' : '') + (cvAll || on ? '' : ' hidden') + '><span class="bveh__ph">' + (pic ? '<img src="' + P(pic) + '" alt="" width="144" height="108" loading="lazy">' : ICO(v.max > 9 ? 'bus' : 'car')) + '</span><span class="bveh__t"><b>' + esc(v.n) + '</b><small>Max ' + v.max + ' guests · ' + (none ? 'not in ' + esc(ctL().n) : same ? '<em>' + AED(CY.tours[cT].p[i]) + '</em>' : 'not with this tour') + '</small></span><i class="bveh__k" aria-hidden="true">' + ICO('check') + '</i></button>'; }).join('');
@@ -578,10 +665,10 @@ function ctCard() {
   $('#ctTours').innerHTML = ctOf(cL, cV).map(ctTour).join(''); }
 // the parts of the page that belong to the chosen tour. Drawn when the choice changes; a part without content is left out, with its tab
 let ctKey = '';
-function ctPage() { const t = ctT(), l = ctL(), key = [cL, cV, cT, A.cur].join(); if (key === ctKey) return; ctKey = key;
+function ctPage() { const t = ctT(), l = ctL(), key = [cM, cL, cV, cT, A.cur].join(); if (key === ctKey) return; ctKey = key;
   const li = (ic) => (x) => '<li>' + ICO(ic) + '<span>' + esc(x) + '</span></li>', tag = (x) => (/photo/i.test(x) ? 'photo' : /drive/i.test(x) ? 'drive' : /option/i.test(x) ? 'opt' : 'visit');
   $('#tFacts').innerHTML = ctFacts().map(([ic, s, b]) => '<li class="tfact"><i class="ic">' + ICO(ic) + '</i><span><small>' + s + '</small><b>' + b + '</b></span></li>').join('');
-  $('#incEb').textContent = 'What\'s included'; $('#incH').innerHTML = esc(t.n) + ': <span class="soft">one price for the vehicle.</span>';
+  $('#incEb').textContent = 'What\'s included'; $('#incH').innerHTML = esc(t.n) + ': <span class="soft">' + (ctSh() ? 'a seat for each guest.' : 'one price for the vehicle.') + '</span>';
   $('#incYes').innerHTML = t.inc.map(li('check')).join(''); $('#incNo').innerHTML = t.exc.map(li('x')).join(''); $('#included').hidden = !t.inc.length; $('#incNoBox').hidden = !t.exc.length;
   // the route
   const n = t.route.length; $('#routeH').innerHTML = esc(t.n) + ', <span class="soft">' + (n > 1 ? n + ' stops, ' : '') + esc(t.dur.charAt(0).toLowerCase() + t.dur.slice(1)) + '.</span>';
@@ -606,14 +693,17 @@ if (CT) {
     const dy = m.getBoundingClientRect().top - y; if (!cvAll && Math.abs(dy) > 1) scrollBy({ top: dy, behavior: 'instant' });   // closing: the button does not run away from under the finger
     const f = cvAll ? $('#ctVehList [data-cv]:not([disabled])') : m; if (f) f.focus({ preventScroll: true }); });
   $('#buyCity').hidden = false; $('#buyTitle').textContent = 'Book your ' + NAME; $('#buySumBox').before($('#buyIncBox')); $('#buyCap').hidden = false;   // the inclusions are read after the choices, before the booking
-  document.addEventListener('click', (e) => { const b = e.target.closest('#buy [data-step]'); if (!b || +b.dataset.by < 0) return; if (ctG(A.S).g >= ctV().max) { e.stopPropagation(); e.preventDefault(); } }, true);   // a tap past the seats never reaches the engine
-  document.addEventListener('click', (e) => { const b = e.target.closest('[data-cl],[data-cv],[data-ct]'); if (!b || b.disabled) return; const d = b.dataset, was = ctG(A.S), tWas = cT, root = b.closest('#route, #compare, #buy'), y = b.getBoundingClientRect().top;
-    if (d.cl !== undefined) ctPick(+d.cl, cV, cT); else if (d.cv !== undefined) ctPick(cL, +d.cv, cT); else ctPick(cL, cV, +d.ct);
+  document.addEventListener('click', (e) => { const b = e.target.closest('#buy [data-step]'); if (!b || +b.dataset.by < 0) return; if (ctG(A.S).g >= ctMax()) { e.stopPropagation(); e.preventDefault(); } }, true);   // a tap past the seats never reaches the engine
+  document.addEventListener('click', (e) => { const b = e.target.closest('[data-cm],[data-cl],[data-cv],[data-ct]'); if (!b || b.disabled) return; const d = b.dataset, was = ctG(A.S), tWas = cT, vWas = cV, root = b.closest('#route, #compare, #buy'), y = b.getBoundingClientRect().top;
+    // Shared or Private: going private, the smallest vehicle that seats the guests already counted is taken
+    if (d.cm !== undefined) { if (!SHR || d.cm === cM) return; cM = d.cm; if (cM === 'private' && was.g > ctV().max) { const fit = CY.veh.map((v, i) => i).filter((i) => ctOf(cL, i).length && CY.veh[i].max >= was.g).sort((x, y2) => CY.veh[x].max - CY.veh[y2].max)[0]; if (fit !== undefined) ctPick(cL, fit, cT); } }
+    else if (d.cl !== undefined) ctPick(+d.cl, cV, cT); else if (d.cv !== undefined) ctPick(cL, +d.cv, cT); else ctPick(cL, cV, +d.ct);
     const k = ctG(A.S); A.set({ adults: k.a, children: k.c });
-    if (d.cv !== undefined && cT !== tWas) toast('The ' + ctV().n + ' is not offered with the ' + CY.tours[tWas].n + '. Your booking now shows the ' + ctT().n + ', ' + AED(ctP()) + (k.g < was.g ? ', for ' + ctWho(k) : '') + '.');
+    if (d.cm !== undefined && cM === 'private' && cV !== vWas) toast('Private Tour for ' + gWords(k.g) + ': the ' + ctV().n + ', ' + AED(ctP()) + '.');
+    else if (d.cv !== undefined && cT !== tWas) toast('The ' + ctV().n + ' is not offered with the ' + CY.tours[tWas].n + '. Your booking now shows the ' + ctT().n + ', ' + AED(ctP()) + (k.g < was.g ? ', for ' + ctWho(k) : '') + '.');
     else if (k.g < was.g) toast('The ' + ctV().n + ' takes up to ' + ctV().max + ' guests. Your booking is now ' + ctWho(k) + '.');
     else if (root && root.id !== 'buy') toast('In your booking: ' + ctT().n + ', ' + ctV().n + ', ' + AED(ctP()) + '.');
-    const f = $('[data-' + (d.cl !== undefined ? 'cl="' + cL : d.cv !== undefined ? 'cv="' + cV : 'ct="' + cT) + '"]', root || document); if (f) { f.focus({ preventScroll: true }); const dy = f.getBoundingClientRect().top - y; if (Math.abs(dy) > 1) scrollBy({ top: dy, behavior: 'instant' }); } });   // what was tapped stays where it is when the parts above it grow or shrink
+    const f = $('[data-' + (d.cm !== undefined ? 'cm="' + cM : d.cl !== undefined ? 'cl="' + cL : d.cv !== undefined ? 'cv="' + cV : 'ct="' + cT) + '"]', root || document); if (f) { f.focus({ preventScroll: true }); const dy = f.getBoundingClientRect().top - y; if (Math.abs(dy) > 1) scrollBy({ top: dy, behavior: 'instant' }); } });   // what was tapped stays where it is when the parts above it grow or shrink
 }
 const rowHTML = (kind, i, label, price, q, max) => '<div class="bline' + (q ? ' is-on' : '') + '"><span class="bline__t"><b>' + esc(short(label)) + '</b><small>' + (price ? AED(price) : 'Free') + (hint(label) ? ' · ' + esc(hint(label)) : '') + '</small></span><span class="ctl"><button type="button" data-' + kind + '="' + i + '" data-by="-1" aria-label="Fewer: ' + esc(short(label)) + '"' + (q ? '' : ' disabled') + '>' + ICO('minus') + '</button><b>' + q + '</b><button type="button" class="plus" data-' + kind + '="' + i + '" data-by="1" aria-label="More: ' + esc(short(label)) + '"' + (q >= max ? ' disabled' : '') + '>' + ICO('plus') + '</button></span></div>';
 A.onRender((S, t) => { const pk = pkgOf(t.slug); if (HASPK ? !pk : t.slug !== THIS) return;       // the reserve panel may hold another tour for a moment
@@ -673,15 +763,18 @@ A.onRender((S, t) => { const pk = pkgOf(t.slug); if (HASPK ? !pk : t.slug !== TH
     $('[data-step="adults"][data-by="1"]', buy).disabled = full || k.a >= Y.maxA; $('[data-step="children"][data-by="1"]', buy).disabled = full || k.c >= Y.maxC;
     $('#buyCap').innerHTML = ICO('users') + '<span><b>' + (full ? 'This yacht is full at ' + gWords(Y.max) + '.' : 'Up to ' + gWords(Y.max) + ' on this yacht.') + '</b> The price is per hour, not per person.</span>';
     $('#buyTotalLabel').textContent = (o[5] || o[4] === 1 ? o[0] : o[0] + ' × ' + AED(Y.rate)) + (A.cur === 'AED' ? '' : ' · you pay ' + A.AEDS(o[1])); }
-  if (CT) { const k = ctG(S), m = ctV().max, full = k.g >= m;                            // the city tour: the choices, the guests within the seats, one price
+  if (CT) { const sh = ctSh(), k = ctG(S), m = ctMax(), full = k.g >= m;                 // the city tour: the choices, the guests within the seats, one price
     if (k.a !== S.adults || k.c !== S.children) Promise.resolve().then(() => A.set({ adults: k.a, children: k.c }));
     ctCard(); ctPage(); $('#buyDateLabel').textContent = TIMES.length > 1 ? 'Date and time' : 'Date'; $('#buyTimes').hidden = TIMES.length !== 1;
-    $('#buyAdults').textContent = k.a; $('#buyChildren').textContent = k.c; $('#adultNote').hidden = false; $('#adultNote').textContent = 'max ' + m; $('#kidsAge').hidden = m < 2; $('#kidsAge').textContent = 'max ' + (m - 1);
+    // Shared Tour: the two boxes carry the price of an adult and of a child. Private Tour: the seats of the vehicle
+    $('#buyAdults').textContent = k.a; $('#buyChildren').textContent = k.c; $('#adultNote').hidden = false; $('#adultNote').textContent = sh ? AED(SHR.a) : 'max ' + m; $('#kidsAge').hidden = !sh && m < 2; $('#kidsAge').textContent = sh ? AED(SHR.c) : 'max ' + (m - 1);
     $('[data-step="adults"][data-by="1"]', buy).disabled = full; $('[data-step="children"][data-by="1"]', buy).disabled = full;
-    const big = CY.veh.reduce((a, v) => Math.max(a, v.max), 0);
-    $('#buyCap').innerHTML = ICO('users') + '<span><b>' + (full ? 'The ' + esc(ctV().n) + ' is full at ' + gWords(m) + '.' : 'Up to ' + gWords(m) + ' in the ' + esc(ctV().n) + '.') + '</b> ' + (full && m < big ? 'Choose a larger vehicle for more guests.' : 'Adults and children count together.') + '</span>';
-    $('#buyTotalLabel').textContent = ctT().n + ' · ' + ctV().n + (A.cur === 'AED' ? '' : ' · you pay ' + A.AEDS(ctP())); }
-  $('#buyWa').href = CT ? ctWa(S, d) : FM && FM.none ? waLink('Hi, I would like to ask about ' + NAME) : YA ? yaWa(S, d) : FM ? (function () { const parts = []; if (GUESTS) parts.push(A.gWord()); OTHER.forEach((i) => { if (LQ[i]) parts.push(LQ[i] + ' x ' + short(FL[i][0])); }); FX.forEach((x, i) => { if (XQ[i]) parts.push(XQ[i] + ' x ' + x[0]); }); return waLink('Hi, I would like to book the ' + NAME + '\nDate: ' + WD[d.getDay()] + ', ' + d.getDate() + ' ' + MO[d.getMonth()] + (TIMES.length ? '\nTime: ' + TIMES[TI] : BOARD ? '\nBoarding: ' + BOARD : '') + (MANY ? (CRU ? '\nPackage: ' : '\nTicket type: ') + typeOf()[0] : '') + '\n' + parts.join('\n') + (trOf() ? '\nPrivate transfer: ' + trOf()[0] + ' (' + A.AEDS(trOf()[1]) + ')\nGrand total: ' + A.AEDS(A.total()) : shOf(S) ? '\nShared transfer: ' + (shOf(S).pp ? gWords(shOf(S).g) + ' x ' + A.AEDS(shOf(S).p) + ' = ' : '') + A.AEDS(shOf(S).amount) + '\nGrand total: ' + A.AEDS(A.total()) : '')); })()
+    const big = CY.veh.reduce((a, v) => Math.max(a, v.max), 0), age = iChild > -1 ? hint(FL[iChild][0]) : '';
+    $('#buyCap').innerHTML = ICO('users') + '<span>' + (sh ? '<b>A seat for each guest in a shared vehicle.</b> ' + (age ? 'Children: ' + esc(age) + '.' : 'The price is per person.')
+      : '<b>' + (full ? 'The ' + esc(ctV().n) + ' is full at ' + gWords(m) + '.' : 'Up to ' + gWords(m) + ' in the ' + esc(ctV().n) + '.') + '</b> ' + (full && m < big ? 'Choose a larger vehicle for more guests.' : 'Adults and children count together.')) + '</span>';
+    $('#buyTotalLabel').textContent = (sh ? 'Shared Tour · ' + ctKids(k) : SHR ? 'Private Tour · ' + ctV().n : ctT().n + ' · ' + ctV().n) + (A.cur === 'AED' ? '' : ' · you pay ' + A.AEDS(ctSum(k))); }
+  if (RD) rdDraw();
+  $('#buyWa').href = RD ? rdWa(S, d) : CT ? ctWa(S, d) : FM && FM.none ? waLink('Hi, I would like to ask about ' + NAME) : YA ? yaWa(S, d) : FM ? (function () { const parts = []; if (GUESTS) parts.push(A.gWord()); OTHER.forEach((i) => { if (LQ[i]) parts.push(LQ[i] + ' x ' + short(FL[i][0])); }); FX.forEach((x, i) => { if (XQ[i]) parts.push(XQ[i] + ' x ' + x[0]); }); return waLink('Hi, I would like to book the ' + NAME + '\nDate: ' + WD[d.getDay()] + ', ' + d.getDate() + ' ' + MO[d.getMonth()] + (TIMES.length ? '\nTime: ' + TIMES[TI] : BOARD ? '\nBoarding: ' + BOARD : '') + (MANY ? (CRU ? '\nPackage: ' : '\nTicket type: ') + typeOf()[0] : '') + '\n' + parts.join('\n') + (trOf() ? '\nPrivate transfer: ' + trOf()[0] + ' (' + A.AEDS(trOf()[1]) + ')\nGrand total: ' + A.AEDS(A.total()) : shOf(S) ? '\nShared transfer: ' + (shOf(S).pp ? gWords(shOf(S).g) + ' x ' + A.AEDS(shOf(S).p) + ' = ' : '') + A.AEDS(shOf(S).amount) + '\nGrand total: ' + A.AEDS(A.total()) : '')); })()
     : waLink('Hi, I would like to book the ' + (own ? NAME : t.name) + '\nDate: ' + WD[d.getDay()] + ', ' + d.getDate() + ' ' + MO[d.getMonth()] + '\nGuests: ' + (k ? k.who : A.gWord()) + (k && k.add ? '\nTour price: ' + A.AEDS(k.tour) + '\nAdd-ons: ' + k.xs.join(', ') + ' = ' + A.AEDS(k.add) + '\nGrand total: ' + A.AEDS(k.amount) : k ? '\nTour price: ' + A.AEDS(k.amount) : '')); });
 buyPkgs.addEventListener('click', (e) => { const b = e.target.closest('[data-pkg]'); if (!b) return; sel = b.dataset.pkg; A.pick(sel); const f = $('[data-pkg="' + sel + '"]', buyPkgs); if (f) f.focus({ preventScroll: true }); });
 buy.addEventListener('click', (e) => { const b = e.target.closest('[data-tday]'); if (b) A.set({ date: A.addDays(+b.dataset.tday) }); });

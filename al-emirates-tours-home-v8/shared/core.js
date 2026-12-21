@@ -28,13 +28,15 @@ const FORMS = window.AET_FORMS || {};
 const lineOf = (t, re) => ((FORMS[t.slug] || {}).l || []).filter((x) => re.test(x[0]))[0];
 const pAdult = (t) => { const l = lineOf(t, /^adult/i); return l ? l[1] : t.price; };
 const pChild = (t) => { const l = lineOf(t, /^child/i); return l ? l[1] : pAdult(t); };
-const PICKUP = (t) => t.cat === 'safari' || !!(PGS[t.slug] || {}).pu || ((PGS[t.slug] || {}).inc || []).some((x) => /pick.?up|hotel transfer/i.test(x) && !/optional|if included/i.test(x));
+const RIDES8 = (window.AET_RIDES || {}).products || {}, RIDE8 = {};   // 21 Dec 2026: counted per buggy / per bike, the pickup is an add-on
+Object.keys(RIDES8).forEach((k) => { if (!window.AET_ONLY || window.AET_ONLY.indexOf(k) > -1) RIDE8[k] = 'per ' + RIDES8[k].per; });
+const PICKUP = (t) => !RIDE8[t.slug] && (t.cat === 'safari' || !!(PGS[t.slug] || {}).pu || ((PGS[t.slug] || {}).inc || []).some((x) => /pick.?up|hotel transfer/i.test(x) && !/optional|if included/i.test(x)));
 const PLACE = (t) => /abu dhabi|qasr al watan|al qana|yas |ferrari|warner|seaworld/i.test(t.name) ? 'Abu Dhabi' : /ras al khaimah|jebel jais/i.test(t.name) ? 'Ras Al Khaimah' : /sharjah/i.test(t.name) ? 'Sharjah' : /musandam/i.test(t.name) ? 'Musandam' : 'Dubai';
 TOURS.forEach((t) => { t.place = PLACE(t); t.labels = TOUR_LABELS[t.slug] || []; t.pickup = PICKUP(t); });
 const CATICO = { safari: 'sun', cruise: 'sailboat', tickets: 'ticket', private: 'car', visa: 'globe' };
 // units checked on the client's own booking form (28 Nov 2026): "Private 4x4 Vehicle (Max 6 Adults per car) AED 699.00"
-const UNIT8 = { 'private-desert-safari': 'per car' };
-TOURS.forEach((t) => { if (UNIT8[t.slug]) t.unit = UNIT8[t.slug]; });
+const UNIT8 = Object.assign({ 'private-desert-safari': 'per car' }, RIDE8);
+TOURS.forEach((t) => { if (UNIT8[t.slug]) t.unit = UNIT8[t.slug]; if (RIDE8[t.slug]) { t.price = Math.min.apply(null, RIDES8[t.slug].main.map((o) => o.v)); t.old = null; t.save = null; } });
 // the client's price for the private car (1 Dec 2026) and the number of guests one car takes
 const PRICE8 = { 'private-desert-safari': 650, 'private-city-tour-by-fortuner': 600 }, CAR = 6;
 TOURS.forEach((t) => { if (PRICE8[t.slug]) t.price = PRICE8[t.slug]; });
@@ -220,7 +222,8 @@ function booking() { const t = tour(), cu = custom();
     rows: cu && cu.rows ? cu.rows.filter(Boolean) : [['Guests', gSplit().replace(' · ', ', ')]].concat(t.unit === 'per car' ? [['Private cars', String(cars())]] : [], S.addon && t.cat === 'safari' ? [['Add-on', 'Quad bike, 30 min']] : []),
     sum: cu && cu.sum ? cu.sum : [], label: cu && cu.label ? cu.label : 'Total', amount: total(), cur: CUR, pay: cu && cu.pay === 'online' ? 'online' : 'arrival', pickup: S.pickup || '',
     needPickup: cu && cu.pickup != null ? !!cu.pickup : PICKUP(t) || t.cat === 'private' || (t.cat === 'cruise' && t.unit !== 'per hour'), back: location.href, at: Date.now() }; }
-function book() { if (!(total() > 0)) { const c = $('#buy'); if (c) c.scrollIntoView({ behavior: RM ? 'auto' : 'smooth' }); return; }   // nothing chosen yet: back to the card
+function book() { const ride = RIDE8[tour().slug] && !custom(); if (ride) { location.href = pageOf(tour()) + '#buy'; return; }   // a ride is chosen on its own page
+  if (!(total() > 0) || (custom() || {}).hold) { const c = $('#buy'); if (c) c.scrollIntoView({ behavior: RM ? 'auto' : 'smooth' }); return; }   // nothing chosen yet: back to the card
   const data = JSON.stringify(booking()); let kept = true; try { sessionStorage.setItem(BKEY, data); } catch (e) { kept = false; }
   location.href = 'checkout.html' + (kept ? '' : '#b=' + encodeURIComponent(data)); }
 

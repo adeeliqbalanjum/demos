@@ -468,3 +468,38 @@ body.lb-open .sticky{display:none}
 .bveh--cv .bveh__t b{overflow:visible;text-overflow:clip;white-space:normal;overflow-wrap:anywhere}
 .bveh--cv .bveh__t small{white-space:normal}
 .bveh:disabled{opacity:.45;cursor:default}
+
+/* ---------- 21 Dec 2026 (client): the ride form (buggies and quad bikes) and the Shared / Private switch of a city tour ----------
+   A ride is counted per buggy or per bike: each one is a row with its picture, its name, its price and a plus / minus counter.
+   The same row, smaller, lists the add-ons; a row without a picture lists the desert safari packages. */
+.bride{display:grid;gap:8px;min-width:0}.bride[hidden]{display:none}
+.rqs{display:grid;gap:7px;min-width:0}.rqs[hidden]{display:none}
+.rq{display:flex;align-items:center;gap:11px;min-width:0;padding:7px 10px 7px 7px;border:1px solid var(--line);border-radius:14px;background:#fff;transition:background .2s,border-color .2s,box-shadow .2s}
+.rq.is-on{background:var(--orange-s);border-color:var(--orange);box-shadow:inset 0 0 0 1px var(--orange)}
+.rq__ph{flex:none;display:grid;place-items:center;width:84px;height:63px;border-radius:10px;overflow:hidden;background:var(--orange-s);color:var(--orange)}
+.rq__ph img{width:100%;height:100%;object-fit:cover}.rq__ph .i{width:24px;height:24px}
+.rq.is-on .rq__ph{background:#fff}
+.rq__b{flex:1;min-width:0;display:grid;gap:5px}
+.rq__b>b{font-size:14.5px;line-height:1.2;color:var(--navy);overflow-wrap:anywhere}
+.rq__f{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.rq__f small{flex:1;min-width:0;font-family:Inter,system-ui,sans-serif;font-size:11.5px;line-height:1.3;color:var(--soft)}
+.rq__f small em{display:block;font-style:normal;font-size:14px;font-weight:700;line-height:1.25;color:#C24400;white-space:nowrap}
+.rq .ctl{gap:8px}.rq .ctl button{width:32px;height:32px}.rq .ctl b{min-width:18px;text-align:center;font-size:16px;line-height:1;color:var(--navy)}
+.rq--s .rq__ph{width:64px;height:48px}.rq--s .rq__b>b{font-size:13.5px}
+.rq--n{padding:9px 10px 9px 13px}.rq--n .rq__b>b{font-size:13.5px}
+#buyRideAdd .blabel--n{margin-bottom:-1px}
+#ctModes .pkg{padding:13px 6px 11px}
+.bcarx small em{display:block;font-style:normal;font-size:14px;font-weight:700;line-height:1.3;color:#C24400}
+/* narrow phones: a smaller picture and counter, so the price keeps its line; if it still cannot, the counter goes under it */
+.rq__f{flex-wrap:wrap;row-gap:6px}.rq__f small{flex:1 1 0;min-width:min-content}.rq .ctl{margin-left:auto}
+@media (max-width:400px){
+  .rq{gap:9px;padding:7px 8px 7px 7px}
+  .rq__ph{width:58px;height:44px}.rq--s .rq__ph{width:52px;height:39px}
+  .rq__b>b{font-size:13.5px}.rq--s .rq__b>b,.rq--n .rq__b>b{font-size:13px}
+  .rq__f small{font-size:11px}.rq__f small em{font-size:13.5px}
+  .rq .ctl{gap:6px}.rq .ctl button{width:30px;height:30px}.rq .ctl b{min-width:16px;font-size:15px}
+}
+@media (max-width:340px){
+  .rq{gap:8px}.rq__ph{width:46px;height:35px}.rq--s .rq__ph{width:44px;height:33px}
+  .rq__f small em{font-size:13px}.rq .ctl{gap:5px}.rq .ctl button{width:28px;height:28px}
+}
