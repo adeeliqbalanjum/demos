@@ -399,7 +399,7 @@ if (!RICH) {
   QA = A.FAQS;                                       // the four questions of the home page: they hold for every booking
   if (RD) {                                          // the ride form (21 Dec 2026): the three facts the client marked; the pickup and the safari evening are add-ons now
     FACTS = [['map-pin', 'Place', T.place], ['car', 'Pickup', RD.pickup ? 'Optional, ' + money(RD.pickup) : 'Not included'], ['banknote', 'Price', 'Per ' + RD.per], ['calendar-check', 'Booking', 'Confirmed on WhatsApp'], ['compass', 'Kind', esc(RD.kind)], ['star', 'Rated on our site', T.rating + ' out of 5']];
-    INCLUDED = (PG.inc || []).filter((x) => RD.keep.test(x)); EXCLUDED = (RD.out || []).concat(PG.exc || []);
+    INCLUDED = (PG.inc || []).filter((x) => RD.keep.test(x)); EXCLUDED = (RD.out || []).concat(PG.exc || []); KNOW = RD.know || [];   // 22 Dec 2026 (client): the safety cards, as on the Desert Safari page
     QA = [['How is the price counted?', 'Per ' + RD.per + ', not per person. Choose how many you need of each one: its price stands beside it, and the form adds them up.'],
       RD.pickup ? ['Is hotel pickup included?', 'No, it is optional. You can add the Private Pickup for ' + A.AEDS(RD.pickup) + ' when you book.'] : null,
       RD.safari ? ['Can I add a desert safari?', 'Yes. Switch on Desert Safari in the booking form and choose a package. Its price goes into your total only when you choose one.'] : null].filter(Boolean).concat(A.FAQS);
@@ -663,6 +663,16 @@ function ctCard() { const sh = ctSh();
   $('#ctVehList').hidden = rest < 1 || (!cvAll && !pickd); $('#ctVehN').textContent = rest > 0 ? CY.veh.length + ' vehicles' : '';
   const more = $('#ctVehMore'); more.hidden = rest < 1; more.textContent = cvAll ? 'Show fewer vehicles' : 'View more vehicles (' + (rest - (pickd ? 1 : 0)) + ')'; more.setAttribute('aria-expanded', String(cvAll));
   $('#ctTours').innerHTML = ctOf(cL, cV).map(ctTour).join(''); }
+// 22 Dec 2026 (client: "each tour displays its own relevant itinerary and video"): the film of the chosen tour, above its itinerary.
+// It is a field of the tour (a file or an address; its still is the same name with .jpg). Nothing is loaded before the film comes
+// into view; it plays without sound and in a loop, stops when it leaves the screen, and the button stops and starts it. With
+// "reduce motion" it waits for the button.
+let filmOff = RM, filmSeen = false;
+function filmSync() { const v = $('#routeVideo'), b = $('#routeVidBtn'), go = !!v.dataset.src && filmSeen && !filmOff; if (go) { const p = v.play(); if (p && p.catch) p.catch(() => {}); } else v.pause();
+  b.innerHTML = ICO(filmOff ? 'play' : 'pause'); b.setAttribute('aria-label', filmOff ? 'Play the film' : 'Pause the film'); }
+function ctFilm(t) { const v = $('#routeVideo'), src = t.video ? (/^(https?:)?\/\//.test(t.video) ? t.video : P(t.video)) : '';
+  if (v.dataset.src !== src) { v.pause(); v.dataset.src = src; if (src) { v.poster = src.replace(/\.(mp4|webm|mov)$/i, '.jpg'); v.src = src; } else { v.removeAttribute('src'); v.removeAttribute('poster'); } }
+  $('#routeVid').hidden = !src; $('#routeVidCap').textContent = t.n; filmSync(); }
 // the parts of the page that belong to the chosen tour. Drawn when the choice changes; a part without content is left out, with its tab
 let ctKey = '';
 function ctPage() { const t = ctT(), l = ctL(), key = [cM, cL, cV, cT, A.cur].join(); if (key === ctKey) return; ctKey = key;
@@ -674,9 +684,11 @@ function ctPage() { const t = ctT(), l = ctL(), key = [cM, cL, cV, cT, A.cur].jo
   const n = t.route.length; $('#routeH').innerHTML = esc(t.n) + ', <span class="soft">' + (n > 1 ? n + ' stops, ' : '') + esc(t.dur.charAt(0).toLowerCase() + t.dur.slice(1)) + '.</span>';
   $('#rtLocs').innerHTML = CY.locs.map((x, i) => '<button type="button" class="chip' + (i === cL ? ' is-on' : '') + '" aria-pressed="' + (i === cL) + '" data-cl="' + i + '">' + esc(x.n) + '</button>').join('');
   $('#rtTours').innerHTML = ctOf(cL, cV).map((i) => '<button type="button" class="chip' + (i === cT ? ' is-on' : '') + '" aria-pressed="' + (i === cT) + '" data-ct="' + i + '">' + esc(CY.tours[i].n) + '</button>').join('');
+  { const one = CY.locs.length < 2, oneT = ctOf(cL, cV).length < 2; $('#rtLocs').hidden = one; $('#rtTours').hidden = oneT; $('#rtLocs').parentNode.hidden = one && oneT; }   // 22 Dec 2026: no row of buttons where there is nothing to choose
   const end = (x, k) => (x ? '<li class="is-end"><i>' + ICO(k) + '</i><div><b>' + esc(x) + '</b></div></li>' : '');
   $('#routeList').innerHTML = end(t.start, 'car') + t.route.map((r, i) => '<li><i>' + (i + 1) + '</i><div><b>' + esc(r[0]) + '</b>' + (r[1] ? '<em class="rtag rtag--' + tag(r[1]) + '">' + esc(r[1]) + '</em>' : '') + (r[2] ? '<p>' + esc(r[2]) + '</p>' : '') + '</div></li>').join('') + end(t.end, 'house');
   $('#routeNote').textContent = t.note || ''; $('#routeNote').hidden = !t.note; $('#route').hidden = !n;
+  ctFilm(t);
   $('#planList').innerHTML = t.plan.map((r) => '<li><small>' + esc(r[0]) + '</small><div><b>' + esc(r[1]) + '</b><span>' + esc(r[2]) + '</span></div></li>').join(''); $('#planBox').hidden = !t.plan.length;
   // the tours of the location side by side
   const of = ctOf(cL, cV), cmp = (l.cmp || '').trim() || 'Tour Options'; $('#cmpEb').textContent = cmp; $('#cmpH').innerHTML = esc(l.n) + ', <span class="soft">your choice of tour.</span>'; $('#compare').hidden = of.length < 2;
@@ -685,18 +697,20 @@ function ctPage() { const t = ctT(), l = ctL(), key = [cM, cL, cV, cT, A.cur].jo
   // good to know: lines with the same heading share a box
   const box = []; t.know.forEach(([h, x]) => { const b = box.filter((y) => y[0] === h)[0]; if (b) b[1].push(x); else box.push([h, [x]]); });
   const kIco = (h) => (/wear|dress/i.test(h) ? 'shirt' : /cancel/i.test(h) ? 'calendar-check' : /mosque|ticket|pass/i.test(h) ? 'ticket' : /route|stop/i.test(h) ? 'map-pin' : 'info');
-  $('#knowEb').textContent = 'Good to know'; $('#knowH').textContent = 'Before you go.'; $('#know').hidden = !box.length;
+  $('#knowEb').textContent = 'Before you go'; $('#knowH').textContent = 'Good to know before the tour.'; $('#know').hidden = !box.length;
   $('#tKnow').innerHTML = box.map(([h, list]) => '<li><i class="ic">' + ICO(kIco(h)) + '</i><h3>' + esc(h) + '</h3><ul>' + list.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul></li>').join('');
   $$('#tNav [data-part]').forEach((c) => { const e = document.getElementById(c.dataset.part); c.hidden = !e || e.hidden; if (c.dataset.part === 'compare') c.textContent = cmp; }); }
 if (CT) {
+  $('#routeVidBtn').addEventListener('click', () => { filmOff = !filmOff; filmSync(); });
+  new IntersectionObserver((es) => { filmSeen = es[0].isIntersecting; filmSync(); }, { threshold: 0.35 }).observe($('#routeVid'));
   $('#ctVehMore').addEventListener('click', () => { const m = $('#ctVehMore'), y = m.getBoundingClientRect().top; cvAll = !cvAll; A.set({});
     const dy = m.getBoundingClientRect().top - y; if (!cvAll && Math.abs(dy) > 1) scrollBy({ top: dy, behavior: 'instant' });   // closing: the button does not run away from under the finger
     const f = cvAll ? $('#ctVehList [data-cv]:not([disabled])') : m; if (f) f.focus({ preventScroll: true }); });
   $('#buyCity').hidden = false; $('#buyTitle').textContent = 'Book your ' + NAME; $('#buySumBox').before($('#buyIncBox')); $('#buyCap').hidden = false;   // the inclusions are read after the choices, before the booking
   document.addEventListener('click', (e) => { const b = e.target.closest('#buy [data-step]'); if (!b || +b.dataset.by < 0) return; if (ctG(A.S).g >= ctMax()) { e.stopPropagation(); e.preventDefault(); } }, true);   // a tap past the seats never reaches the engine
   document.addEventListener('click', (e) => { const b = e.target.closest('[data-cm],[data-cl],[data-cv],[data-ct]'); if (!b || b.disabled) return; const d = b.dataset, was = ctG(A.S), tWas = cT, vWas = cV, root = b.closest('#route, #compare, #buy'), y = b.getBoundingClientRect().top;
-    // Shared or Private: going private, the smallest vehicle that seats the guests already counted is taken
-    if (d.cm !== undefined) { if (!SHR || d.cm === cM) return; cM = d.cm; if (cM === 'private' && was.g > ctV().max) { const fit = CY.veh.map((v, i) => i).filter((i) => ctOf(cL, i).length && CY.veh[i].max >= was.g).sort((x, y2) => CY.veh[x].max - CY.veh[y2].max)[0]; if (fit !== undefined) ctPick(cL, fit, cT); } }
+    // Shared or Private: going private, the smallest vehicle that seats the guests already counted is taken (22 Dec 2026: a vehicle of the cards first, the rest of the fleet only when none of them seats the guests)
+    if (d.cm !== undefined) { if (!SHR || d.cm === cM) return; cM = d.cm; if (cM === 'private' && was.g > ctV().max) { const fit = CY.veh.map((v, i) => i).filter((i) => ctOf(cL, i).length && CY.veh[i].max >= was.g).sort((x, y2) => (x >= CVSHOW) - (y2 >= CVSHOW) || CY.veh[x].max - CY.veh[y2].max)[0]; if (fit !== undefined) ctPick(cL, fit, cT); } }
     else if (d.cl !== undefined) ctPick(+d.cl, cV, cT); else if (d.cv !== undefined) ctPick(cL, +d.cv, cT); else ctPick(cL, cV, +d.ct);
     const k = ctG(A.S); A.set({ adults: k.a, children: k.c });
     if (d.cm !== undefined && cM === 'private' && cV !== vWas) toast('Private Tour for ' + gWords(k.g) + ': the ' + ctV().n + ', ' + AED(ctP()) + '.');
@@ -793,11 +807,13 @@ let pWas = false; new MutationObserver(() => { const on = document.body.classLis
   if (window.ResizeObserver) new ResizeObserver(fit).observe(buy); addEventListener('resize', fit); fit(); })();
 
 /* ---------- the evening: one picture, five moments (the home page section) ---------- */
-const TL = RICH ? A.TIMELINE : [], evePh = $('#evePh'), eveList = $('#eveList');
-evePh.innerHTML = TL.map((s) => '<img src="' + s.img + '" alt="' + esc(s.h) + '" loading="lazy">').join('') + '<span class="eve__time">' + ICO('clock') + '<b id="eveTime"></b></span>';
+// 22 Dec 2026 (client: "add an Itinerary section" on the buggy page): a ride shows its steps here (shared/rides.js), in the same frame
+const TL = RICH ? A.TIMELINE : RD && RD.steps ? RD.steps.map((s, i) => ({ t: 'Step ' + (i + 1), k: s[0], h: s[1], p: s[2], img: P(s[3]) })) : [], evePh = $('#evePh'), eveList = $('#eveList');
+if (RD && TL.length) { $('#eveEb').textContent = 'Itinerary'; $('#eveH').innerHTML = 'Your ride, <span class="soft">step by step.</span>'; $('#eve').classList.add('eve--steps'); }
+evePh.innerHTML = TL.map((s) => '<img src="' + s.img + '" alt="' + esc(s.h) + '" loading="lazy">').join('') + '<span class="eve__time">' + ICO(RD ? 'compass' : 'clock') + '<b id="eveTime"></b></span>';
 eveList.innerHTML = TL.map((s, i) => '<li><button class="eve__step" data-eve="' + i + '"><small>' + s.t + '</small><b>' + esc(s.h) + '</b><span>' + esc(s.p) + '</span></button></li>').join('');
 const eImgs = $$('img', evePh), eSteps = $$('.eve__step', eveList);
-function eve(i) { eImgs.forEach((im, k) => im.classList.toggle('is-on', k === i)); eSteps.forEach((b, k) => { b.classList.toggle('is-on', k === i); b.style.setProperty('--p', 0); b.setAttribute('aria-pressed', String(k === i)); }); $('#eveTime').textContent = TL[i].t; }
+function eve(i) { eImgs.forEach((im, k) => im.classList.toggle('is-on', k === i)); eSteps.forEach((b, k) => { b.classList.toggle('is-on', k === i); b.style.setProperty('--p', 0); b.setAttribute('aria-pressed', String(k === i)); }); $('#eveTime').textContent = TL[i].k || TL[i].t; }
 const ec = TL.length ? A.cycle(TL.length, 4200, eve) : { go() {}, pause() {} }; ec.onProgress = (p, i) => eSteps[i].style.setProperty('--p', p.toFixed(3));
 eveList.addEventListener('click', (e) => { const b = e.target.closest('[data-eve]'); if (b) ec.go(+b.dataset.eve); });
 let eHover = false, eSeen = false; const eSync = () => ec.pause(eHover || !eSeen || busy());
@@ -812,6 +828,7 @@ $('#incNo').innerHTML = EXCLUDED.map((x) => '<li>' + ICO('x') + '<span>' + esc(x
 $('#tAdds').innerHTML = ADDONS.map(xCard).join(''); xSync();
 $('#tKnow').innerHTML = KNOW.map(([ic, h, list]) => '<li><i class="ic">' + ICO(ic) + '</i><h3>' + h + '</h3><ul>' + list.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul></li>').join('');
 $('#evening').hidden = !TL.length; $('#included').hidden = !INCLUDED.length; $('#incNoBox').hidden = !EXCLUDED.length; $('#addons').hidden = !ADDONS.length; $('#know').hidden = !KNOW.length; $('#guide').hidden = !GUIDE.length;
+if (RD && KNOW.length) { $('#knowEb').textContent = 'Before you go'; $('#knowH').textContent = 'Who can ride, safety and what to bring.'; }
 $('#tHlList').innerHTML = HL.map((x) => '<li>' + ICO('circle-check') + '<span>' + esc(x) + '</span></li>').join(''); $('#highlights').hidden = !HL.length;
 if (!RICH) { const hl = PG.k === 'h' && !TKT; $('#incEb').textContent = hl ? 'On this tour' : 'In the price'; $('#incYesH').textContent = hl ? 'Highlights' : 'What\'s included'; $('#incH').innerHTML = hl ? 'What you see and do.' : EXCLUDED.length ? 'What is in the price, <span class="soft">and what is not.</span>' : 'What is in the price.';
   $('#faqH').textContent = 'The questions guests ask before they book.'; $('#faqWa').href = waLink('Hi, I have a question about ' + NAME);
@@ -834,7 +851,7 @@ if (CT) { ctKey = ''; ctPage(); }                    // after the general parts 
 /* ---------- "on this page": chips that jump to a part and show where you are ---------- */
 /* 4 Dec 2026 (client, tickets): six tabs, each scrolls to its part: Overview, Highlights, Inclusions & Exclusions, Know Before You Go,
    FAQs, Reviews (in the order of the page). A part without content has no tab. 5 Dec 2026: a seventh, Google Maps. */
-const PARTS = (CT ? [['about', 'Overview'], ['included', 'What\'s Included'], ['route', 'The Route'], ['compare', 'Tour Options'], ['know', 'Good to Know'], ['questions', 'FAQs'], ['proof', 'Reviews']] : TKT ? [['about', 'Overview'], ['highlights', 'Highlights'], ['included', 'Inclusions & Exclusions'], ['know', 'Know Before You Go'], ['map', 'Google Maps'], ['questions', 'FAQs'], ['proof', 'Reviews']] : [['about', 'Overview'], ['evening', 'Hour by hour'], ['included', !RICH && PG.k === 'h' ? 'Highlights' : 'Included'], ['addons', 'Add-ons'], ['know', 'Good to know'], ['questions', 'Questions'], ['proof', 'Reviews']]).filter(([id]) => { const el = document.getElementById(id); return el && (CT || !el.hidden); });
+const PARTS = (CT ? [['about', 'Overview'], ['included', 'What\'s Included'], ['route', 'Itinerary'], ['compare', 'Tour Options'], ['know', 'Before You Go'], ['questions', 'FAQs'], ['proof', 'Reviews']] : TKT ? [['about', 'Overview'], ['highlights', 'Highlights'], ['included', 'Inclusions & Exclusions'], ['know', 'Know Before You Go'], ['map', 'Google Maps'], ['questions', 'FAQs'], ['proof', 'Reviews']] : [['about', 'Overview'], ['evening', RD ? 'Itinerary' : 'Hour by hour'], ['included', !RICH && PG.k === 'h' ? 'Highlights' : 'Included'], ['addons', 'Add-ons'], ['know', RD ? 'Before You Go' : 'Good to know'], ['questions', 'Questions'], ['proof', 'Reviews']]).filter(([id]) => { const el = document.getElementById(id); return el && (CT || !el.hidden); });
 const tNav = $('#tNav'); tNav.innerHTML = PARTS.map(([id, l], i) => '<a class="chip' + (i ? '' : ' is-on') + '" href="#' + id + '" data-part="' + id + '">' + l + '</a>').join(''); if (CT) { ctKey = ''; ctPage(); }   // the tabs of parts the chosen tour does not have are hidden
 (function () { const chips = $$('.chip', tNav), seen = new Map();
   const io = new IntersectionObserver((es) => { es.forEach((e) => seen.set(e.target.id, e.isIntersecting)); const cur = PARTS.map((p) => p[0]).filter((id) => seen.get(id))[0]; if (!cur) return; chips.forEach((c) => c.classList.toggle('is-on', c.dataset.part === cur));

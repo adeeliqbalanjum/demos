@@ -45,7 +45,7 @@
   const CITY = window.AET_CITY || {};
   // 20 Dec 2026: the city block got the other vehicles of the fleet and "show" (how many vehicles stand as cards). Settings saved in a
   // browser before that day carry the two vehicles only, so they are left aside and the new starting values show (rev).
-  const CITYREV = 2;
+  const CITYREV = 3;   // 22 Dec 2026: 3 = the tours carry a film, the Dubai City Tour its itinerary and the whole fleet
   const FLEET = [['7 Seater', 200], ['Fortuner', 300], ['Lexus', 350], ['Nissan Patrol', 399], ['Luxury GMC', 400], ['Land Cruiser', 400], ['15 Seater Coach', 450], ['Prado', 500], ['Mercedes Benz Viano', 500], ['28 Seater Coaster', 900], ['37 Seater Coach', 1200], ['53 Seater Coach', 1800]];
   // the company's own product picture of each vehicle (300 px copies, taken from alemiratestours.com on Adeel's OK, 5 Dec 2026)
   const PICS = { Fortuner: 'img/aet-t-private-city-tour-by-fortuner.jpg', '7 Seater': 'img/fleet-7-seater.jpg', Lexus: 'img/fleet-lexus.jpg', 'Nissan Patrol': 'img/fleet-nissan-patrol.jpg', 'Luxury GMC': 'img/fleet-luxury-gmc.jpg', 'Land Cruiser': 'img/fleet-land-cruiser.jpg', '15 Seater Coach': 'img/fleet-15-seater-coach.jpg', Prado: 'img/fleet-prado.jpg', 'Mercedes Benz Viano': 'img/fleet-mercedes-benz-viano.jpg', '28 Seater Coaster': 'img/fleet-28-seater-coaster.jpg', '37 Seater Coach': 'img/fleet-37-seater-coach.jpg', '53 Seater Coach': 'img/fleet-53-seater-coach.jpg' };

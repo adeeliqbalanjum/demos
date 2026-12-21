@@ -7,6 +7,7 @@
      veh:   { n, max, pic }                 a vehicle, the guests it takes (adults and children together), its picture (a name of PICS)
      show:  2                               how many vehicles stand as cards; the others open under "View more vehicles" (20 Dec 2026, client)
      tours: { n, loc, dur, last, p,         name, location id, duration, the latest start ('' = any time slot), the price per vehicle
+              video,                        the film of this tour above its itinerary: a file or an address ('' = none); its still is the same name with .jpg
               sum, best,                    what it covers and who it is for (the comparison)
               inc, exc,                     included, not included: one line each
               start, route, end, note,      the route: [place, 'Visit' | 'Photo stop' | 'Drive past' | 'Optional', one line]
@@ -42,7 +43,19 @@
    - Private Tour: the two vehicles of the same live form, "Private car 7 seater (Max 6 Adults per car)" AED 599 and "Private Van 13
      seater (Max 12 Adults per Van)" AED 999. The van shows the company's picture of its 15 seater coach. More vehicles (the fleet of
      the Private City Tour) are new rows: TO CONFIRM whether the company wants them here, and at which prices.
-   - One time, 8:00 AM, and "6 hours": the live form and the live page. Included and not included: the lists of the live page. */
+   - One time, 8:00 AM, and "6 hours": the live form and the live page. Included and not included: the lists of the live page.
+
+   22 Dec 2026 (client: itinerary and video for each city tour; "the Private option with a More Options feature"):
+   - A FILM PER TOUR ("video"), shown above the itinerary of the chosen tour. The three films are STAND-INS until the company sends
+     its own: Full-Day Dubai = a stock clip of Dubai Marina at night already in the project (Pexels 5057526); Half-Day Dubai and the
+     Dubai City Tour = a slow moving shot made from the company's own picture of Downtown; Full-Day Abu Dhabi = the same from its
+     own picture of the Etihad Towers. No film for the One-Way Transfer.
+   - The itinerary of the Dubai City Tour (twelve stops, pick-up and drop-off, headscarf, tickets, cancellation, "for all ages"): the
+     company's own page /to_book/dubai-city-tour/, read 22 Dec 2026, in our words. Its page says "6 hours", "4-5 hours", "9:00 AM to
+     2:00 PM" and "9:00 AM to 1:00 PM", its form 8:00 AM: no hours are printed beside the stops. TO CONFIRM.
+   - Its child policy on the page (under 3 free, 3 to 10 the child rate) differs from the form (children 3 to 12): TO CONFIRM.
+   - MORE VEHICLES on the Dubai City Tour: the ten other vehicles of the fleet under "View more vehicles", as on the Private City
+     Tour. Their prices are STAND-INS: the "Half Day Dubai" price of each vehicle's own form on the live site. TO CONFIRM. */
 (function () {
   const PICK = 'Private pick-up and drop-off at any hotel or residence in Dubai', CAR = 'Private air-conditioned vehicle, for your group only', GUIDE = 'Licensed, English-speaking tour guide', FUEL = 'Fuel, parking and road tolls', WATER = 'Cold bottled water in the vehicle';
   const CANCEL = [['Cancellation', 'Free up to 24 hours before the tour'], ['Cancellation', 'A 100% charge applies within 24 hours of the tour'], ['Cancellation', 'Refunds, where due, are paid within 7 business days']];
@@ -65,14 +78,14 @@
         { n: 'Luxury GMC', max: 7, pic: 'Luxury GMC' }, { n: 'Mercedes Benz Viano', max: 9, pic: 'Mercedes Benz Viano' }, { n: '28-Seater Coaster', max: 28, pic: '28 Seater Coaster' }, { n: '37-Seater Coach', max: 37, pic: '37 Seater Coach' }, { n: '53-Seater Coach', max: 53, pic: '53 Seater Coach' }],
       from: '08:00', to: '18:00',
       tours: [
-        { n: 'Half-Day Dubai Tour', loc: 'dubai', dur: '4 to 5 hours', last: '14:00', p: [600, 650, 500, 600, 600, 800, 700, 900, 900, 1500, 1900, 3100],
+        { n: 'Half-Day Dubai Tour', loc: 'dubai', dur: '4 to 5 hours', last: '14:00', p: [600, 650, 500, 600, 600, 800, 700, 900, 900, 1500, 1900, 3100], video: 'video/city-dubai.mp4',
           sum: 'The modern city: Jumeirah Mosque, Burj Al Arab, the Palm, Dubai Marina and Downtown.', best: 'Short stays, young children, or a day that ends with an evening desert safari.',
           inc: [PICK, CAR, GUIDE, FUEL, WATER, 'A route shaped to your wishes'],
           exc: ['Attraction tickets, such as At the Top at Burj Khalifa', 'Meals and beverages'],
           start: 'Pick-up at your hotel or residence in Dubai', route: NEWDXB.concat([DOWNTOWN]), end: 'Drop-off at your door, with the same driver',
           note: 'Runs as a morning (about 9:00 AM to 1:30 PM) or an afternoon (about 2:00 PM to 6:30 PM).', plan: [],
           know: [['What to wear', 'Comfortable shoes and light clothing'], ['What to wear', 'Sunglasses and a hat for the photo stops']].concat(FLEX, CANCEL) },
-        { n: 'Full-Day Dubai Tour', loc: 'dubai', dur: '8 to 10 hours', last: '10:00', p: [800, 1200, 900, 800, 999, 1600, 1000, 1700, 1700, 2500, 3100, 4900],
+        { n: 'Full-Day Dubai Tour', loc: 'dubai', dur: '8 to 10 hours', last: '10:00', p: [800, 1200, 900, 800, 999, 1600, 1000, 1700, 1700, 2500, 3100, 4900], video: 'video/city-dubai-marina.mp4',
           sum: 'Everything in the half day, plus old Dubai: Al Fahidi, an abra across the Creek, the Gold and Spice Souks, and the Museum of the Future.', best: 'A first visit, when you want both the old town and the skyline.',
           inc: [PICK, CAR, GUIDE, FUEL, WATER, 'A route shaped to your wishes'],
           exc: ['Attraction tickets, such as At the Top at Burj Khalifa and the Museum of the Future', 'The abra fare (a few dirhams, paid on the boat)', 'Meals and beverages'],
@@ -81,7 +94,7 @@
           end: 'Drop-off at your door, with the same driver', note: '',
           plan: [['9:00 AM', 'Pick-up', 'Your guide meets you at your hotel.'], ['9:30 AM', 'Al Fahidi Historical District', 'The wind towers and courtyard houses.'], ['10:30 AM', 'The abra and the souks', 'Across the Creek, then the Spice and Gold Souks.'], ['12:00 PM', 'Jumeirah Mosque and Burj Al Arab', 'Along the coast for the first big photo.'], ['1:00 PM', 'Lunch break', 'A place of your choice, not in the price.'], ['2:15 PM', 'Palm Jumeirah and Atlantis', 'Out along the Palm.'], ['3:15 PM', 'Dubai Marina', 'The waterfront and the yachts.'], ['4:00 PM', 'Sheikh Zayed Road and the Museum of the Future', 'The skyline drive and a photo stop.'], ['5:00 PM', 'Downtown and Dubai Mall', 'Burj Khalifa from below, then time in the mall.'], ['6:30 PM', 'Back at your hotel', 'With the same driver.']],
           know: [['What to wear', 'Comfortable shoes: there is walking in Al Fahidi and the souks'], ['What to wear', 'Light, modest clothing suits every stop'], ['What to wear', 'Sunglasses and a hat for the photo stops']].concat(FLEX, CANCEL) },
-        { n: 'Full-Day Abu Dhabi Tour', loc: 'abudhabi', dur: '8 to 10 hours', last: '10:00', p: [900, 1300, 1000, 900, 1399, 1700, 1100, 1900, 1800, 2900, 3500, 5500],
+        { n: 'Full-Day Abu Dhabi Tour', loc: 'abudhabi', dur: '8 to 10 hours', last: '10:00', p: [900, 1300, 1000, 900, 1399, 1700, 1100, 1900, 1800, 2900, 3500, 5500], video: 'video/city-abu-dhabi.mp4',
           sum: 'The capital in one day: inside the Sheikh Zayed Grand Mosque, the palaces, the Corniche, Heritage Village and Yas Island.', best: 'Guests who want to see the capital and be back in Dubai the same evening.',
           inc: [PICK, CAR, GUIDE, FUEL, WATER, 'Time inside the Sheikh Zayed Grand Mosque', 'A route shaped to your wishes'],
           exc: ['The entry fee of the Sheikh Zayed Grand Mosque', 'The Qasr Al Watan ticket', 'Theme park tickets (Ferrari World, Warner Bros. World, Yas Waterworld)', 'Meals and beverages'],
@@ -104,13 +117,21 @@
       shared: { a: 79, c: 69 },
       locs: [{ id: 'dubai', n: 'Dubai', cmp: 'Tour Options' }],
       show: 2,
-      veh: [{ n: 'Private Car 7-Seater', max: 6, pic: '7 Seater' }, { n: 'Private Van 13-Seater', max: 12, pic: '15 Seater Coach' }],
+      veh: [{ n: 'Private Car 7-Seater', max: 6, pic: '7 Seater' }, { n: 'Private Van 13-Seater', max: 12, pic: '15 Seater Coach' },
+        { n: 'Lexus', max: 4, pic: 'Lexus' }, { n: 'Fortuner', max: 6, pic: 'Fortuner' }, { n: 'Nissan Patrol', max: 6, pic: 'Nissan Patrol' }, { n: 'Land Cruiser', max: 6, pic: 'Land Cruiser' }, { n: 'Prado', max: 7, pic: 'Prado' },
+        { n: 'Luxury GMC', max: 7, pic: 'Luxury GMC' }, { n: 'Mercedes Benz Viano', max: 9, pic: 'Mercedes Benz Viano' }, { n: '28-Seater Coaster', max: 28, pic: '28 Seater Coaster' }, { n: '37-Seater Coach', max: 37, pic: '37 Seater Coach' }, { n: '53-Seater Coach', max: 53, pic: '53 Seater Coach' }],
       from: '08:00', to: '08:00',
       tours: [
-        { n: 'Dubai City Tour', loc: 'dubai', dur: '6 hours', last: '', p: [599, 999], sum: '', best: '',
+        { n: 'Dubai City Tour', loc: 'dubai', dur: '6 hours', last: '', p: [599, 999, 500, 600, 600, 800, 700, 900, 900, 1500, 1900, 3100], sum: '', best: '',
           inc: ['Door to door pick-up and drop (Dubai)', 'Air-conditioned vehicle', 'Professional English-speaking tour guide', 'Scenic stops at the main attractions', 'Bottled water'],
           exc: ['Tickets for attractions such as Burj Khalifa', 'Food and drinks (unless stated)', 'Personal expenses', 'Tips and gratuities'],
-          start: '', route: [], end: '', note: '', plan: [], know: [] },
+          video: 'video/city-dubai.mp4',
+          start: 'Pick-up at your hotel or residence in Dubai',
+          route: [['Dubai Frame or Museum of the Future', 'Photo stop', 'One of the two landmarks, from outside.'], ['Zabeel Palace', 'Photo stop', 'The residence of the ruling family of Dubai.'], ['Etihad Museum', 'Drive past', 'The museum of the history of the UAE.'], ['Jumeirah Mosque', 'Photo stop', 'One of the most beautiful mosques of the city.'],
+            ['Jumeirah Beach and Burj Al Arab', 'Photo stop', 'The sail-shaped hotel and the Arabian Sea, from the beach.'], ['Palm Jumeirah', 'Drive past', 'Along the trunk of the man-made island.'], ['Atlantis, The Palm', 'Visit', 'A stop at the resort at the top of the Palm.'], ['The Pointe', 'Photo stop', 'The view of Atlantis across the water.'],
+            ['Dubai Marina and Marina Mall', 'Drive past', 'Through the towers of the Marina.'], ['Mall of the Emirates', 'Drive past', 'The mall known for Ski Dubai.'], ['Burj Khalifa', 'Drive past', 'The tallest building in the world, from the road.'], ['Dubai Mall', 'Visit', 'The last stop: time in one of the largest malls in the world.']],
+          end: 'Drop-off at your hotel or residence in Dubai', note: 'The order can change with traffic and opening times.', plan: [],
+          know: [['What to wear', 'Casual, comfortable clothes'], ['What to wear', 'Women: bring a headscarf for the mosque'], ['Tickets', 'Entry tickets are not in the price: Burj Khalifa, inside Dubai Frame and other attractions are paid on the spot'], ['Who it suits', 'Family-friendly, for all ages'], ['Who it suits', 'A first visit: the old and the new city in a few hours']].concat(CANCEL) },
       ],
     },
   };

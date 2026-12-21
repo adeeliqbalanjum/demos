@@ -194,8 +194,8 @@
     </section>
 
     <section class="tsec" id="evening">
-      <p class="eyebrow">What happens when</p>
-      <h2 class="h2">Your evening, <span class="soft">hour by hour.</span></h2>
+      <p class="eyebrow" id="eveEb">What happens when</p>
+      <h2 class="h2" id="eveH">Your evening, <span class="soft">hour by hour.</span></h2>
       <div class="eve" id="eve"><div class="eve__ph" id="evePh"></div><ol class="eve__list" id="eveList"></ol></div>
     </section>
 
@@ -211,9 +211,12 @@
     <!-- 16 Dec 2026 (client, the private city tour form): the route of the chosen tour, and its tours side by side. A tap on a
          location or a tour here chooses it in the booking card too. -->
     <section class="tsec" id="route" hidden>
-      <p class="eyebrow">The route</p>
+      <p class="eyebrow">Itinerary</p>
       <h2 class="h2" id="routeH"></h2>
       <div class="ctpick"><div class="chips" id="rtLocs" role="group" aria-label="Location"></div><div class="chips" id="rtTours" role="group" aria-label="Tour"></div></div>
+      <!-- 22 Dec 2026 (client: "each tour displays its own itinerary and video"): the film of the chosen tour. A field of the tour
+           (in WordPress: a file of the media library or a link); a tour without a film shows none. -->
+      <figure class="tvid" id="routeVid" hidden><video id="routeVideo" muted loop playsinline preload="none"></video><figcaption id="routeVidCap"></figcaption><button type="button" class="tvid__b" id="routeVidBtn" aria-label="Pause the film"></button></figure>
       <ol class="troute" id="routeList"></ol>
       <p class="troute__n" id="routeNote"></p>
       <details class="tguide tplan" id="planBox"><summary>An example day, hour by hour<i></i></summary><div class="tguide__in"><ol class="tplan__l" id="planList"></ol></div></details>
