@@ -12,7 +12,7 @@ const FLAG = A.FLAGSHIP, ASK = new URLSearchParams(location.search).get('t');
 const THIS = ASK && bySlug(ASK) && A.hasPage(ASK) ? ASK : FLAG, T = bySlug(THIS), HOME = 'index.html', RICH = THIS === FLAG;
 const PG = (window.AET_PAGES || {})[THIS] || {};
 const NAME = RICH ? 'Desert Safari Dubai in 99 AED' : T.name;
-const KIND = { safari: ['Desert safaris', 'safari', 'More desert safaris', 'Same desert, a different day.'], cruise: ['Cruises and yachts', 'cruise', 'More cruises and yachts', 'Another way onto the water.'], tickets: ['Tickets and parks', 'tickets', 'More tickets and parks', 'More to see while you are here.'], private: ['City and private tours', 'tour', 'More city and private tours', 'Another way around the city.'], visa: ['Visas', 'visa', 'More visas', 'Other visas we arrange.'] }[T.cat] || ['Tours', 'tour', 'More tours', 'You may also like.'];
+const KIND = { safari: ['Desert safaris', 'safari', 'More desert safaris', 'Same desert, a different day.'], cruise: ['Cruises and yachts', 'cruise', 'More cruises and yachts', 'Another way onto the water.'], tickets: ['Tickets and parks', 'tickets', 'More tickets and parks', 'More to see while you are here.'], private: ['City and private tours', 'tour', 'More city and private tours', 'Another way around the city.'], visa: ['Visas', 'visa', 'More visas', 'Other visas we arrange.'], transfer: ['Private tours and transfers', 'transfer', 'City tours in a private vehicle', 'The same vehicles, for a day in the city.'] }[T.cat] || ['Tours', 'tour', 'More tours', 'You may also like.'];
 const busy = () => ['panel-open', 'menu-open', 'lb-open'].some((c) => document.body.classList.contains(c));
 
 /* ---------- small helpers ---------- */
@@ -295,7 +295,16 @@ const CITIES = {
       ['Can we change the stops?', 'Yes. It is a private tour: skip a stop, stay longer or add a place, as long as the day stays within the hours of your tour.'],
       ['How far is Abu Dhabi from Dubai?', 'About 140 km, roughly an hour and a half each way, depending on traffic. The full-day tour counts the drive in its 8 to 10 hours.'],
       ['Can I cancel my booking?', 'Yes, free of charge up to 24 hours before the tour. Within 24 hours a 100% charge applies. Refunds, where due, are paid within 7 business days.'],
-      ['Can I book an airport transfer here?', 'No, this form is for city tours. Send us a message on WhatsApp for a ride to or from the airport.']],
+      ['Can I book an airport transfer here?', 'No, this form is for city tours. A ride to or from the airport is booked on its own page, Airport Transfer.']],
+  },
+  /* 22 Dec 2026 (client: the Airport Transfer page). The services, the vehicles and the prices are in shared/airport.js. */
+  'airport-transfer': {
+    intro: 'A private vehicle with its driver between the airport and your door. Choose the transfer, the vehicle and the date; your flight details are asked on the next page, and we confirm your booking on WhatsApp.',
+    qa: [['Which flight details do you need?', 'Your flight number and the time of your flight. For an arrival we also ask where to drop you off; for a ride to the airport, where and at what time to pick you up. You fill them in on the next page, after Book now.'],
+      ['What if my flight is delayed or changed?', 'Send us a message on WhatsApp with your booking reference, and we move your pickup.'],
+      ['Do you go to other airports?', 'This page covers Dubai International Airport (DXB) and Abu Dhabi Airport. For Sharjah or Al Maktoum (DWC) send us a message on WhatsApp.'],
+      ['Can I book a return transfer?', 'Yes. Book each way as its own transfer, or tell us about the way back under "Special requests".'],
+      ['Can I cancel my booking?', 'Yes, free of charge up to 24 hours before the transfer. Within 24 hours a 100% charge applies. Refunds, where due, are paid within 7 business days.']],
   },
 };
 // the texts of the page, and over them the settings: types (always one or more: [name, adult, child, { vehicle: price }]), fleet
@@ -333,6 +342,11 @@ function yaWa(S, d) { const k = yaG(S), o = typeOf(), tr = trOf();
   return waLink('Hi, I would like to book the ' + NAME + '\nDate: ' + WD[d.getDay()] + ', ' + d.getDate() + ' ' + MO[d.getMonth()] + (TIMES.length ? '\nDeparture: ' + TIMES[TI] : '') + '\nDuration: ' + o[0] + ' (' + A.AEDS(o[1]) + ')\nGuests: ' + yaWho(k) + (tr ? '\nPrivate transfer: ' + tr[0] + ' (' + A.AEDS(tr[1]) + ')\nGrand total: ' + A.AEDS(A.total()) : '')); }
 /* 16 Dec 2026 (client, city tour): the choice (location, vehicle, tour), and what follows from it */
 const CY = CT ? CFG.cy : null; let cL = 0, cV = 0, cT = 0;
+/* 22 Dec 2026 (client: the Airport Transfer page). A city product whose services carry "fly" ('arrival' or 'departure', with the
+   airport in "port"; shared/airport.js) is an AIRPORT TRANSFER (AIR): the service is chosen first, then the vehicle; the words say
+   transfer, not tour; the booking takes the flight kind along (air), and the checkout page asks for the flight details that
+   belong to it. Nothing else of the city form changes. */
+const AIR = CT && CY.tours.some((t) => t.fly), CTW = AIR ? 'transfer' : 'tour';
 /* 21 Dec 2026 (client, the Dubai City Tour): a city product may carry a SHARED TOUR beside the private one (SHR: the price of an
    adult and of a child, a setting of the product). Two buttons; one of them is chosen, and only that one is counted:
    Shared Tour = adults and children at their price per person (no infants line, no vehicle);
@@ -355,10 +369,11 @@ const ctCalc = (S) => { const k = ctG(S), time = TIMES.length ? TIMES[TI] : '', 
   if (ctSh()) return { amount: ctSum(k), text: 'Shared Tour · ' + ctWho(k), time, noGuests: true, maxG: SHMAX, label: '', parts: '',
     rows: [['Tour type', 'Shared Tour'], ['Duration', ctT().dur], ['Guests', ctKids(k)]], sum: [], pickup: true, bar: 'Shared Tour · ' + ctKids(k) };
   return { amount: ctP(), text: (mode ? mode + ' · ' : '') + (CY.locs.length > 1 ? ctL().n + ' · ' : '') + (CY.tours.length > 1 ? ctT().n + ' · ' : '') + ctV().n + ' · ' + ctWho(k), time, noGuests: true, maxG: ctV().max, label: '', parts: '',
-    rows: [mode ? ['Tour type', mode] : null, CY.locs.length > 1 ? ['Location', ctL().n] : null, CY.tours.length > 1 ? ['Tour', ctT().n] : null, ['Duration', ctT().dur], ['Vehicle', ctV().n + (/private/i.test(ctV().n) ? '' : ', private')], ['Guests', ctKids(k)]], sum: [], pickup: true,
+    rows: [mode ? ['Tour type', mode] : null, CY.locs.length > 1 ? ['Location', ctL().n] : null, CY.tours.length > 1 ? [AIR ? 'Transfer' : 'Tour', ctT().n] : null, AIR ? null : ['Duration', ctT().dur], ['Vehicle', ctV().n + (/private/i.test(ctV().n) ? '' : ', private')], ['Guests', ctKids(k)]], sum: [], pickup: ctT().fly !== 'arrival', air: ctT().fly ? { kind: ctT().fly === 'arrival' ? 'arrival' : 'departure', port: ctT().port || 'the airport' } : null,
     bar: (CY.tours.length > 1 ? ctT().n : mode || ctT().n) + ' · ' + ctV().n + ' · ' + gWords(k.g) }; };
-const ctWa = (S, d) => { const k = ctG(S), mode = ctMode(); return waLink('Hi, I would like to book the ' + NAME + (mode ? '\nTour type: ' + mode : '') + (CY.locs.length > 1 ? '\nLocation: ' + ctL().n : '') + (ctSh() ? '' : '\nVehicle: ' + ctV().n) + (CY.tours.length > 1 ? '\nTour: ' + ctT().n : '') + '\nDate: ' + WD[d.getDay()] + ', ' + d.getDate() + ' ' + MO[d.getMonth()] + (TIMES.length ? '\nTime: ' + TIMES[TI] : '') + '\nGuests: ' + ctWho(k) + '\nPrice: ' + A.AEDS(ctSum(k))); };
-const ctFacts = () => [['clock', 'Duration', esc(ctT().dur)], ['map-pin', 'Place', esc(ctL().n)], ['car', 'Pickup', 'From your hotel'], ['banknote', 'Price', ctSh() ? 'Per person' : 'Per vehicle'], ctSh() ? ['users', 'Tour type', 'Shared Tour'] : ['users', 'Guests', 'Up to ' + ctV().max], ['compass', 'Service', esc(NAME)]];
+const ctWa = (S, d) => { const k = ctG(S), mode = ctMode(); return waLink('Hi, I would like to book the ' + NAME + (mode ? '\nTour type: ' + mode : '') + (CY.locs.length > 1 ? '\nLocation: ' + ctL().n : '') + (ctSh() ? '' : '\nVehicle: ' + ctV().n) + (CY.tours.length > 1 ? '\n' + (AIR ? 'Transfer' : 'Tour') + ': ' + ctT().n : '') + '\nDate: ' + WD[d.getDay()] + ', ' + d.getDate() + ' ' + MO[d.getMonth()] + (TIMES.length ? '\nTime: ' + TIMES[TI] : '') + '\nGuests: ' + ctWho(k) + '\nPrice: ' + A.AEDS(ctSum(k))); };
+const ctPort = () => { const p = ctT().port || '', m = p.match(/\(([A-Z]{3})\)\s*$/); return m ? m[1] : p; };   // "DXB" from "Dubai International Airport (DXB)"
+const ctFacts = () => AIR ? [['plane', 'Airport', esc(ctPort())], ['map-pin', 'Direction', ctT().fly === 'arrival' ? 'From the airport' : ctT().fly ? 'To the airport' : 'Door to door'], ['clock', 'On the road', esc(ctT().dur)], ['banknote', 'Price', 'Per vehicle, one way'], ['users', 'Guests', 'Up to ' + ctV().max], ['calendar-check', 'Booking', 'Confirmed on WhatsApp']] : [['clock', 'Duration', esc(ctT().dur)], ['map-pin', 'Place', esc(ctL().n)], ['car', 'Pickup', 'From your hotel'], ['banknote', 'Price', ctSh() ? 'Per person' : 'Per vehicle'], ctSh() ? ['users', 'Tour type', 'Shared Tour'] : ['users', 'Guests', 'Up to ' + ctV().max], ['compass', 'Service', esc(NAME)]];
 /* ---------- the ride form (21 Dec 2026, client): what is booked, its add-ons, the sums ----------
    RQ holds the counters: m = the buggies or bikes, a = the add-ons with a counter, s = the desert safari packages. rPick = the
    Private Pickup, rSaf = the Desert Safari switch (off: its packages are out of the booking). Two amounts, kept apart as on the
@@ -389,7 +404,8 @@ if (!RICH) {
     : T.cat === 'cruise' && dubai && /dhow|dinner cruise/i.test(n) ? [['img/v8-hero-dhow.jpg', 'A lit dhow at night']].concat(/marina/i.test(n) ? [['img/v8-film-marina.jpg', 'Dubai Marina at night']] : [])
     : T.cat === 'private' && T.place === 'Abu Dhabi' ? [['img/aet-o-abu-dhabi-city-tour.jpg', 'Abu Dhabi']]
     : (T.cat === 'private' || T.cat === 'visa') && dubai ? [['img/v8-hero-dubai.jpg', 'Downtown Dubai and Burj Khalifa']] : [];
-  if (CT) pool.push(['img/aet-o-abu-dhabi-city-tour.jpg', 'Abu Dhabi']);
+  if (CT && T.cat !== 'transfer') pool.push(['img/aet-o-abu-dhabi-city-tour.jpg', 'Abu Dhabi']);
+  if (T.cat === 'transfer') pool.push(['img/v8-hero-dubai.jpg', 'Downtown Dubai and Burj Khalifa']);
   GALLERY = (own ? [[own, n]] : []).concat(pool.filter((p) => p[0] !== own));
   const dur = PG.dur || (T.dur ? T.dur.replace(/ h$/, ' hours').replace(/^1 hours$/, '1 hour').replace(/ min$/, ' minutes') : '');
   FACTS = [dur ? ['clock', 'Duration', dur] : null, ['map-pin', 'Place', T.place], T.pickup ? ['car', 'Pickup', 'From your hotel'] : null,
@@ -426,7 +442,7 @@ if (!RICH) {
       KNOW = [['clock', 'Boarding', (BOARD ? ['Boarding time: ' + BOARD] : []).concat(TK.board || [])], ['calendar-check', 'Cancellation', [cancel, 'Tell us on WhatsApp and we cancel or move the booking']], TK.deck ? ['sailboat', 'On board', TK.deck] : null].filter((k) => k && k[2].length);
       QA = (BOARD ? [['What time is boarding?', 'Boarding is at ' + BOARD + '. You choose the date when you book; there is no time slot to pick.']] : []).concat([['Can I cancel my booking?', 'Yes. ' + cancel + '.']],
         anyTr ? [['Is hotel transfer included?', 'It is not in the cruise price. You can add a ' + (SH ? 'Shared Transfer' + (TK.noTr ? '' : ' or a Private Transfer') : 'Private Transfer') + ' when you book, and its price goes into your grand total.']] : [], TK.qa || []); } }
-  const same = TOURS.filter((t) => t.cat === T.cat && t.slug !== THIS), near = (t) => (t.img ? 0 : 2) + (t.place === T.place ? 0 : 1);
+  const same = TOURS.filter((t) => (T.cat === 'transfer' ? /^private-city-tour|^dubai-city-tour$/.test(t.slug) : t.cat === T.cat) && t.slug !== THIS), near = (t) => (t.img ? 0 : 2) + (t.place === T.place ? 0 : 1);
   ALSO = same.slice().sort((a, b) => near(a) - near(b)).slice(0, 4).map((t) => t.slug);
 }
 const LABELS = { bestseller: ['Bestseller', 'thumbs-up'], recommended: ['Recommended', 'badge-check'], fresh: ['New', 'sparkles'] };
@@ -460,14 +476,14 @@ lb.addEventListener('click', (e) => { if (e.target === lb || e.target.id === 'lb
 
 /* ---------- name, labels, facts ---------- */
 $('#tName').textContent = NAME; $('#crumbName').textContent = NAME; document.title = NAME + ' · Al Emirates Tours · tour page concept';
-$('#crumbCat').textContent = KIND[0]; $('#crumbCat').href = A.catPage(T.cat); $('#rowUnit').textContent = 'from, ' + T.unit;
+$('#crumbCat').textContent = KIND[0]; $('#crumbCat').href = A.catPage(T.cat === 'transfer' ? 'privatecar' : T.cat); $('#rowUnit').textContent = 'from, ' + T.unit;
 $('#tLabels').innerHTML = T.labels.map((k) => '<span class="lab lab--' + k + '">' + ICO(LABELS[k][1]) + LABELS[k][0] + '</span>').join('') + (T.save ? '<span class="lab lab--save">' + ICO('badge-percent') + 'Save ' + T.save + '%</span>' : '') + '<span class="lab lab--place">' + ICO('map-pin') + esc(CT ? CY.locs.map((l) => l.n).join(' and ') : T.place) + '</span>';
 $('#tFacts').innerHTML = FACTS.map(([ic, s, b]) => '<li class="tfact"><i class="ic">' + ICO(ic) + '</i><span><small>' + s + '</small><b>' + b + '</b></span></li>').join('');
 const FROM = RD ? Math.min.apply(null, RD.main.map((o) => o.v)) : CT ? (SHR ? Math.min(SHR.a, SHR.c) : Math.min.apply(null, CY.tours[0].p.filter((x) => x != null))) : YA ? Y.rate : PS ? Math.min.apply(null, TK.types.map((o) => o[1])) : T.price;   // a yacht: its hourly price   // saved product settings: "from" = the cheapest ticket option
 $('#rowPrice').innerHTML = money(FROM); $('#rowOld').innerHTML = T.old && !PS ? money(T.old) : '';
 $('#buySave').innerHTML = T.save ? '<span class="lab lab--save">' + ICO('badge-percent') + 'Save ' + T.save + '%</span>' : '';
 $('#tHl').innerHTML = HIGHLIGHTS.map((x) => '<li>' + ICO('circle-check') + '<span>' + esc(x) + '</span></li>').join(''); $('#tHl').hidden = !HIGHLIGHTS.length;
-if (!RICH) { $('#aboutEb').textContent = A.CATN[T.cat] || 'Tour'; $('#aboutH').innerHTML = esc(NAME) + ', <span class="soft">from ' + money(FROM) + '.</span>';
+if (!RICH) { $('#aboutEb').textContent = AIR ? 'Private transfer' : A.CATN[T.cat] || 'Tour'; $('#aboutH').innerHTML = esc(NAME) + ', <span class="soft">from ' + money(FROM) + '.</span>';
   $('#aboutLede').textContent = (CT && TK.intro) || PG.intro || (NAME + ' with Al Emirates Tours. Reserve in a minute, get your confirmation on WhatsApp.'); }
 $('#tShare').addEventListener('click', async () => { const url = location.href.split('#')[0];
   try { if (navigator.share) { await navigator.share({ title: NAME + ' · Al Emirates Tours', url }); return; } await navigator.clipboard.writeText(url); toast('Link copied. Paste it to share this tour.'); } catch (e) { if (e && e.name !== 'AbortError') toast('Copy the address of this page to share the tour.'); } });
@@ -644,7 +660,7 @@ if (YA || CT) {
   document.addEventListener('click', (e) => { if (held && e.isTrusted && e.target.closest('#buy [data-step]')) { held = false; e.stopPropagation(); e.preventDefault(); } }, true);   // the finger going up is not one more
 }
 /* ---------- the private city tour (16 Dec 2026, client): location, vehicle, tour; guests within the seats ---------- */
-const ctTour = (i) => { const t = CY.tours[i], on = i === cT; return '<button type="button" class="bsel__o' + (on ? ' is-on' : '') + '" role="radio" aria-checked="' + on + '" data-ct="' + i + '"><span class="bsel__ot"><b>' + esc(t.n) + '</b><small>' + esc(t.dur) + '</small></span><em>' + AED(t.p[cV]) + '</em><i class="bsel__k" aria-hidden="true">' + ICO('check') + '</i></button>'; };
+const ctTour = (i) => { const t = CY.tours[i], on = i === cT; return '<button type="button" class="bsel__o' + (on ? ' is-on' : '') + '" role="radio" aria-checked="' + on + '" data-ct="' + i + '"><span class="bsel__ot"><b>' + esc(t.n) + '</b><small>' + esc(AIR && t.sub ? t.sub : t.dur) + '</small></span><em>' + AED(t.p[cV]) + '</em><i class="bsel__k" aria-hidden="true">' + ICO('check') + '</i></button>'; };
 /* 20 Dec 2026 (client: "we have many more vehicles ... display two or three in the grid, add View More Vehicles, show the remaining
    vehicles in a list, any of them can be selected"). The first CVSHOW vehicles stand as cards; the others are rows under a button.
    A chosen vehicle of the list stays in view when the list is closed again. A row shows the price of the tour that is chosen; a
@@ -659,7 +675,7 @@ function ctCard() { const sh = ctSh();
   $('#ctVehs').innerHTML = CY.veh.slice(0, CVSHOW).map((v, i) => { const on = i === cV, none = !ctOf(cL, i).length, pic = FLEETPIC[v.pic]; return '<button type="button" class="bcarx' + (on ? ' is-on' : '') + '" role="radio" aria-checked="' + on + '" data-cv="' + i + '"' + (none ? ' disabled' : '') + '><span class="bcarx__ph">' + (pic ? '<img src="' + P(pic) + '" alt="" width="144" height="108">' : ICO('car')) + '</span><b>' + esc(v.n) + '</b><small>' + (CY.tours.length === 1 && CY.tours[0].p[i] != null ? '<em>' + AED(CY.tours[0].p[i]) + '</em>' : '') + 'Max ' + v.max + ' guests</small></button>'; }).join('');   // 21 Dec 2026: with one tour the card of the vehicle carries its price
   const rest = CY.veh.length - CVSHOW, pickd = cV >= CVSHOW;
   $('#ctVehList').innerHTML = CY.veh.map((v, i) => { if (i < CVSHOW) return ''; const on = i === cV, fit = ctOf(cL, i), none = !fit.length, same = fit.indexOf(cT) > -1, pic = FLEETPIC[v.pic];
-    return '<button type="button" class="bveh bveh--cv' + (on ? ' is-on' : '') + '" role="radio" aria-checked="' + on + '" data-cv="' + i + '"' + (none ? ' disabled' : '') + (cvAll || on ? '' : ' hidden') + '><span class="bveh__ph">' + (pic ? '<img src="' + P(pic) + '" alt="" width="144" height="108" loading="lazy">' : ICO(v.max > 9 ? 'bus' : 'car')) + '</span><span class="bveh__t"><b>' + esc(v.n) + '</b><small>Max ' + v.max + ' guests · ' + (none ? 'not in ' + esc(ctL().n) : same ? '<em>' + AED(CY.tours[cT].p[i]) + '</em>' : 'not with this tour') + '</small></span><i class="bveh__k" aria-hidden="true">' + ICO('check') + '</i></button>'; }).join('');
+    return '<button type="button" class="bveh bveh--cv' + (on ? ' is-on' : '') + '" role="radio" aria-checked="' + on + '" data-cv="' + i + '"' + (none ? ' disabled' : '') + (cvAll || on ? '' : ' hidden') + '><span class="bveh__ph">' + (pic ? '<img src="' + P(pic) + '" alt="" width="144" height="108" loading="lazy">' : ICO(v.max > 9 ? 'bus' : 'car')) + '</span><span class="bveh__t"><b>' + esc(v.n) + '</b><small>Max ' + v.max + ' guests · ' + (none ? 'not in ' + esc(ctL().n) : same ? '<em>' + AED(CY.tours[cT].p[i]) + '</em>' : 'not with this ' + CTW) + '</small></span><i class="bveh__k" aria-hidden="true">' + ICO('check') + '</i></button>'; }).join('');
   $('#ctVehList').hidden = rest < 1 || (!cvAll && !pickd); $('#ctVehN').textContent = rest > 0 ? CY.veh.length + ' vehicles' : '';
   const more = $('#ctVehMore'); more.hidden = rest < 1; more.textContent = cvAll ? 'Show fewer vehicles' : 'View more vehicles (' + (rest - (pickd ? 1 : 0)) + ')'; more.setAttribute('aria-expanded', String(cvAll));
   $('#ctTours').innerHTML = ctOf(cL, cV).map(ctTour).join(''); }
@@ -681,23 +697,23 @@ function ctPage() { const t = ctT(), l = ctL(), key = [cM, cL, cV, cT, A.cur].jo
   $('#incEb').textContent = 'What\'s included'; $('#incH').innerHTML = esc(t.n) + ': <span class="soft">' + (ctSh() ? 'a seat for each guest.' : 'one price for the vehicle.') + '</span>';
   $('#incYes').innerHTML = t.inc.map(li('check')).join(''); $('#incNo').innerHTML = t.exc.map(li('x')).join(''); $('#included').hidden = !t.inc.length; $('#incNoBox').hidden = !t.exc.length;
   // the route
-  const n = t.route.length; $('#routeH').innerHTML = esc(t.n) + ', <span class="soft">' + (n > 1 ? n + ' stops, ' : '') + esc(t.dur.charAt(0).toLowerCase() + t.dur.slice(1)) + '.</span>';
+  const n = t.route.length; $('#routeH').innerHTML = esc(t.n) + ', <span class="soft">' + (n > 1 ? n + (AIR ? ' steps, ' : ' stops, ') : '') + esc(t.dur.charAt(0).toLowerCase() + t.dur.slice(1)) + '.</span>';
   $('#rtLocs').innerHTML = CY.locs.map((x, i) => '<button type="button" class="chip' + (i === cL ? ' is-on' : '') + '" aria-pressed="' + (i === cL) + '" data-cl="' + i + '">' + esc(x.n) + '</button>').join('');
   $('#rtTours').innerHTML = ctOf(cL, cV).map((i) => '<button type="button" class="chip' + (i === cT ? ' is-on' : '') + '" aria-pressed="' + (i === cT) + '" data-ct="' + i + '">' + esc(CY.tours[i].n) + '</button>').join('');
   { const one = CY.locs.length < 2, oneT = ctOf(cL, cV).length < 2; $('#rtLocs').hidden = one; $('#rtTours').hidden = oneT; $('#rtLocs').parentNode.hidden = one && oneT; }   // 22 Dec 2026: no row of buttons where there is nothing to choose
   const end = (x, k) => (x ? '<li class="is-end"><i>' + ICO(k) + '</i><div><b>' + esc(x) + '</b></div></li>' : '');
-  $('#routeList').innerHTML = end(t.start, 'car') + t.route.map((r, i) => '<li><i>' + (i + 1) + '</i><div><b>' + esc(r[0]) + '</b>' + (r[1] ? '<em class="rtag rtag--' + tag(r[1]) + '">' + esc(r[1]) + '</em>' : '') + (r[2] ? '<p>' + esc(r[2]) + '</p>' : '') + '</div></li>').join('') + end(t.end, 'house');
+  $('#routeList').innerHTML = end(t.start, t.fly === 'arrival' ? 'plane-landing' : t.fly ? 'house' : 'car') + t.route.map((r, i) => '<li><i>' + (i + 1) + '</i><div><b>' + esc(r[0]) + '</b>' + (r[1] ? '<em class="rtag rtag--' + tag(r[1]) + '">' + esc(r[1]) + '</em>' : '') + (r[2] ? '<p>' + esc(r[2]) + '</p>' : '') + '</div></li>').join('') + end(t.end, t.fly && t.fly !== 'arrival' ? 'plane-takeoff' : 'house');
   $('#routeNote').textContent = t.note || ''; $('#routeNote').hidden = !t.note; $('#route').hidden = !n;
   ctFilm(t);
   $('#planList').innerHTML = t.plan.map((r) => '<li><small>' + esc(r[0]) + '</small><div><b>' + esc(r[1]) + '</b><span>' + esc(r[2]) + '</span></div></li>').join(''); $('#planBox').hidden = !t.plan.length;
   // the tours of the location side by side
-  const of = ctOf(cL, cV), cmp = (l.cmp || '').trim() || 'Tour Options'; $('#cmpEb').textContent = cmp; $('#cmpH').innerHTML = esc(l.n) + ', <span class="soft">your choice of tour.</span>'; $('#compare').hidden = of.length < 2;
+  const of = ctOf(cL, cV), cmp = (l.cmp || '').trim() || 'Tour Options'; $('#cmpEb').textContent = cmp; $('#cmpH').innerHTML = esc(l.n) + ', <span class="soft">your choice of ' + CTW + '.</span>'; $('#compare').hidden = of.length < 2;
   $('#cmpList').innerHTML = of.map((i) => { const x = CY.tours[i], on = i === cT, row = (a, b) => (b ? '<div><dt>' + a + '</dt><dd>' + esc(b) + '</dd></div>' : '');
-    return '<article class="tcmp__c' + (on ? ' is-on' : '') + '"><h3>' + esc(x.n) + '</h3><p class="tcmp__p"><b>' + AED(x.p[cV]) + '</b> per ' + esc(ctV().n) + '</p><dl>' + row('Duration', x.dur) + row('Stops', x.route.length > 1 ? String(x.route.length) : '') + row('You see', x.sum) + row('Best for', x.best) + '</dl><button type="button" class="btn ' + (on ? 'btn--ghost' : 'btn--navy') + ' btn--s" data-ct="' + i + '" aria-pressed="' + on + '">' + (on ? ICO('check') + ' Chosen' : 'Choose this tour') + '</button></article>'; }).join('');
+    return '<article class="tcmp__c' + (on ? ' is-on' : '') + '"><h3>' + esc(x.n) + '</h3><p class="tcmp__p"><b>' + AED(x.p[cV]) + '</b> per ' + esc(ctV().n) + '</p><dl>' + row('Duration', x.dur) + row('Stops', !AIR && x.route.length > 1 ? String(x.route.length) : '') + row(AIR ? 'The ride' : 'You see', x.sum) + row('Best for', x.best) + '</dl><button type="button" class="btn ' + (on ? 'btn--ghost' : 'btn--navy') + ' btn--s" data-ct="' + i + '" aria-pressed="' + on + '">' + (on ? ICO('check') + ' Chosen' : 'Choose this ' + CTW) + '</button></article>'; }).join('');
   // good to know: lines with the same heading share a box
   const box = []; t.know.forEach(([h, x]) => { const b = box.filter((y) => y[0] === h)[0]; if (b) b[1].push(x); else box.push([h, [x]]); });
-  const kIco = (h) => (/wear|dress/i.test(h) ? 'shirt' : /cancel/i.test(h) ? 'calendar-check' : /mosque|ticket|pass/i.test(h) ? 'ticket' : /route|stop/i.test(h) ? 'map-pin' : 'info');
-  $('#knowEb').textContent = 'Before you go'; $('#knowH').textContent = 'Good to know before the tour.'; $('#know').hidden = !box.length;
+  const kIco = (h) => (/flight|airport/i.test(h) ? 'plane' : /guests|luggage/i.test(h) ? 'users' : /wear|dress/i.test(h) ? 'shirt' : /cancel/i.test(h) ? 'calendar-check' : /mosque|ticket|pass/i.test(h) ? 'ticket' : /route|stop/i.test(h) ? 'map-pin' : 'info');
+  $('#knowEb').textContent = 'Before you go'; $('#knowH').textContent = AIR ? 'Good to know before the ride.' : 'Good to know before the tour.'; $('#know').hidden = !box.length;
   $('#tKnow').innerHTML = box.map(([h, list]) => '<li><i class="ic">' + ICO(kIco(h)) + '</i><h3>' + esc(h) + '</h3><ul>' + list.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul></li>').join('');
   $$('#tNav [data-part]').forEach((c) => { const e = document.getElementById(c.dataset.part); c.hidden = !e || e.hidden; if (c.dataset.part === 'compare') c.textContent = cmp; }); }
 if (CT) {
@@ -706,6 +722,7 @@ if (CT) {
   $('#ctVehMore').addEventListener('click', () => { const m = $('#ctVehMore'), y = m.getBoundingClientRect().top; cvAll = !cvAll; A.set({});
     const dy = m.getBoundingClientRect().top - y; if (!cvAll && Math.abs(dy) > 1) scrollBy({ top: dy, behavior: 'instant' });   // closing: the button does not run away from under the finger
     const f = cvAll ? $('#ctVehList [data-cv]:not([disabled])') : m; if (f) f.focus({ preventScroll: true }); });
+  if (AIR) { $('#ctTourL').textContent = 'Transfer service'; $('#ctVehG').before($('#ctTourG')); $('#routeEb').textContent = 'How it works'; }
   $('#buyCity').hidden = false; $('#buyTitle').textContent = 'Book your ' + NAME; $('#buySumBox').before($('#buyIncBox')); $('#buyCap').hidden = false;   // the inclusions are read after the choices, before the booking
   document.addEventListener('click', (e) => { const b = e.target.closest('#buy [data-step]'); if (!b || +b.dataset.by < 0) return; if (ctG(A.S).g >= ctMax()) { e.stopPropagation(); e.preventDefault(); } }, true);   // a tap past the seats never reaches the engine
   document.addEventListener('click', (e) => { const b = e.target.closest('[data-cm],[data-cl],[data-cv],[data-ct]'); if (!b || b.disabled) return; const d = b.dataset, was = ctG(A.S), tWas = cT, vWas = cV, root = b.closest('#route, #compare, #buy'), y = b.getBoundingClientRect().top;
@@ -832,7 +849,7 @@ if (RD && KNOW.length) { $('#knowEb').textContent = 'Before you go'; $('#knowH')
 $('#tHlList').innerHTML = HL.map((x) => '<li>' + ICO('circle-check') + '<span>' + esc(x) + '</span></li>').join(''); $('#highlights').hidden = !HL.length;
 if (!RICH) { const hl = PG.k === 'h' && !TKT; $('#incEb').textContent = hl ? 'On this tour' : 'In the price'; $('#incYesH').textContent = hl ? 'Highlights' : 'What\'s included'; $('#incH').innerHTML = hl ? 'What you see and do.' : EXCLUDED.length ? 'What is in the price, <span class="soft">and what is not.</span>' : 'What is in the price.';
   $('#faqH').textContent = 'The questions guests ask before they book.'; $('#faqWa').href = waLink('Hi, I have a question about ' + NAME);
-  $('#alsoEb').textContent = KIND[2]; $('#alsoH').textContent = KIND[3]; $('#alsoAllT').textContent = 'All ' + KIND[0].toLowerCase(); $('#alsoAll').href = A.catPage(T.cat); $('#also').hidden = !ALSO.length; }
+  $('#alsoEb').textContent = KIND[2]; $('#alsoH').textContent = KIND[3]; $('#alsoAllT').textContent = 'All ' + KIND[0].toLowerCase(); $('#alsoAll').href = A.catPage(T.cat === 'transfer' ? 'privatecar' : T.cat); $('#also').hidden = !ALSO.length; }
 if (TKT) {                                          // the tickets page: the names of its parts are the client's (4 Dec 2026)
   $('#incEb').textContent = 'Inclusions & Exclusions'; $('#incH').innerHTML = EXCLUDED.length ? 'What the ' + (CRU ? 'cruise' : YA ? 'hire' : 'ticket') + ' includes, <span class="soft">and what it does not.</span>' : 'What the ' + (CRU ? 'cruise' : YA ? 'hire' : 'ticket') + ' includes.';
   $('#knowEb').textContent = 'Know before you go'; $('#knowH').textContent = CRU ? 'What to know before you board.' : YA ? 'What to know before you sail.' : 'What to know before your visit.'; $('#faqEb').textContent = 'FAQs';
@@ -851,7 +868,7 @@ if (CT) { ctKey = ''; ctPage(); }                    // after the general parts 
 /* ---------- "on this page": chips that jump to a part and show where you are ---------- */
 /* 4 Dec 2026 (client, tickets): six tabs, each scrolls to its part: Overview, Highlights, Inclusions & Exclusions, Know Before You Go,
    FAQs, Reviews (in the order of the page). A part without content has no tab. 5 Dec 2026: a seventh, Google Maps. */
-const PARTS = (CT ? [['about', 'Overview'], ['included', 'What\'s Included'], ['route', 'Itinerary'], ['compare', 'Tour Options'], ['know', 'Before You Go'], ['questions', 'FAQs'], ['proof', 'Reviews']] : TKT ? [['about', 'Overview'], ['highlights', 'Highlights'], ['included', 'Inclusions & Exclusions'], ['know', 'Know Before You Go'], ['map', 'Google Maps'], ['questions', 'FAQs'], ['proof', 'Reviews']] : [['about', 'Overview'], ['evening', RD ? 'Itinerary' : 'Hour by hour'], ['included', !RICH && PG.k === 'h' ? 'Highlights' : 'Included'], ['addons', 'Add-ons'], ['know', RD ? 'Before You Go' : 'Good to know'], ['questions', 'Questions'], ['proof', 'Reviews']]).filter(([id]) => { const el = document.getElementById(id); return el && (CT || !el.hidden); });
+const PARTS = (CT ? [['about', 'Overview'], ['included', 'What\'s Included'], ['route', AIR ? 'How It Works' : 'Itinerary'], ['compare', 'Tour Options'], ['know', 'Before You Go'], ['questions', 'FAQs'], ['proof', 'Reviews']] : TKT ? [['about', 'Overview'], ['highlights', 'Highlights'], ['included', 'Inclusions & Exclusions'], ['know', 'Know Before You Go'], ['map', 'Google Maps'], ['questions', 'FAQs'], ['proof', 'Reviews']] : [['about', 'Overview'], ['evening', RD ? 'Itinerary' : 'Hour by hour'], ['included', !RICH && PG.k === 'h' ? 'Highlights' : 'Included'], ['addons', 'Add-ons'], ['know', RD ? 'Before You Go' : 'Good to know'], ['questions', 'Questions'], ['proof', 'Reviews']]).filter(([id]) => { const el = document.getElementById(id); return el && (CT || !el.hidden); });
 const tNav = $('#tNav'); tNav.innerHTML = PARTS.map(([id, l], i) => '<a class="chip' + (i ? '' : ' is-on') + '" href="#' + id + '" data-part="' + id + '">' + l + '</a>').join(''); if (CT) { ctKey = ''; ctPage(); }   // the tabs of parts the chosen tour does not have are hidden
 (function () { const chips = $$('.chip', tNav), seen = new Map();
   const io = new IntersectionObserver((es) => { es.forEach((e) => seen.set(e.target.id, e.isIntersecting)); const cur = PARTS.map((p) => p[0]).filter((id) => seen.get(id))[0]; if (!cur) return; chips.forEach((c) => c.classList.toggle('is-on', c.dataset.part === cur));

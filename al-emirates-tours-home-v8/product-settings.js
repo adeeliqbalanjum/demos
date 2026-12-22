@@ -26,7 +26,7 @@
   /* ---------- the words of the box: a ticket product or a cruise product ---------- */
   const CR = () => TS.isCruise(slug), YA = () => TS.isYacht(slug), CI = () => TS.isCity(slug);   // CI: 16 Dec 2026, the private city tour
   const SLOTLEAD = 'Every time of the day is generated for you at the interval you choose. <b>Tick the times this product can be booked at.</b> Only the ticked times show on the booking calendar, after the customer picks a date.';
-  const W = () => (CI() ? { box: 'City tour booking settings', types: 'Locations, vehicles, tours', slots: 'Time slots', tr: 'Private Transfer', one: 'tour', One: 'Tour', name: '', ph: '', add: '',
+  const W = () => (CI() ? { box: (TS.CITY[slug].tours || []).some((t) => 'fly' in t) ? 'Airport transfer booking settings' : 'City tour booking settings', types: 'Locations, vehicles, tours', slots: 'Time slots', tr: 'Private Transfer', one: 'tour', One: 'Tour', name: '', ph: '', add: '',
       lead: 'The booking form asks in this order: <b>location, vehicle, tour, date and time, guests</b>. Everything it offers comes from the lists below. To sell something new later (Miracle Garden transfers, another activity), add a row: the form and the page follow.' }
     : YA() ? { box: 'Yacht booking settings', types: 'Yacht and prices', slots: 'Departure times', tr: 'Private Transfer', one: 'duration', One: 'Duration', name: '', ph: '', add: '',
       lead: 'A yacht is booked <b>by the hour</b>, for the whole boat. Set the yacht, the guest limits, the price per hour and the durations the customer can choose. The product page and its booking form follow these values.' }
@@ -108,12 +108,17 @@
   $('#cShOn').addEventListener('change', (e) => { csh().on = e.target.checked; $('#cShWrap').classList.toggle('is-off', !csh().on); touch(); });
   $('#cShA').addEventListener('input', (e) => { csh().a = numOf(e.target.value); e.target.classList.remove('is-bad'); touch(); });
   $('#cShC').addEventListener('input', (e) => { csh().c = numOf(e.target.value); e.target.classList.remove('is-bad'); touch(); });
-  function drawCity() { if (!CI()) return; const c = S.city, open = $$('#cTours details').map((d) => d.open), h = c.shared || { on: false, a: null, c: null };
+  // 22 Dec 2026 (client: the Airport Transfer page): a service of an airport transfer product carries three more fields: which flight
+  // details the checkout asks for (none, an arrival, a ride to the airport), the airport, and the line under its name in the card
+  const airCity = (c) => c.tours.some((t) => 'fly' in t);
+  const FLY = [['', 'None'], ['arrival', 'Airport arrival: flight number, arrival time, drop-off address'], ['departure', 'Ride to the airport: flight number, departure time, pickup time and place']];
+  function drawCity() { if (!CI()) return; const c = S.city, air = airCity(c), open = $$('#cTours details').map((d) => d.open), h = c.shared || { on: false, a: null, c: null };
     $('#cShOn').checked = !!h.on; $('#cShA').value = h.a == null ? '' : h.a; $('#cShC').value = h.c == null ? '' : h.c; $('#cShWrap').classList.toggle('is-off', !h.on);
     $('#cLocs').innerHTML = c.locs.map((l, i) => '<div class="row" data-cl="locs" data-i="' + i + '">' + acts('locs', i, c.locs.length, 'Location') + inp('Name', 'n', l.n, { ph: 'For example: Sharjah' }) + inp('Name of the comparison tab', 'cmp', l.cmp, { ph: 'Tour Options' }) + '</div>').join('');
     $('#cVehs').innerHTML = c.veh.map((v, i) => '<div class="row" data-cl="veh" data-i="' + i + '">' + acts('veh', i, c.veh.length, 'Vehicle') + inp('Name', 'n', v.n, { wide: 1, ph: 'For example: 28-Seater Bus' }) + inp('Maximum guests', 'max', v.max, { num: 1, min: 1 }) + sel('Picture', 'pic', v.pic || '', [['', 'No picture']].concat(TS.FLEET.map((f) => [f[0], f[0]]))) + '</div>').join('');
     const times = [['', 'No limit']].concat(TS.gen(30).map((x) => [x, lab(x)]));
-    $('#cTours').innerHTML = c.tours.map((t, i) => '<div class="row" data-cl="tours" data-i="' + i + '">' + acts('tours', i, c.tours.length, 'Tour') + inp('Name', 'n', t.n, { wide: 1, ph: 'For example: Miracle Garden Transfer' }) + sel('Location', 'loc', t.loc, c.locs.map((l) => [l.id, l.n || 'No name yet'])) + inp('Duration', 'dur', t.dur, { ph: 'For example: 4 to 5 hours' })
+    $('#cTours').innerHTML = c.tours.map((t, i) => '<div class="row" data-cl="tours" data-i="' + i + '">' + acts('tours', i, c.tours.length, 'Tour') + inp('Name', 'n', t.n, { wide: 1, ph: 'For example: Miracle Garden Transfer' }) + sel('Location', 'loc', t.loc, c.locs.map((l) => [l.id, l.n || 'No name yet'])) + inp(air ? 'Time on the road' : 'Duration', 'dur', t.dur, { ph: air ? 'For example: 20 to 45 minutes' : 'For example: 4 to 5 hours' })
+      + (air ? sel('Flight details asked at the checkout', 'fly', t.fly || '', FLY) + inp('Airport', 'port', t.port || '', { ph: 'For example: Sharjah International Airport (SHJ)' }) + inp('Line under the name', 'sub', t.sub || '', { wide: 1, ph: 'For example: From your address in Dubai to Sharjah airport' }) : '')
       + c.veh.map((v, k) => inp('Price, ' + esc(v.n || 'vehicle ' + (k + 1)) + ' (AED)', 'p' + k, t.p[k], { num: 1, ph: 'not offered' })).join('') + sel('Latest start', 'last', t.last || '', times)
       + '<details class="row__name cdet"' + (open[i] ? ' open' : '') + '><summary>Inclusions, itinerary and details</summary><div class="cdet__in">' + area('What\'s included', 'inc', toText('inc', t.inc), 'One line each.') + area('What\'s not included', 'exc', toText('exc', t.exc), 'One line each.')
       + inp('Film of this tour (a file of the media library, or a link)', 'video', t.video || '', { wide: 1, ph: 'No film' }) + inp('The itinerary starts with', 'start', t.start, { wide: 1 }) + area('Itinerary', 'route', toText('route', t.route), 'One stop per line: Place | Visit, Photo stop, Drive past or Optional | one sentence.') + inp('The itinerary ends with', 'end', t.end, { wide: 1 }) + inp('Note under the itinerary', 'note', t.note, { wide: 1 })
@@ -128,7 +133,7 @@
     if (add) { const k = add.dataset.cadd;
       if (k === 'locs') { let n = 1; while (c.locs.some((l) => l.id === 'l' + n)) n++; c.locs.push({ id: 'l' + n, n: '', cmp: '' }); }
       if (k === 'veh') { c.veh.push({ n: '', max: NaN, pic: '' }); c.tours.forEach((t) => t.p.push(null)); }
-      if (k === 'tours') c.tours.push({ n: '', loc: c.locs[0].id, dur: '', last: '', p: c.veh.map(() => null), sum: '', best: '', inc: [], exc: [], start: '', route: [], end: '', note: '', plan: [], know: [] });
+      if (k === 'tours') c.tours.push(Object.assign({ n: '', loc: c.locs[0].id, dur: '', last: '', p: c.veh.map(() => null), sum: '', best: '', inc: [], exc: [], start: '', route: [], end: '', note: '', plan: [], know: [] }, airCity(c) ? { fly: '', port: '', sub: '' } : {}));
       drawCity(); touch(); const r = $$('.row[data-cl="' + k + '"]'), f = $('input', r[r.length - 1]); if (f) f.focus(); return; }
     if (!b || b.disabled) return; const row = b.closest('.row'), k = row.dataset.cl, i = +row.dataset.i, act = b.dataset.cact, j = act === 'up' ? i - 1 : i + 1, l = c[k];
     const mv = (a) => { if (act === 'del') a.splice(i, 1); else { const x = a[i]; a[i] = a[j]; a[j] = x; } };

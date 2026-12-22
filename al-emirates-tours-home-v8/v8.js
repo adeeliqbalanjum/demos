@@ -61,9 +61,9 @@ const WORLDS = [
   { cls: ' world--big', k: 'dubai', img: 'img/v8-w-dubai.jpg', s: 'Dubai', b: 'Safaris, cruises, city tours and tickets.', em: money(low('dubai'), of('dubai').length + ' tours · from ') },
   { cls: ' world--wide', k: 'abudhabi', img: 'img/aet-o-abu-dhabi-city-tour.jpg', s: 'Abu Dhabi', b: 'The Grand Mosque and the capital in a day.', em: money(low('abudhabi'), of('abudhabi').length + ' tours · from ') },
   { cls: '', k: 'privatecar', img: 'img/v8-w-private.jpg', s: 'Private', b: 'Your own car and guide.', em: money(low('privatecar'), 'from ') },
-  { cls: '', k: null, img: 'img/aet-cat-city.jpg', s: 'Airport', b: 'Transfers to and from the airport.', em: 'Price on WhatsApp' },
+  { cls: '', k: null, page: A.hasPage('airport-transfer') ? 'airport-transfer' : null, img: 'img/aet-cat-city.jpg', s: 'Airport', b: 'Transfers to and from the airport.', em: A.hasPage('airport-transfer') ? money(200, 'from ') : 'Price on WhatsApp' },   // 22 Dec 2026: the Airport Transfer page; 200 = its lowest price (shared/airport.js)
 ];
-$('#bento').innerHTML = WORLDS.map((w) => '<a class="world' + w.cls + ' reveal" ' + (w.k ? 'href="' + A.catPage(w.k) + '"' : 'href="' + waLink('Hi, I need an airport transfer') + '" target="_blank" rel="noopener"') + '><img src="' + P(w.img) + '" alt="" loading="lazy"><i class="world__go">' + ICO(w.k ? 'arrow-right' : 'whatsapp') + '</i><span class="world__tx"><small>' + w.s + '</small><b>' + w.b + '</b><em>' + w.em + '</em></span></a>').join('');
+$('#bento').innerHTML = WORLDS.map((w) => '<a class="world' + w.cls + ' reveal" ' + (w.k ? 'href="' + A.catPage(w.k) + '"' : w.page ? 'href="' + A.pageOf(w.page) + '"' : 'href="' + waLink('Hi, I need an airport transfer') + '" target="_blank" rel="noopener"') + '><img src="' + P(w.img) + '" alt="" loading="lazy"><i class="world__go">' + ICO(w.k || w.page ? 'arrow-right' : 'whatsapp') + '</i><span class="world__tx"><small>' + w.s + '</small><b>' + w.b + '</b><em>' + w.em + '</em></span></a>').join('');
 
 /* ---------- four days out: panels that open ---------- */
 const xp = $('#xp');

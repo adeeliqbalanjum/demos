@@ -22,6 +22,11 @@
      thank-you-enquiry.html (instant enquiry, pay on arrival). The fields are those of the company's Desert Safari form
      (dasertsafaridubai.com: full name, e-mail, phone, WhatsApp, hotel / pickup location, special requests).
      The pickup location is asked where a pickup belongs to the booking (safari, cruise, private tour, or a transfer in the booking).
+     22 Dec 2026 (client: the Airport Transfer page, "the checkout page opens with the customer information and flight details
+     form ... the relevant flight information depending on the selected transfer type"): a booking that carries "air" (an airport
+     transfer; shared/airport.js) gets the set "Your flight". An ARRIVAL asks for the flight number, the flight arrival time and
+     the drop-off address (the pickup is the airport); a ride TO the airport asks for the flight number, the flight departure
+     time and the pickup time, and the pickup location in the set below (the drop-off is the airport). Other bookings never see it.
      Nothing is sent and nothing is charged in this preview. -->
 
 <header class="rnav is-solid" id="nav">
@@ -86,6 +91,36 @@
               <label class="fld__l" for="fMail"><span>E-mail</span><em>optional, for your voucher</em></label>
               <span class="fld__box"><input id="fMail" name="email" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" aria-describedby="eMail"><svg class="i" aria-hidden="true"><use href="#i-mail"/></svg></span>
               <small class="fld__err" id="eMail" hidden></small>
+            </div>
+          </div>
+        </div>
+
+        <div class="cset" id="cAirSet" role="group" aria-labelledby="cHA" hidden>
+          <h2 class="ccard__h" id="cHA"><i><svg class="i" aria-hidden="true"><use href="#i-plane"/></svg></i><span id="cAirH">Your flight</span></h2>
+          <p class="cair" id="cAirLine"></p>
+          <div class="cfields cfields--2">
+            <div class="fld" data-f="flight">
+              <label class="fld__l" for="fFlight"><span>Flight number <b aria-hidden="true">*</b></span></label>
+              <span class="fld__box"><input id="fFlight" name="flight" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="10" placeholder="EK 501" aria-describedby="eFlight"><svg class="i" aria-hidden="true"><use href="#i-plane"/></svg></span>
+              <small class="fld__err" id="eFlight" hidden></small>
+            </div>
+            <div class="fld" data-f="ftime">
+              <label class="fld__l" for="fFTime"><span><span id="lFTime">Flight arrival time</span> <b aria-hidden="true">*</b></span></label>
+              <span class="fld__box"><input id="fFTime" name="flight_time" type="time" step="60" aria-describedby="eFTime hFTime"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg></span>
+              <small class="fld__err" id="eFTime" hidden></small>
+              <small class="fld__hint" id="hFTime"></small>
+            </div>
+            <div class="fld fld--wide" data-f="ptime" id="cPTimeFld">
+              <label class="fld__l" for="fPTime"><span>Pickup time <b aria-hidden="true">*</b></span></label>
+              <span class="fld__box"><input id="fPTime" name="pickup_time" type="time" step="60" aria-describedby="ePTime hPTime"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg></span>
+              <small class="fld__err" id="ePTime" hidden></small>
+              <small class="fld__hint" id="hPTime">The time your driver is at your door.</small>
+            </div>
+            <div class="fld fld--wide" data-f="drop" id="cDropFld">
+              <label class="fld__l" for="fDrop"><span>Drop-off address <b aria-hidden="true">*</b></span></label>
+              <span class="fld__box"><input id="fDrop" name="dropoff" type="text" autocomplete="street-address" placeholder="Hotel name, building or area in Dubai" aria-describedby="eDrop hDrop"><svg class="i" aria-hidden="true"><use href="#i-map-pin"/></svg></span>
+              <small class="fld__err" id="eDrop" hidden></small>
+              <small class="fld__hint" id="hDrop">Your driver takes you to this address. You can still change it on WhatsApp.</small>
             </div>
           </div>
         </div>

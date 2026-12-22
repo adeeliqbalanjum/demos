@@ -5,7 +5,10 @@
      pay online                       -> thank-you.html          (successful payment)
      instant enquiry, pay on arrival  -> thank-you-enquiry.html  (enquiry)
    The order (booking + details + reference) travels on in the session storage under ORDER. Nothing is sent, nothing is charged:
-   this is the preview of the design. In WordPress the form posts to the booking plugin and "pay online" opens the payment service. */
+   this is the preview of the design. In WordPress the form posts to the booking plugin and "pay online" opens the payment service.
+   22 Dec 2026 (client, the Airport Transfer page): a booking with "air" = { kind: 'arrival' | 'departure', port } is an airport
+   transfer. The set "Your flight" then asks for what belongs to the kind: an arrival = flight number, flight arrival time, drop-off
+   address; a departure = flight number, flight departure time, pickup time (and the pickup location of the set below). */
 (function () {
 'use strict';
 const A = window.AET, { $, $$, ICO, AED, esc, RM } = A;
@@ -58,28 +61,46 @@ function pad() { document.body.style.paddingBottom = $('#cBar').offsetHeight + '
 addEventListener('resize', pad); if (window.ResizeObserver) new ResizeObserver(pad).observe($('#cBar')); A.onCurrency(drawPay);
 
 /* ---------- the details ---------- */
-const F = { name: $('#fName'), tel: $('#fTel'), wa: $('#fWa'), mail: $('#fMail'), pick: $('#fPick'), note: $('#fNote') }, same = $('#fSame');
-const ERR = { name: $('#eName'), tel: $('#eTel'), wa: $('#eWa'), mail: $('#eMail'), pick: $('#eDPick') };
-const needPick = !!B.needPickup;
+const F = { name: $('#fName'), tel: $('#fTel'), wa: $('#fWa'), mail: $('#fMail'), flight: $('#fFlight'), ftime: $('#fFTime'), ptime: $('#fPTime'), drop: $('#fDrop'), pick: $('#fPick'), note: $('#fNote') }, same = $('#fSame');
+const ERR = { name: $('#eName'), tel: $('#eTel'), wa: $('#eWa'), mail: $('#eMail'), flight: $('#eFlight'), ftime: $('#eFTime'), ptime: $('#ePTime'), drop: $('#eDrop'), pick: $('#eDPick') };
+// the airport transfer: which flight details this booking needs
+const AIR = B.air && (B.air.kind === 'arrival' || B.air.kind === 'departure') ? { kind: B.air.kind, port: String(B.air.port || 'the airport') } : null, ARR = !!AIR && AIR.kind === 'arrival', DEP = !!AIR && !ARR;
+const needPick = AIR ? DEP : !!B.needPickup;
+if (AIR) { $('#cAirSet').hidden = false; $('#cAirH').textContent = ARR ? 'Your flight and drop-off' : 'Your flight and pickup time';
+  $('#cAirLine').innerHTML = ICO(ARR ? 'plane-landing' : 'plane-takeoff') + '<span>' + (ARR ? 'Pickup: <b>' + esc(AIR.port) + '</b>, arrivals' : 'Drop-off: <b>' + esc(AIR.port) + '</b>, departures') + '</span>';
+  $('#lFTime').textContent = ARR ? 'Flight arrival time' : 'Flight departure time'; $('#hFTime').textContent = ARR ? 'The landing time on your ticket.' : 'The departure time on your ticket.';
+  $('#cPTimeFld').hidden = ARR; $('#cDropFld').hidden = DEP; F.flight.required = F.ftime.required = true; F.ptime.required = DEP; F.drop.required = ARR;
+  $('.clead').textContent = 'One short form with your flight and your booking is with us. We confirm it on WhatsApp.';
+  if (DEP) { $('#fPick').placeholder = 'Hotel name, building or area in Dubai'; } }
 $('#cPickSet').hidden = !needPick; F.pick.required = needPick; if (B.pickup) F.pick.value = B.pickup;
 // what was typed stays when the customer goes back to change the booking and returns
-try { const k = JSON.parse(sessionStorage.getItem(KEEP) || 'null'); if (k) { ['name', 'tel', 'wa', 'mail', 'note'].forEach((n) => { if (k[n]) F[n].value = k[n]; }); if (k.pick && !F.pick.value) F.pick.value = k.pick; if (k.same === false) same.checked = false; } } catch (e) { }
+try { const k = JSON.parse(sessionStorage.getItem(KEEP) || 'null'); if (k) { ['name', 'tel', 'wa', 'mail', 'note'].concat(AIR ? ['flight', 'ftime', 'ptime', 'drop'] : []).forEach((n) => { if (k[n]) F[n].value = k[n]; }); if (k.pick && !F.pick.value) F.pick.value = k.pick; if (k.same === false) same.checked = false; } } catch (e) { }
 function syncWa() { F.wa.readOnly = same.checked; if (same.checked) { F.wa.value = F.tel.value; mark('wa', ''); } }
 same.addEventListener('change', () => { syncWa(); if (!same.checked) { F.wa.value = ''; F.wa.focus(); } });
 F.tel.addEventListener('input', syncWa); syncWa();
 const digits = (v) => v.replace(/\D/g, '');
+const timeOk = (v) => { const m = /^(\d{1,2}):(\d{2})/.exec(v.trim()); return !!m && +m[1] < 24 && +m[2] < 60; };
+// a time as the customer reads it: "14:30" -> "2:30 PM"
+const t12 = (v) => { const m = /^(\d{1,2}):(\d{2})/.exec(String(v || '').trim()); if (!m) return ''; const h = +m[1]; return (h % 12 || 12) + ':' + m[2] + (h < 12 ? ' AM' : ' PM'); };
 const telOk = (v) => /^[+\d][\d\s().-]*$/.test(v.trim()) && digits(v).length >= 7 && digits(v).length <= 15;
 const CHECK = {
   name: (v) => (v.trim().length < 2 || !/\p{L}/u.test(v) ? 'Please enter your full name.' : ''),
   tel: (v) => (!v.trim() ? 'Please enter your contact number.' : !telOk(v) ? 'Please check this number. Add your country code, for example +971.' : ''),
   wa: (v) => (same.checked ? '' : !v.trim() ? 'Please enter your WhatsApp number.' : !telOk(v) ? 'Please check this number. Add your country code, for example +971.' : ''),
   mail: (v) => (v.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) ? 'Please check this e-mail address, or leave it empty.' : ''),
+  flight: (v) => (!AIR ? '' : !v.trim() ? 'Please enter your flight number, for example EK 501.' : !/^[A-Za-z0-9]{2,3}[\s-]?\d{1,4}[A-Za-z]?$/.test(v.trim()) ? 'Please check the flight number: the airline code and the number, for example EK 501.' : ''),
+  ftime: (v) => (AIR && !timeOk(v) ? (ARR ? 'Please enter the arrival time of your flight.' : 'Please enter the departure time of your flight.') : ''),
+  ptime: (v) => (DEP && !timeOk(v) ? 'Please enter the time we should pick you up.' : ''),
+  drop: (v) => (ARR && v.trim().length < 3 ? 'Please tell us where we drop you off: your hotel, building or area.' : ''),
   pick: (v) => (needPick && v.trim().length < 3 ? 'Please tell us where we pick you up: your hotel, building or area.' : '') };
 function mark(n, msg) { const box = F[n].closest('.fld'), e = ERR[n]; box.classList.toggle('is-bad', !!msg); F[n].setAttribute('aria-invalid', String(!!msg)); e.hidden = !msg; e.innerHTML = msg ? ICO('info') + '<span>' + esc(msg) + '</span>' : ''; }
 Object.keys(CHECK).forEach((n) => { F[n].addEventListener('blur', () => { if (F[n].value.trim() || F[n].closest('.fld').classList.contains('is-bad')) mark(n, CHECK[n](F[n].value)); });
   F[n].addEventListener('input', () => { if (F[n].closest('.fld').classList.contains('is-bad')) mark(n, CHECK[n](F[n].value)); keep(); }); });
 F.note.addEventListener('input', keep); same.addEventListener('change', keep);
-function details() { return { name: F.name.value.trim().replace(/\s+/g, ' '), tel: F.tel.value.trim(), wa: F.wa.value.trim(), mail: F.mail.value.trim(), pick: needPick ? F.pick.value.trim() : '', note: F.note.value.trim(), same: same.checked }; }
+function details() { const d = { name: F.name.value.trim().replace(/\s+/g, ' '), tel: F.tel.value.trim(), wa: F.wa.value.trim(), mail: F.mail.value.trim(), pick: needPick ? F.pick.value.trim() : '', note: F.note.value.trim(), same: same.checked };
+  // the airport transfer: the flight as typed (ftime and ptime keep the 24 hour value for the form) and as read (flightTime, pickupTime)
+  if (AIR) Object.assign(d, { flight: F.flight.value.trim().toUpperCase().replace(/[\s-]+/g, ' '), ftime: F.ftime.value.trim(), flightTime: t12(F.ftime.value), ptime: DEP ? F.ptime.value.trim() : '', pickupTime: DEP ? t12(F.ptime.value) : '', drop: ARR ? F.drop.value.trim() : '' });
+  return d; }
 function keep() { try { sessionStorage.setItem(KEEP, JSON.stringify(details())); } catch (e) { } }
 
 /* ---------- send: check, then the Thank You page of the way that was chosen ---------- */
