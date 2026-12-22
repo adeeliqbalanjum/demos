@@ -55,7 +55,19 @@
      2:00 PM" and "9:00 AM to 1:00 PM", its form 8:00 AM: no hours are printed beside the stops. TO CONFIRM.
    - Its child policy on the page (under 3 free, 3 to 10 the child rate) differs from the form (children 3 to 12): TO CONFIRM.
    - MORE VEHICLES on the Dubai City Tour: the ten other vehicles of the fleet under "View more vehicles", as on the Private City
-     Tour. Their prices are STAND-INS: the "Half Day Dubai" price of each vehicle's own form on the live site. TO CONFIRM. */
+     Tour. Their prices are STAND-INS: the "Half Day Dubai" price of each vehicle's own form on the live site. TO CONFIRM.
+
+   23 Dec 2026 (client: "a separate page for the Grand City Tour Abu Dhabi, showing only the relevant Abu Dhabi tour options"):
+   the product "Grand Mosque Abu Dhabi City Tour" takes the form of the Dubai City Tour, with Abu Dhabi values only.
+   - Shared Tour AED 149 per adult and AED 119 per child (3 to 12 years), Private Car 7-Seater AED 599 (up to 6), Private Van
+     13-Seater AED 999 (up to 12), one time 8:00 AM: the booking form of that page on the live site (read 30 Nov 2026).
+   - "10 hours", the transfer from Dubai, the guided visit of the mosque, the photo stop at Emirates Palace, the optional Heritage
+     Village and markets, the English-speaking guide: the list of its own live page. Nothing else is claimed as included.
+   - Not included: its page has no such list. The three lines here are those of the company's Dubai City Tour page: TO CONFIRM.
+   - The dress code and the visit notes of the mosque: as on the Private City Tour (the pages the client named). The film is the
+     STAND-IN of the Full-Day Abu Dhabi Tour. More vehicles are new rows, at prices the company gives.
+   - Which product he means by "Grand City Tour Abu Dhabi" is MY READING: his site also has "Abu Dhabi City Tour" (adult and child
+     AED 120, car 675, van 975), which can take the same form with one more entry here. */
 (function () {
   const PICK = 'Private pick-up and drop-off at any hotel or residence in Dubai', CAR = 'Private air-conditioned vehicle, for your group only', GUIDE = 'Licensed, English-speaking tour guide', FUEL = 'Fuel, parking and road tolls', WATER = 'Cold bottled water in the vehicle';
   const CANCEL = [['Cancellation', 'Free up to 24 hours before the tour'], ['Cancellation', 'A 100% charge applies within 24 hours of the tour'], ['Cancellation', 'Refunds, where due, are paid within 7 business days']];
@@ -68,6 +80,8 @@
     ['Sheikh Zayed Road', 'Drive past', 'The skyline drive from the Marina to Downtown.'],
   ];
   const DOWNTOWN = ['Downtown, Burj Khalifa and Dubai Mall', 'Visit', 'The tower from below, then time in Dubai Mall. Tickets to go up are optional.'];
+  const MOSQUE = [['Grand Mosque visit', 'An online access pass is booked ahead for your time; your guide helps you with it'], ['Grand Mosque visit', 'On Fridays visits stop around midday, so the day is planned around the opening hours'],
+    ['Dress code at the mosque', 'Women: loose, ankle-length clothing with long sleeves, hair covered'], ['Dress code at the mosque', 'Men: long trousers and a shirt with sleeves'], ['Dress code at the mosque', 'Bring your own abaya: the mosque no longer lends them']];
   window.AET_CITY = {
     'private-city-tour-by-fortuner': {
       name: 'Private City Tour',
@@ -132,6 +146,24 @@
             ['Dubai Marina and Marina Mall', 'Drive past', 'Through the towers of the Marina.'], ['Mall of the Emirates', 'Drive past', 'The mall known for Ski Dubai.'], ['Burj Khalifa', 'Drive past', 'The tallest building in the world, from the road.'], ['Dubai Mall', 'Visit', 'The last stop: time in one of the largest malls in the world.']],
           end: 'Drop-off at your hotel or residence in Dubai', note: 'The order can change with traffic and opening times.', plan: [],
           know: [['What to wear', 'Casual, comfortable clothes'], ['What to wear', 'Women: bring a headscarf for the mosque'], ['Tickets', 'Entry tickets are not in the price: Burj Khalifa, inside Dubai Frame and other attractions are paid on the spot'], ['Who it suits', 'Family-friendly, for all ages'], ['Who it suits', 'A first visit: the old and the new city in a few hours']].concat(CANCEL) },
+      ],
+    },
+    'grand-mosque-abu-dhabi-city-tour': {
+      name: 'Grand Mosque Abu Dhabi City Tour',
+      shared: { a: 149, c: 119 },
+      locs: [{ id: 'abudhabi', n: 'Abu Dhabi', cmp: 'Tour Options' }],
+      show: 2,
+      veh: [{ n: 'Private Car 7-Seater', max: 6, pic: '7 Seater' }, { n: 'Private Van 13-Seater', max: 12, pic: '15 Seater Coach' }],
+      from: '08:00', to: '08:00',
+      tours: [
+        { n: 'Grand Mosque Abu Dhabi City Tour', loc: 'abudhabi', dur: '10 hours', last: '', p: [599, 999], sum: '', best: '',
+          inc: ['Round-trip transfer from Dubai in an air-conditioned vehicle', 'Guided tour of the Sheikh Zayed Grand Mosque', 'Photo stop at Emirates Palace', 'English-speaking professional tour guide'],
+          exc: ['Food and drinks (unless stated)', 'Personal expenses', 'Tips and gratuities'],
+          video: 'video/city-abu-dhabi.mp4',
+          start: 'Pick-up in Dubai, then about an hour and a half by road',
+          route: [['Sheikh Zayed Grand Mosque', 'Visit', 'A guided visit: the courtyard, the domes and the prayer halls.'], ['Emirates Palace', 'Photo stop', 'The gold-domed hotel on the waterfront of the capital.'], ['Heritage Village and the cultural markets', 'Optional', 'Crafts, a small souk and traditional Emirati life.']],
+          end: 'Back to Dubai, about an hour and a half by road', note: 'The order can change with traffic and the opening hours of the mosque.', plan: [],
+          know: MOSQUE.concat([['Who it suits', 'Guests staying in Dubai who want to see the capital and be back the same evening']], CANCEL) },
       ],
     },
   };

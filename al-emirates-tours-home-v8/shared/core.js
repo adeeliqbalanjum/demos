@@ -12,7 +12,7 @@ const BASE = 'shared/';
 const P = (p) => (p ? BASE + p : p);
 const IMG = { 'dhow-cruise-marina': 'img/aet-o-dhow-cruise.jpg', 'dubai-city-tour': 'img/aet-o-dubai-city-tour.jpg', 'book-abu-dhabi-city-tour': 'img/aet-o-abu-dhabi-city-tour.jpg' };
 const IMG8 = {}; '5-star-mega-yacht-dinner-cruise atlantis-aquaventure-water-park creek-dhow-cruise desert-safari-with-falcon-photo dhow-cruise-al-seef dhow-cruise-marina dolphinarium-dubai-tickets dubai-aquarium-and-underwater-zoo dubai-city-tour dubai-frame-tickets evening-desert-safari-dubai global-village-tickets miracle-garden-dubai-tickets morning-desert-safari-dubai motiongate-tickets musandam-dhow-cruise-tour overnight-desert-safari premium-desert-safari premium-dinner-cruise-marina private-desert-safari private-morning-desert-safari-with-quad-bike private-morning-desert-safari private-vip-desert-safari'.split(' ').forEach((k) => { IMG8[k] = 'img/v8-t-' + k + '.jpg'; });
-Object.assign(IMG8, { 'desert-safari-abu-dhabi': 'img/v8-t-desert-safari-abu-dhabi.jpg', 'desert-safari-with-dune-buggy': 'img/v8-x-buggy.jpg', 'desert-safari-with-quad-bike': 'img/v8-x-quad.jpg', 'img-world-of-adventure-ticket': 'img/v8-x-img.jpg', 'ski-dubai-snow-park': 'img/v8-x-ski.jpg' });
+Object.assign(IMG8, { 'desert-safari-abu-dhabi': 'img/v8-t-desert-safari-abu-dhabi.jpg', 'desert-safari-with-dune-buggy': 'img/v8-x-buggy.jpg', 'desert-safari-with-quad-bike': 'img/v8-x-quad.jpg', 'img-world-of-adventure-ticket': 'img/v8-x-img.jpg', 'ski-dubai-snow-park': 'img/v8-x-ski.jpg', 'grand-mosque-abu-dhabi-city-tour': 'img/aet-o-abu-dhabi-city-tour.jpg' });
 const TOURS = (window.AET_TOURS || []).map((t) => Object.assign({}, t, { unit: t.cat === 'private' && !/private-city-tour/.test(t.slug) ? 'per person' : t.unit, img: P(IMG8[t.slug] || t.img || IMG[t.slug] || null) }));
 
 /* ---------- what the client edits per tour in the dashboard (here: sample values) ----------
@@ -175,9 +175,20 @@ function renderBar() {
 
 /* ---------- tour cards ---------- */
 const FEATURED = ['desert-safari-dubai-in-99-aed', 'dhow-cruise-marina', 'dubai-city-tour', 'burj-khalifa-at-the-top-tickets', 'book-abu-dhabi-city-tour', 'dinner-dhow-cruise-canal', 'desert-safari-with-falcon-photo', 'museum-of-the-future-tickets', 'overnight-desert-safari', '5-star-mega-yacht-dinner-cruise', 'private-city-tour-by-fortuner'];
-const ORDER = FEATURED.map(bySlug).filter(Boolean).concat(TOURS.filter((t) => !FEATURED.includes(t.slug) && t.cat !== 'visa'));
-const FILTERS = [['all', 'All'], ['safari', 'Desert safari'], ['cruise', 'Cruises'], ['private', 'City tours'], ['tickets', 'Tickets'], ['dubai', 'Dubai'], ['abudhabi', 'Abu Dhabi'], ['privatecar', 'Private']];
-const inFilter = (t, k) => k === 'all' ? true : k === 'dubai' ? t.place === 'Dubai' : k === 'abudhabi' ? t.place === 'Abu Dhabi' : k === 'privatecar' ? /^private/i.test(t.name) : t.cat === k;
+const PCT = 'private-city-tour-by-fortuner', isPCT = (t) => /^private-city-tour/.test(t.slug), isDup = (t) => isPCT(t) && t.slug !== PCT;
+const ORDER = FEATURED.map(bySlug).filter(Boolean).concat(TOURS.filter((t) => !FEATURED.includes(t.slug) && t.cat !== 'visa')).filter((t) => !isDup(t));
+const FILTERS = [['all', 'All'], ['safari', 'Desert safari'], ['cruise', 'Cruises'], ['private', 'City tours'], ['tickets', 'Tickets'], ['dubai', 'Dubai'], ['abudhabi', 'Abu Dhabi']];
+const isYacht8 = (t) => t.cat === 'cruise' && (t.unit === 'per hour' || /yacht party/i.test(t.name));
+const inFilter = (t, k) => isDup(t) ? false : k === 'all' ? true : isPCT(t) ? k === 'privatecar' : k === 'privatecar' ? false : k === 'dubai' ? t.place === 'Dubai' : k === 'abudhabi' ? t.place === 'Abu Dhabi' : t.cat === k;
+const SERVICES = [['city', 'City Tours', (t) => t.cat === 'private'], ['tickets', 'Tickets', (t) => t.cat === 'tickets'], ['safari', 'Desert Safari', (t) => t.cat === 'safari'], ['cruise', 'Cruises', (t) => t.cat === 'cruise' && !isYacht8(t)], ['yacht', 'Yachts', isYacht8]];
+const PLACES8 = ['Dubai', 'Abu Dhabi', 'Ras Al Khaimah', 'Sharjah', 'Musandam'], gid = (x) => x.toLowerCase().replace(/[^a-z]+/g, '-');
+function groupsOf(k) { const l = ORDER.filter((t) => inFilter(t, k)), out = [], add = (id, title, list) => { if (list.length) out.push({ id, title, list }); };
+  if (k === 'dubai' || k === 'abudhabi') { const pl = k === 'dubai' ? 'Dubai' : 'Abu Dhabi'; SERVICES.forEach((s) => add(s[0], s[0] === 'city' ? pl + ' City Tours' : s[1], l.filter(s[2]))); }
+  else if (k === 'cruise') { add('cruise', 'Cruises in Dubai', l.filter((t) => !isYacht8(t) && t.place === 'Dubai')); add('yacht', 'Yachts', l.filter(isYacht8)); PLACES8.slice(1).forEach((p) => add(gid(p), p, l.filter((t) => !isYacht8(t) && t.place === p))); }
+  else if (k === 'safari' || k === 'tickets' || k === 'private') PLACES8.forEach((p) => add(gid(p), p, l.filter((t) => t.place === p)));
+  else add('all', '', l);
+  return out; }
+const listOf = (k) => (k === 'all' ? ORDER.slice() : [].concat.apply([], groupsOf(k).map((g) => g.list)));
 let saved = []; try { saved = JSON.parse(localStorage.getItem('aet-saved') || '[]'); } catch (e) {}
 /* 30 Nov 2026: EVERY tour has its own page: tour.html for the 99 AED safari, tour.html?t=<slug> for the others (one template,
    as in WordPress). The picture, the name and the button of a card lead there; the reserve panel opens from the tour page, the
@@ -208,7 +219,7 @@ function mountCards(cfg) { cardsCfg = cfg; S.shown = cfg.per || 8;
 function setFilter(k) { if (!cardsCfg) return; S.filter = FILTERS.some((f) => f[0] === k) ? k : 'all'; S.shown = cardsCfg.per || 8; renderCards(); cardsCfg.cards.scrollLeft = 0; }
 function renderCards() { const c = cardsCfg; if (!c) return;
   $$('.chip', c.chips).forEach((x) => { const on = x.dataset.chip === S.filter; x.classList.toggle('is-on', on); x.setAttribute('aria-selected', String(on)); if (on && c.chips.scrollWidth > c.chips.clientWidth) c.chips.scrollTo({ left: Math.max(0, x.offsetLeft - 20), behavior: RM ? 'instant' : 'smooth' }); });
-  const list = ORDER.filter((t) => inFilter(t, S.filter));
+  const list = listOf(S.filter);
   const n = c.all ? Math.min(list.length, c.all) : Math.min(S.shown, list.length);
   c.cards.innerHTML = list.slice(0, n).map(cardHTML).join('');
   if (c.more) c.more.hidden = list.length - n <= 0; if (c.count) c.count.textContent = 'Showing ' + n + ' of ' + list.length; }
@@ -216,13 +227,13 @@ document.addEventListener('click', (e) => { const a = e.target.closest('[data-fi
 
 /* ---------- the booking, handed to the checkout page (20 Dec 2026) ---------- */
 const BKEY = 'aet-booking';
-const waysOf = (t) => (t.cat === 'transfer' || t.unit === 'per hour' || RIDE8[t.slug] ? ['arrival', 'online', 'wa'] : ['enquiry', 'wa']);
+const waysOf = (t) => (t.cat === 'transfer' || t.unit === 'per hour' || RIDE8[t.slug] ? ['arrival', 'online', 'wa'] : t.cat === 'cruise' ? ['enquiry', 'online', 'wa'] : ['enquiry', 'wa']);
 function booking() { const t = tour(), cu = custom();
   return { v: 1, slug: t.slug, name: nameOf(t), img: t.img || '', cat: t.cat, place: t.dest || '', date: iso(S.date), time: cu && cu.time ? cu.time : t.cat === 'safari' ? 'pickup 3:00 to 3:30 PM' : '',
     text: cu ? cu.text : gWord() + ' (' + gSplit() + ')' + (S.addon ? ' + quad bike' : ''),
     rows: cu && cu.rows ? cu.rows.filter(Boolean) : [['Guests', gSplit().replace(' · ', ', ')]].concat(t.unit === 'per car' ? [['Private cars', String(cars())]] : [], S.addon && t.cat === 'safari' ? [['Add-on', 'Quad bike, 30 min']] : []),
     sum: cu && cu.sum ? cu.sum : [], label: cu && cu.label ? cu.label : 'Total', amount: total(), cur: CUR, pay: cu && cu.pay ? cu.pay : '', ways: cu && cu.ways ? cu.ways : waysOf(t), pickup: S.pickup || '',
-    needPickup: cu && cu.pickup != null ? !!cu.pickup : PICKUP(t) || t.cat === 'private' || (t.cat === 'cruise' && t.unit !== 'per hour'), air: cu && cu.air ? cu.air : null, back: location.href, at: Date.now() }; }
+    needPickup: cu && cu.pickup != null ? !!cu.pickup : PICKUP(t) || t.cat === 'private', air: cu && cu.air ? cu.air : null, back: location.href, at: Date.now() }; }
 function book() { const ride = RIDE8[tour().slug] && !custom(); if (ride) { location.href = pageOf(tour()) + '#buy'; return; }   // a ride is chosen on its own page
   if (!(total() > 0) || (custom() || {}).hold) { const c = $('#buy'); if (c) c.scrollIntoView({ behavior: RM ? 'auto' : 'smooth' }); return; }   // nothing chosen yet: back to the card
   const data = JSON.stringify(booking()); let kept = true; try { sessionStorage.setItem(BKEY, data); } catch (e) { kept = false; }
@@ -277,7 +288,7 @@ function mountFoot(el) { el.classList.add('foot', 'foot--box');
   el.innerHTML = '<div class="wrap"><div class="fbox"><div class="fbox__grid"><div class="fco"><span class="foot__plate"><img class="foot__logo" src="' + P('img/logo-official.png') + '" alt="Al Emirates Tours and Travels" width="180" height="49" loading="lazy"></span><p>Desert safaris, dhow cruises, city tours, tickets and visas across the UAE. Booked in a minute, confirmed on WhatsApp, paid on arrival.</p>'
     + '<div class="fco__box"><b>Al Emirates Tours &amp; Travels</b><span>Tour operator in Dubai, United Arab Emirates. Operating since 2021.</span><em><u>Since 2021</u><i></i><u>10,000+ guests</u><i></i><u>5.0 ' + ICO('star') + ' on Google</u></em></div>' + socialHTML() + '</div>'
     + '<div class="facc">'
-    + grp('Our services', '<a href="' + catPage('safari') + '">Dubai Desert Safari Packages</a><a href="' + catPage('dubai') + '">Dubai Tours &amp; Attractions</a><a href="' + catPage('abudhabi') + '">Abu Dhabi Tours &amp; Attractions</a>' + (hasPage('airport-transfer') ? '<a href="' + pageOf('airport-transfer') + '">Airport Transfers</a>' : '<a href="' + waLink('Hi, I need an airport transfer') + '" target="_blank" rel="noopener">Airport Transfers</a>') + '<a href="' + catPage('privatecar') + '">Private City Tours &amp; Transfers</a><a href="#plan">Group bookings</a>')
+    + grp('Our services', '<a href="' + catPage('safari') + '">Dubai Desert Safari Packages</a><a href="' + catPage('dubai') + '">Dubai Tours &amp; Attractions</a><a href="' + catPage('abudhabi') + '">Abu Dhabi Tours &amp; Attractions</a>' + (hasPage('airport-transfer') ? '<a href="' + pageOf('airport-transfer') + '">Airport Transfers</a>' : '<a href="' + waLink('Hi, I need an airport transfer') + '" target="_blank" rel="noopener">Airport Transfers</a>') + '<a href="' + (hasPage(PCT) ? pageOf(PCT) : catPage('private')) + '">Private City Tours &amp; Transfers</a><a href="#plan">Group bookings</a>')
     + grp('Support', '<a href="#why">About Us</a><a href="#plan">Contact Us</a><a href="#" data-soon="The Privacy Policy page comes with the full site">Privacy Policy</a><a href="#" data-soon="The Terms page comes with the full site">Terms &amp; Conditions</a><a href="#" data-soon="The Cancellation policy page comes with the full site">Cancellation policy</a>')
     + grp('Insights', '<a href="#questions">FAQs</a><a href="#" data-soon="The blog comes with the full site">Blogs</a><a href="#proof">Reviews</a>')
     + grp('Contact us', '<a href="tel:+971581320909">' + ICO('phone') + '<span><b>Call us</b>+971 58 132 0909</span></a><a href="mailto:info@alemiratestours.com">' + ICO('mail') + '<span><b>Email us</b>info@alemiratestours.com</span></a><a href="#plan">' + ICO('map-pin') + '<span><b>Visit our office</b>Dubai, United Arab Emirates</span></a>')
@@ -294,5 +305,5 @@ function cycle(n, ms, onGo) { let i = 0, t = 0, last = performance.now(), paused
   raf = requestAnimationFrame(tick); return api; }
 
 fill(); render();
-return { book, booking, BKEY, waysOf, CAR, cars, hasPage, FORMS, pAdult, pChild, setCalc(slug, fn) { CALC = fn ? { slug, fn } : null; render(); }, $, $$, RM, WA, P, TOURS, CATS, CATN, CATICO, LABELS, FILTERS, ORDER, FLAGSHIP, pageOf, catPage, bySlug, nameOf, AED, AEDS, CURS, get cur() { return CUR; }, setCurrency, onCurrency(fn) { curListeners.push(fn); }, paint, socialHTML, inFilter, openTab, addDays, iso, ICO, STARS, esc, pad, waLink, OFFERS, TIMELINE, INCLUDED, REVIEWS, FAQS, S, set, pick, tour, total, gWord, onRender(fn) { listeners.push(fn); fn(S, tour()); }, mountBar, mountCards, cardHTML, setFilter, openPanel, mountFaq, mountFoot, reveal, fill, stickyAfter, scroller, cycle, panel };
+return { book, booking, BKEY, waysOf, groupsOf, listOf, PCT, CAR, cars, hasPage, FORMS, pAdult, pChild, setCalc(slug, fn) { CALC = fn ? { slug, fn } : null; render(); }, $, $$, RM, WA, P, TOURS, CATS, CATN, CATICO, LABELS, FILTERS, ORDER, FLAGSHIP, pageOf, catPage, bySlug, nameOf, AED, AEDS, CURS, get cur() { return CUR; }, setCurrency, onCurrency(fn) { curListeners.push(fn); }, paint, socialHTML, inFilter, openTab, addDays, iso, ICO, STARS, esc, pad, waLink, OFFERS, TIMELINE, INCLUDED, REVIEWS, FAQS, S, set, pick, tour, total, gWord, onRender(fn) { listeners.push(fn); fn(S, tour()); }, mountBar, mountCards, cardHTML, setFilter, openPanel, mountFaq, mountFoot, reveal, fill, stickyAfter, scroller, cycle, panel };
 })();

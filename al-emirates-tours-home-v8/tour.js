@@ -12,7 +12,7 @@ const FLAG = A.FLAGSHIP, ASK = new URLSearchParams(location.search).get('t');
 const THIS = ASK && bySlug(ASK) && A.hasPage(ASK) ? ASK : FLAG, T = bySlug(THIS), HOME = 'index.html', RICH = THIS === FLAG;
 const PG = (window.AET_PAGES || {})[THIS] || {};
 const NAME = RICH ? 'Desert Safari Dubai in 99 AED' : T.name;
-const KIND = { safari: ['Desert safaris', 'safari', 'More desert safaris', 'Same desert, a different day.'], cruise: ['Cruises and yachts', 'cruise', 'More cruises and yachts', 'Another way onto the water.'], tickets: ['Tickets and parks', 'tickets', 'More tickets and parks', 'More to see while you are here.'], private: ['City and private tours', 'tour', 'More city and private tours', 'Another way around the city.'], visa: ['Visas', 'visa', 'More visas', 'Other visas we arrange.'], transfer: ['Private tours and transfers', 'transfer', 'City tours in a private vehicle', 'The same vehicles, for a day in the city.'] }[T.cat] || ['Tours', 'tour', 'More tours', 'You may also like.'];
+const KIND = { safari: ['Desert safaris', 'safari', 'More desert safaris', 'Same desert, a different day.'], cruise: ['Cruises and yachts', 'cruise', 'More cruises and yachts', 'Another way onto the water.'], tickets: ['Tickets and parks', 'tickets', 'More tickets and parks', 'More to see while you are here.'], private: ['City tours', 'tour', 'More city tours', 'Another way around the city.'], visa: ['Visas', 'visa', 'More visas', 'Other visas we arrange.'], transfer: ['Tours', 'transfer', 'City tours in a private vehicle', 'The same vehicles, for a day in the city.'] }[T.cat] || ['Tours', 'tour', 'More tours', 'You may also like.'];
 const busy = () => ['panel-open', 'menu-open', 'lb-open'].some((c) => document.body.classList.contains(c));
 
 /* ---------- small helpers ---------- */
@@ -444,7 +444,7 @@ if (!RICH) {
       KNOW = [['clock', 'Boarding', (BOARD ? ['Boarding time: ' + BOARD] : []).concat(TK.board || [])], ['calendar-check', 'Cancellation', [cancel, 'Tell us on WhatsApp and we cancel or move the booking']], TK.deck ? ['sailboat', 'On board', TK.deck] : null].filter((k) => k && k[2].length);
       QA = (BOARD ? [['What time is boarding?', 'Boarding is at ' + BOARD + '. You choose the date when you book; there is no time slot to pick.']] : []).concat([['Can I cancel my booking?', 'Yes. ' + cancel + '.']],
         anyTr ? [['Is hotel transfer included?', 'It is not in the cruise price. You can add a ' + (SH ? 'Shared Transfer' + (TK.noTr ? '' : ' or a Private Transfer') : 'Private Transfer') + ' when you book, and its price goes into your grand total.']] : [], TK.qa || []); } }
-  const same = TOURS.filter((t) => (T.cat === 'transfer' ? /^private-city-tour|^dubai-city-tour$/.test(t.slug) : t.cat === T.cat) && t.slug !== THIS), near = (t) => (t.img ? 0 : 2) + (t.place === T.place ? 0 : 1);
+  const same = (T.cat === 'visa' ? TOURS : A.ORDER).filter((t) => (T.cat === 'transfer' ? /^private-city-tour|^dubai-city-tour$/.test(t.slug) : t.cat === T.cat) && t.slug !== THIS), near = (t) => (t.img ? 0 : 2) + (t.place === T.place ? 0 : 1);
   ALSO = same.slice().sort((a, b) => near(a) - near(b)).slice(0, 4).map((t) => t.slug);
 }
 const LABELS = { bestseller: ['Bestseller', 'thumbs-up'], recommended: ['Recommended', 'badge-check'], fresh: ['New', 'sparkles'] };
@@ -478,7 +478,7 @@ lb.addEventListener('click', (e) => { if (e.target === lb || e.target.id === 'lb
 
 /* ---------- name, labels, facts ---------- */
 $('#tName').textContent = NAME; $('#crumbName').textContent = NAME; document.title = NAME + ' · Al Emirates Tours · tour page concept';
-$('#crumbCat').textContent = KIND[0]; $('#crumbCat').href = A.catPage(T.cat === 'transfer' ? 'privatecar' : T.cat); $('#rowUnit').textContent = 'from, ' + T.unit;
+$('#crumbCat').textContent = KIND[0]; $('#crumbCat').href = A.catPage(T.cat === 'transfer' ? 'all' : T.cat); $('#rowUnit').textContent = 'from, ' + T.unit;
 $('#tLabels').innerHTML = T.labels.map((k) => '<span class="lab lab--' + k + '">' + ICO(LABELS[k][1]) + LABELS[k][0] + '</span>').join('') + (T.save ? '<span class="lab lab--save">' + ICO('badge-percent') + 'Save ' + T.save + '%</span>' : '') + '<span class="lab lab--place">' + ICO('map-pin') + esc(CT ? CY.locs.map((l) => l.n).join(' and ') : T.place) + '</span>';
 $('#tFacts').innerHTML = FACTS.map(([ic, s, b]) => '<li class="tfact"><i class="ic">' + ICO(ic) + '</i><span><small>' + s + '</small><b>' + b + '</b></span></li>').join('');
 const FROM = RD ? Math.min.apply(null, RD.main.map((o) => o.v)) : CT ? (SHR ? Math.min(SHR.a, SHR.c) : Math.min.apply(null, CY.tours[0].p.filter((x) => x != null))) : YA ? Y.rate : PS ? Math.min.apply(null, TK.types.map((o) => o[1])) : T.price;   // a yacht: its hourly price   // saved product settings: "from" = the cheapest ticket option
@@ -521,7 +521,7 @@ if (FM && FM.none) {                                                            
       label: ex ? 'Grand total' : '', parts: ex ? (CRU ? 'Cruise ' : 'Tickets ') + A.AEDS(sum) + (tr ? ' + private transfer ' : ' + shared transfer ') + A.AEDS(ex) : '',
       // 20 Dec 2026: the lines for the checkout page and the bar. A pickup place is asked for a safari, a cruise, a private tour, and wherever a transfer is in the booking
       rows: [MANY ? [CRU ? 'Package' : 'Ticket type', ty[0]] : null, parts.length ? [GUESTS && !OTHER.some((i) => LQ[i]) && !XQ.some(Boolean) ? 'Guests' : 'Your choice', parts.join(', ')] : null, tr ? ['Private transfer', tr[0]] : sh ? ['Shared transfer', sh.pp ? gWords(sh.g) + ' × ' + A.AEDS(sh.p) : 'One price for the booking'] : null],
-      sum: ex ? [[CRU ? 'Cruise' : 'Tickets', sum], [tr ? 'Private transfer' : 'Shared transfer', ex]] : [], pickup: !!(tr || sh) || (T.cat !== 'tickets' && T.cat !== 'visa'),
+      sum: ex ? [[CRU ? 'Cruise' : 'Tickets', sum], [tr ? 'Private transfer' : 'Shared transfer', ex]] : [], pickup: !!(tr || sh) || (T.cat !== 'tickets' && T.cat !== 'visa' && T.cat !== 'cruise'),
       bar: (MANY ? ty[0] + ' · ' : '') + (parts.join(', ') || 'Nothing chosen yet') + (tr ? ' · private transfer' : sh ? ' · shared transfer' : '') }; });
 }
 /* ---------- the package card (1 Dec 2026, client): the sum with its lines, and the add-ons ----------
@@ -851,7 +851,7 @@ if (RD && KNOW.length) { $('#knowEb').textContent = 'Before you go'; $('#knowH')
 $('#tHlList').innerHTML = HL.map((x) => '<li>' + ICO('circle-check') + '<span>' + esc(x) + '</span></li>').join(''); $('#highlights').hidden = !HL.length;
 if (!RICH) { const hl = PG.k === 'h' && !TKT; $('#incEb').textContent = hl ? 'On this tour' : 'In the price'; $('#incYesH').textContent = hl ? 'Highlights' : 'What\'s included'; $('#incH').innerHTML = hl ? 'What you see and do.' : EXCLUDED.length ? 'What is in the price, <span class="soft">and what is not.</span>' : 'What is in the price.';
   $('#faqH').textContent = 'The questions guests ask before they book.'; $('#faqWa').href = waLink('Hi, I have a question about ' + NAME);
-  $('#alsoEb').textContent = KIND[2]; $('#alsoH').textContent = KIND[3]; $('#alsoAllT').textContent = 'All ' + KIND[0].toLowerCase(); $('#alsoAll').href = A.catPage(T.cat === 'transfer' ? 'privatecar' : T.cat); $('#also').hidden = !ALSO.length; }
+  $('#alsoEb').textContent = KIND[2]; $('#alsoH').textContent = KIND[3]; $('#alsoAllT').textContent = 'All ' + KIND[0].toLowerCase(); $('#alsoAll').href = A.catPage(T.cat === 'transfer' ? 'all' : T.cat); $('#also').hidden = !ALSO.length; }
 if (TKT) {                                          // the tickets page: the names of its parts are the client's (4 Dec 2026)
   $('#incEb').textContent = 'Inclusions & Exclusions'; $('#incH').innerHTML = EXCLUDED.length ? 'What the ' + (CRU ? 'cruise' : YA ? 'hire' : 'ticket') + ' includes, <span class="soft">and what it does not.</span>' : 'What the ' + (CRU ? 'cruise' : YA ? 'hire' : 'ticket') + ' includes.';
   $('#knowEb').textContent = 'Know before you go'; $('#knowH').textContent = CRU ? 'What to know before you board.' : YA ? 'What to know before you sail.' : 'What to know before your visit.'; $('#faqEb').textContent = 'FAQs';

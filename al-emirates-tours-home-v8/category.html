@@ -17,7 +17,7 @@
 
 <!-- CATEGORY PAGE (30 Nov 2026): the page behind every kind of tour on the home page (the four places, the menu cards, the footer
      lists, "Tours" in the header). One template: category.html = all tours, category.html?c=safari | cruise | private | tickets |
-     dubai | abudhabi | privatecar. Every card opens the tour's own page (tour.html?t=<slug>). In WordPress this is the tour archive. -->
+     dubai | abudhabi (privatecar leads to the Private City Tour page). Every card opens the tour's own page (tour.html?t=<slug>). In WordPress this is the tour archive. -->
 
 <header class="rnav is-solid" id="nav">
   <div class="rnav__left">
@@ -47,6 +47,8 @@
     <p id="catCount" aria-live="polite"></p>
     <label class="catsort"><span>Sort by</span><select id="catSort" aria-label="Sort the tours"><option value="top">Most booked first</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option></select><svg class="i" aria-hidden="true"><use href="#i-chevron-down"/></svg></label>
   </div>
+  <!-- 23 Dec 2026 (client): a list with more than one section (Dubai and Abu Dhabi by service, a kind of tour by place) is drawn here -->
+  <div id="catGroups" hidden></div>
   <div class="cards catcards" id="catCards"></div>
   <p class="cards__more catmore"><button class="btn btn--ghost" id="catMore" type="button">Show more tours</button><span id="catShown"></span></p>
 </section>
@@ -70,7 +72,7 @@
     <div class="dgrid" id="dGrid"></div>
     <nav class="dlist" aria-label="More">
       <a href="index.html">Home <svg class="i" aria-hidden="true"><use href="#i-chevron-right"/></svg></a>
-      <a href="category.html?c=privatecar">Private tours and transfers <svg class="i" aria-hidden="true"><use href="#i-chevron-right"/></svg></a>
+      <a href="tour.html?t=private-city-tour-by-fortuner">Private city tour <svg class="i" aria-hidden="true"><use href="#i-chevron-right"/></svg></a>
       <a href="tour.html?t=airport-transfer">Airport transfer <svg class="i" aria-hidden="true"><use href="#i-chevron-right"/></svg></a>
       <a href="index.html#proof">Reviews <svg class="i" aria-hidden="true"><use href="#i-chevron-right"/></svg></a>
       <a href="index.html#why">About <svg class="i" aria-hidden="true"><use href="#i-chevron-right"/></svg></a>
