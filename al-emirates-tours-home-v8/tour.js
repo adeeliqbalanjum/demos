@@ -66,8 +66,10 @@ const ADDX = [
 const xTag = (a) => '<i class="ztag ztag--' + (ZONES[a.zone] ? a.zone : 'person') + '">' + (ZONES[a.zone] || 'Per Person') + '</i>';
 const xName = (a) => a.n + (ZONES[a.zone] && !/inside|outside/i.test(a.n) ? ' (' + ZONES[a.zone] + ')' : '');   // the name in the booking text
 /* 3 Dec 2026 (client): three ways to go on, as on the company's other booking form: pay on arrival, pay online, WhatsApp */
-const PAYS = [['arrival', 'hand-coins', 'Pay on Arrival', 'Pay cash to the driver after pickup'], ['online', 'credit-card', 'Pay Online', 'Pay securely now by card'], ['wa', 'whatsapp', 'WhatsApp', 'Send this booking to us on WhatsApp']];
-let PAY = 'arrival';
+/* 22 Dec 2026 (client, final changes): "I only need these two options: Send Enquiry, WhatsApp. Please remove Online Payment and
+   Pay on Arrival." The choice travels to the checkout page, where the customer's details are asked before either of the two. */
+const PAYS = [['enquiry', 'mail', 'Send Enquiry', 'Your enquiry goes to our team by e-mail'], ['wa', 'whatsapp', 'WhatsApp', 'Send the whole booking to us on WhatsApp']];
+let PAY = 'enquiry';
 const XA = ADDX.map(() => 0); let xOn = false;      // how many of each, and whether the add-ons switch of the card is on
 let ADDONS = ADDX;
 let KNOW = [
@@ -540,14 +542,14 @@ const xCard = (a, i) => '<div class="bx" data-xcard="' + i + '"><span class="bx_
 function xSync() { $$('[data-xcard]').forEach((c) => { const i = +c.dataset.xcard, q = xOn ? XA[i] : 0; c.classList.toggle('is-on', q > 0); $('[data-xn]', c).textContent = q; $('[data-by="-1"]', c).disabled = q < 1; $('[data-by="1"]', c).disabled = q >= ADDX[i].max; }); }
 if (HASPK) {
   $('#buyAdd').hidden = false; $('#buyXs').innerHTML = ADDX.map(xCard).join(''); $('#buy').classList.add('tbuy--pk');
-  A.setCalc(PKGS_SLUGS(), (S, t) => { const k = pkSum(S, t); return { amount: k.amount, text: [k.who].concat(k.xs).join(' + '), time: '', pay: PAY === 'online' ? 'online' : 'arrival',
+  A.setCalc(PKGS_SLUGS(), (S, t) => { const k = pkSum(S, t); return { amount: k.amount, text: [k.who].concat(k.xs).join(' + '), time: '', pay: PAY,
     rows: [['Guests', k.who], k.xs.length ? ['Add-ons', k.xs.join(', ')] : null], sum: k.add ? [['Tour price', k.tour], ['Add-ons', k.add]] : [], pickup: true, bar: k.who + (k.xs.length ? ' · ' + k.xs.join(', ') : ''), label: k.add ? 'Grand total' : 'Total', parts: k.add ? 'Tour price ' + A.AEDS(k.tour) + ' + add-ons ' + A.AEDS(k.add) : '' }; });
   // the way of paying, and Confirm Booking: WhatsApp opens the chat with the whole booking; the two others go on to the
   // checkout page (20 Dec 2026: name, contact number, WhatsApp number, pickup place), which ends on its Thank You page
   $('#buyPay').hidden = false; $('#buyWa').hidden = true; $('#buyGo').removeAttribute('data-book'); $('#buyGo').textContent = 'Confirm Booking';
   $('#buyPayList').innerHTML = PAYS.map(([k, ic, h, p]) => '<button type="button" class="popt popt--' + k + '" role="radio" data-pay="' + k + '"><span class="popt__ic">' + ICO(ic) + '</span><span class="popt__t"><b>' + h + '</b><small>' + p + '</small></span><i class="popt__k">' + ICO('check') + '</i></button>').join('');
   $('#buyPayList').addEventListener('click', (e) => { const b = e.target.closest('[data-pay]'); if (!b) return; PAY = b.dataset.pay; A.set({}); });
-  $('#buyGo').addEventListener('click', () => { if (PAY === 'wa') window.open($('#buyWa').href, '_blank', 'noopener'); else A.book(); });
+  $('#buyGo').addEventListener('click', () => A.book());
 }
 document.addEventListener('click', (e) => { const b = e.target.closest('[data-xa]'); if (!b || !HASPK) return; const i = +b.dataset.xa, v = (xOn ? XA[i] : 0) + (+b.dataset.by); if (v < 0 || v > ADDX[i].max) return;
   if (!xOn) { xOn = true; XA.fill(0); } XA[i] = v; A.set({});                           // a card of the page section may add before the switch of the booking card is on
@@ -768,8 +770,8 @@ A.onRender((S, t) => { const pk = pkgOf(t.slug); if (HASPK ? !pk : t.slug !== TH
     $('#buyGrand').hidden = !k.add; $('#gTour').textContent = AED(k.tour); $('#gAdd').textContent = AED(k.add); $('#gAddList').textContent = k.xr.map((r) => r[0]).join(', '); $('#gTotal').textContent = AED(k.amount);
     $('#gNote').hidden = !other; $('#gNote').textContent = other ? 'You pay ' + A.AEDS(k.amount) + ' in UAE Dirham' : '';
     $$('[data-pay]', buy).forEach((b) => { const on = b.dataset.pay === PAY; b.classList.toggle('is-on', on); b.setAttribute('aria-checked', String(on)); });
-    $('#buyNote').textContent = PAY === 'wa' ? 'Opens WhatsApp with this booking · a person answers, 24/7' : (PAY === 'online' ? 'Secure card payment' : 'No payment now') + ' · free cancellation 24h · pickup included';
-    const st = $('#sticky .hide-s'); if (st) st.textContent = PAY === 'online' ? 'Reserve, pay online' : 'Reserve, pay on arrival'; }
+    $('#buyNote').textContent = PAY === 'wa' ? 'Next: your details, then WhatsApp opens with the whole booking' : 'No payment now · free cancellation 24h · pickup included';
+    const st = $('#sticky .hide-s'); if (st) st.textContent = 'Book now'; }
   const trv = trOf() ? trOf()[1] : shOf(S) ? shOf(S).amount : 0;                 // tickets: the price box shows the tickets alone; the transfer and the grand total stand in their own box
   if (FM && !FM.none) { const pa = GUESTS ? PA() : 0, pc = GUESTS ? PC() : pa, plain = GUESTS && pa === pc && !OTHER.some((i) => LQ[i]) && !XQ.some(Boolean);
     $('#buyTotalLabel').textContent = (plain ? g + ' × ' + AED(pa) : (function () { const parts = []; if (GUESTS && S.adults) parts.push(S.adults + (S.adults === 1 ? ' adult' : ' adults')); if (GUESTS && S.children) parts.push(S.children + (S.children === 1 ? ' child' : ' children')); OTHER.forEach((i) => { if (LQ[i]) parts.push(LQ[i] + ' × ' + short(FL[i][0])); }); FX.forEach((x, i) => { if (XQ[i]) parts.push(XQ[i] + ' × ' + x[0]); }); return parts.join(' + ') || 'Choose what you would like to book'; })()) + (A.cur === 'AED' ? '' : ' · you pay ' + A.AEDS(A.total() - trv));
@@ -938,6 +940,7 @@ new MutationObserver(eSync).observe(document.body, { attributes: true, attribute
 A.fill(); A.reveal(); A.paint(); // 20 Dec 2026 (client): the bar with the chosen booking and its price stands at the bottom of the screen on every booking page
 const BOOKS = HASPK || (!!FM && !FM.none);
 A.stickyAfter($('#buy'), { always: BOOKS });
+if (!HASPK && A.waysOf(T).indexOf('arrival') > -1) $('#buyGo').textContent = 'Book now · pay on arrival';   // 22 Dec 2026: only a product that keeps payments says so (yachts, rides, the airport transfer)
 if (BOOKS) { $('#sticky .show-s').textContent = 'Book now'; if (!HASPK) $('#sticky .hide-s').textContent = 'Book now'; $('#sticky .sticky__info').setAttribute('aria-label', 'Your booking. Change it in the booking card'); }
 const nav = $('#nav'); const onScroll = () => nav.classList.toggle('is-solid', scrollY > 40); addEventListener('scroll', onScroll, { passive: true }); onScroll();
 })();

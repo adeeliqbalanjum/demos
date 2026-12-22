@@ -107,7 +107,7 @@ const dSay = (d) => { const n = diffDays(d); return n === 0 ? 'today' : n === 1 
 const iso = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 
 /* ---------- state ---------- */
-const S = { slug: 'desert-safari-dubai-in-99-aed', tab: 'safari', date: addDays(0), adults: 2, children: 0, pickup: '', addon: false, filter: 'all', shown: 8 };
+const S = { slug: 'desert-safari-dubai-in-99-aed', tab: 'safari', date: addDays(0), adults: window.AET_TEST_ADULTS === 2 ? 2 : 1, children: 0, pickup: '', addon: false, filter: 'all', shown: 8 };
 const tour = () => bySlug(S.slug) || TOURS[0];
 const guests = () => S.adults + S.children;
 const gWord = () => guests() + (guests() === 1 ? ' guest' : ' guests');
@@ -125,10 +125,10 @@ const pick = (slug) => { const t = bySlug(slug); if (t) set({ slug, tab: t.cat }
 /* ---------- injected once: icon sprite, reserve panel, sticky bar ---------- */
 document.body.insertAdjacentHTML('afterbegin', window.AET_SPRITE || '');
 document.body.insertAdjacentHTML('beforeend',
-  '<div class="sticky" id="sticky" aria-hidden="true"><button class="sticky__info" data-book><img id="stImg" src="" alt="" width="44" height="44"><span><b id="stName"></b><small id="stSub"></small></span></button><b class="sticky__total" id="stTotal"></b><a class="wa" href="' + WA + '" target="_blank" rel="noopener" aria-label="WhatsApp">' + ICO('whatsapp') + '</a><button class="btn btn--orange" data-book><span class="hide-s">Reserve, pay on arrival</span><span class="show-s">Reserve</span></button></div>' +
+  '<div class="sticky" id="sticky" aria-hidden="true"><button class="sticky__info" data-book><img id="stImg" src="" alt="" width="44" height="44"><span><b id="stName"></b><small id="stSub"></small></span></button><b class="sticky__total" id="stTotal"></b><a class="wa" href="' + WA + '" target="_blank" rel="noopener" aria-label="WhatsApp">' + ICO('whatsapp') + '</a><button class="btn btn--orange" data-book><span class="hide-s">Book now</span><span class="show-s">Book now</span></button></div>' +
   '<div class="scrim" id="scrim" hidden></div><aside class="panel" id="panel" role="dialog" aria-modal="true" aria-labelledby="pName" hidden><div class="panel__head"><small>Reserve</small><button id="pClose" aria-label="Close">' + ICO('x') + '</button></div><div class="panel__body" id="pBody"><div class="panel__tour"><img id="pImg" src="" alt="" width="64" height="64"><span><b id="pName"></b><small id="pMeta"></small></span></div><p class="panel__label">Date</p><div class="datechips datechips--dark" id="pDates"></div><p class="panel__label">Guests</p>' +
   ['adults', 'children'].map((k) => '<div class="stepper stepper--dark"><span><b>' + (k === 'adults' ? 'Adults' : 'Children') + '</b></span><span class="ctl"><button type="button" data-step="' + k + '" data-by="-1" aria-label="Fewer ' + k + '">' + ICO('minus') + '</button><b id="p' + (k === 'adults' ? 'Adults' : 'Children') + '">0</b><button type="button" class="plus" data-step="' + k + '" data-by="1" aria-label="More ' + k + '">' + ICO('plus') + '</button></span></div>').join('') +
-  '<label class="addon" id="pAddonRow"><input type="checkbox" id="pAddon"><span>Add quad bike, 30 min · AED 150</span></label><input id="pPickup" type="hidden"><div class="panel__total"><span id="pTotalLabel"></span><b id="pTotal"></b></div><button class="btn btn--orange panel__go" id="pGo">Reserve, pay on arrival</button><p class="panel__note">or pay now by card · confirmation on WhatsApp</p></div>' +
+  '<label class="addon" id="pAddonRow"><input type="checkbox" id="pAddon"><span>Add quad bike, 30 min · AED 150</span></label><input id="pPickup" type="hidden"><div class="panel__total"><span id="pTotalLabel"></span><b id="pTotal"></b></div><button class="btn btn--orange panel__go" id="pGo">Continue to your details</button><p class="panel__note">next: your name and WhatsApp number</p></div>' +
   '<div class="panel__done" id="pDone" hidden><div class="done__tick">' + ICO('check') + '</div><h3>Reserved. See you <span id="dDay"></span>.</h3><p class="done__sum" id="dSum"></p><p class="done__proto">This is a prototype, so nothing was sent. On the real site this is the moment the voucher lands on WhatsApp.</p><a class="btn btn--green" id="dWa" href="#" target="_blank" rel="noopener">' + ICO('whatsapp') + ' Open this booking in WhatsApp</a><button class="btn btn--glass" id="dAgain">Book something else</button></div></aside>');
 const fill = (root) => $$('.stars', root || document).forEach((el) => { if (!el.firstChild) el.innerHTML = STARS; });
 
@@ -216,11 +216,12 @@ document.addEventListener('click', (e) => { const a = e.target.closest('[data-fi
 
 /* ---------- the booking, handed to the checkout page (20 Dec 2026) ---------- */
 const BKEY = 'aet-booking';
+const waysOf = (t) => (t.cat === 'transfer' || t.unit === 'per hour' || RIDE8[t.slug] ? ['arrival', 'online', 'wa'] : ['enquiry', 'wa']);
 function booking() { const t = tour(), cu = custom();
   return { v: 1, slug: t.slug, name: nameOf(t), img: t.img || '', cat: t.cat, place: t.dest || '', date: iso(S.date), time: cu && cu.time ? cu.time : t.cat === 'safari' ? 'pickup 3:00 to 3:30 PM' : '',
     text: cu ? cu.text : gWord() + ' (' + gSplit() + ')' + (S.addon ? ' + quad bike' : ''),
     rows: cu && cu.rows ? cu.rows.filter(Boolean) : [['Guests', gSplit().replace(' · ', ', ')]].concat(t.unit === 'per car' ? [['Private cars', String(cars())]] : [], S.addon && t.cat === 'safari' ? [['Add-on', 'Quad bike, 30 min']] : []),
-    sum: cu && cu.sum ? cu.sum : [], label: cu && cu.label ? cu.label : 'Total', amount: total(), cur: CUR, pay: cu && cu.pay === 'online' ? 'online' : 'arrival', pickup: S.pickup || '',
+    sum: cu && cu.sum ? cu.sum : [], label: cu && cu.label ? cu.label : 'Total', amount: total(), cur: CUR, pay: cu && cu.pay ? cu.pay : '', ways: cu && cu.ways ? cu.ways : waysOf(t), pickup: S.pickup || '',
     needPickup: cu && cu.pickup != null ? !!cu.pickup : PICKUP(t) || t.cat === 'private' || (t.cat === 'cruise' && t.unit !== 'per hour'), air: cu && cu.air ? cu.air : null, back: location.href, at: Date.now() }; }
 function book() { const ride = RIDE8[tour().slug] && !custom(); if (ride) { location.href = pageOf(tour()) + '#buy'; return; }   // a ride is chosen on its own page
   if (!(total() > 0) || (custom() || {}).hold) { const c = $('#buy'); if (c) c.scrollIntoView({ behavior: RM ? 'auto' : 'smooth' }); return; }   // nothing chosen yet: back to the card
@@ -293,5 +294,5 @@ function cycle(n, ms, onGo) { let i = 0, t = 0, last = performance.now(), paused
   raf = requestAnimationFrame(tick); return api; }
 
 fill(); render();
-return { book, booking, BKEY, CAR, cars, hasPage, FORMS, pAdult, pChild, setCalc(slug, fn) { CALC = fn ? { slug, fn } : null; render(); }, $, $$, RM, WA, P, TOURS, CATS, CATN, CATICO, LABELS, FILTERS, ORDER, FLAGSHIP, pageOf, catPage, bySlug, nameOf, AED, AEDS, CURS, get cur() { return CUR; }, setCurrency, onCurrency(fn) { curListeners.push(fn); }, paint, socialHTML, inFilter, openTab, addDays, iso, ICO, STARS, esc, pad, waLink, OFFERS, TIMELINE, INCLUDED, REVIEWS, FAQS, S, set, pick, tour, total, gWord, onRender(fn) { listeners.push(fn); fn(S, tour()); }, mountBar, mountCards, cardHTML, setFilter, openPanel, mountFaq, mountFoot, reveal, fill, stickyAfter, scroller, cycle, panel };
+return { book, booking, BKEY, waysOf, CAR, cars, hasPage, FORMS, pAdult, pChild, setCalc(slug, fn) { CALC = fn ? { slug, fn } : null; render(); }, $, $$, RM, WA, P, TOURS, CATS, CATN, CATICO, LABELS, FILTERS, ORDER, FLAGSHIP, pageOf, catPage, bySlug, nameOf, AED, AEDS, CURS, get cur() { return CUR; }, setCurrency, onCurrency(fn) { curListeners.push(fn); }, paint, socialHTML, inFilter, openTab, addDays, iso, ICO, STARS, esc, pad, waLink, OFFERS, TIMELINE, INCLUDED, REVIEWS, FAQS, S, set, pick, tour, total, gWord, onRender(fn) { listeners.push(fn); fn(S, tour()); }, mountBar, mountCards, cardHTML, setFilter, openPanel, mountFaq, mountFoot, reveal, fill, stickyAfter, scroller, cycle, panel };
 })();

@@ -45,17 +45,33 @@ if (B.img) $('#cBarImg').src = B.img; else $('#cBarImg').remove();
 $('#cBarInfo').addEventListener('click', (e) => { e.preventDefault(); $('#cSum').scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'start' }); });
 
 /* ---------- the way to complete it ---------- */
-let PAY = B.pay === 'online' ? 'online' : 'arrival';
+// 22 Dec 2026 (client, final changes): the ways belong to the product (booking.ways, shared/core.js). Safaris, city tours, cruises
+// and tickets are enquiries: Send Enquiry (to the company's e-mail) and WhatsApp (the whole booking as one message). A yacht, a
+// ride and the airport transfer keep pay on arrival and pay online, with WhatsApp as the third. Each way has its Thank You page.
+const OPTS = { enquiry: ['mail', 'Send Enquiry', 'No payment. Your enquiry reaches our team by e-mail and we confirm it with you.', 'Send enquiry'],
+  wa: ['whatsapp', 'WhatsApp', 'Send the complete booking to us on WhatsApp. A person answers you in the chat.', 'Send on WhatsApp'],
+  arrival: ['hand-coins', 'Instant enquiry · pay on arrival', 'No payment now. We confirm on WhatsApp and you pay on the day.', 'Send my booking'],
+  online: ['credit-card', 'Pay online', 'Pay securely now by card. Your voucher comes on WhatsApp.', 'Continue to payment'] };
+const WAYS = (Array.isArray(B.ways) ? B.ways : []).filter((k, i, a) => OPTS[k] && a.indexOf(k) === i); if (!WAYS.length) WAYS.push('enquiry', 'wa');
+$('#cPay').innerHTML = WAYS.map((k) => '<button type="button" class="popt popt--' + k + '" role="radio" data-cpay="' + k + '"><span class="popt__ic">' + ICO(OPTS[k][0]) + '</span><span class="popt__t"><b>' + OPTS[k][1] + '</b><small>' + OPTS[k][2] + '</small></span><i class="popt__k">' + ICO('check') + '</i></button>').join('');
+let PAY = WAYS.indexOf(B.pay) > -1 ? B.pay : WAYS[0];
+// the booking as one WhatsApp message: the product, what was chosen, the day, the guests, the price, then the customer
+function waText(o) { const b = o.booking, w = o.who, rows = (Array.isArray(b.rows) ? b.rows : []).filter((r) => Array.isArray(r) && r[0] && r[1]), parts = (Array.isArray(b.sum) ? b.sum : []).filter((r) => Array.isArray(r) && r[0] && r[1] > 0);
+  const fly = !AIR ? [] : [['Flight number', w.flight], [ARR ? 'Flight arrival time' : 'Flight departure time', w.flightTime]].concat(ARR ? [['Pickup', AIR.port + ', arrivals'], ['Drop-off address', w.drop]] : [['Pickup time', w.pickupTime], ['Pickup location', w.pick], ['Drop-off', AIR.port + ', departures']]).filter((r) => r[1]);
+  return ['*New booking request*', 'Reference: ' + o.ref, '', '*' + b.name + '*', 'Date: ' + day.long].concat(b.time ? ['Time: ' + b.time] : [], rows.map((r) => r[0] + ': ' + r[1]), parts.map((r) => r[0] + ': ' + A.AEDS(r[1])),
+    ['*' + (b.label || 'Total') + ': ' + A.AEDS(b.amount) + '*', '', '*Customer*', 'Name: ' + w.name, 'Contact number: ' + w.tel, 'WhatsApp: ' + w.wa], w.mail ? ['E-mail: ' + w.mail] : [], fly.map((r) => r[0] + ': ' + r[1]), w.pick && !AIR ? ['Pickup location: ' + w.pick] : [], w.note ? ['Special requests: ' + w.note] : []).join('\n'); }
 function drawPay() {
   $$('[data-cpay]').forEach((b) => { const on = b.dataset.cpay === PAY; b.classList.toggle('is-on', on); b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; });
-  const on = PAY === 'online', go = on ? 'Continue to payment' : 'Send my booking';
+  const on = PAY === 'online', enq = PAY === 'enquiry' || PAY === 'wa', go = OPTS[PAY][3];
   $('#cGo').textContent = go; $('#cBarGo').textContent = go;
-  $('#cNoteT').innerHTML = on ? '<b>Preview of the design:</b> no payment is taken here. On the live site this button opens the secure payment page, and a paid booking ends on its own Thank You page.' : '<b>Nothing is charged now.</b> Your booking reaches us at once, we confirm it on WhatsApp, and you pay on the day.';
+  $('#cNoteT').innerHTML = on ? '<b>Preview of the design:</b> no payment is taken here. On the live site this button opens the secure payment page, and a paid booking ends on its own Thank You page.' : PAY === 'wa' ? '<b>WhatsApp opens with your whole booking.</b> Press Send there and a person answers you in the chat. Nothing is charged.'
+    : PAY === 'enquiry' ? '<b>Nothing is charged.</b> Your enquiry reaches our team at once and we confirm your booking with you on WhatsApp.'
+    : '<b>Nothing is charged now.</b> Your booking reaches us at once, we confirm it on WhatsApp, and you pay on the day.';
   const label = B.label || 'Total';
-  $('#cTot').innerHTML = sum.map((r) => '<div><span>' + esc(r[0]) + '</span><b>' + AED(r[1]) + '</b></div>').join('') + '<div class="ctot__t"><span>' + esc(label) + '</span><b>' + AED(B.amount) + '</b></div><p class="ctot__n">' + (on ? 'To pay online now.' : 'To pay on arrival. Nothing is charged now.') + '</p>';
+  $('#cTot').innerHTML = sum.map((r) => '<div><span>' + esc(r[0]) + '</span><b>' + AED(r[1]) + '</b></div>').join('') + '<div class="ctot__t"><span>' + esc(label) + '</span><b>' + AED(B.amount) + '</b></div><p class="ctot__n">' + (on ? 'To pay online now.' : enq ? 'An enquiry. Nothing is charged now.' : 'To pay on arrival. Nothing is charged now.') + '</p>';
   $('#cBarTotal').textContent = AED(B.amount); $('#cBarTotal').dataset.label = label; pad(); }
 $('#cPay').addEventListener('click', (e) => { const b = e.target.closest('[data-cpay]'); if (!b) return; PAY = b.dataset.cpay; drawPay(); });
-$('#cPay').addEventListener('keydown', (e) => { if (!/^Arrow/.test(e.key)) return; e.preventDefault(); PAY = PAY === 'online' ? 'arrival' : 'online'; drawPay(); $('[data-cpay="' + PAY + '"]').focus(); });
+$('#cPay').addEventListener('keydown', (e) => { if (!/^Arrow/.test(e.key)) return; e.preventDefault(); PAY = WAYS[(WAYS.indexOf(PAY) + (/Up|Left/.test(e.key) ? WAYS.length - 1 : 1)) % WAYS.length]; drawPay(); $('[data-cpay="' + PAY + '"]').focus(); });
 // the bar stands over the end of the page: the page gets that room under its footer
 function pad() { document.body.style.paddingBottom = $('#cBar').offsetHeight + 'px'; }
 addEventListener('resize', pad); if (window.ResizeObserver) new ResizeObserver(pad).observe($('#cBar')); A.onCurrency(drawPay);
@@ -109,7 +125,9 @@ $('#cForm').addEventListener('submit', (e) => { e.preventDefault(); syncWa();
   const bad = Object.keys(CHECK).filter((n) => { const m = CHECK[n](F[n].value); mark(n, m); return !!m; });
   if (bad.length) { const f = F[bad[0]]; f.closest('.fld').scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'center' }); f.focus({ preventScroll: true });
     toast(bad.length === 1 ? 'One field still needs you.' : bad.length + ' fields still need you.'); return; }
-  const order = { v: 1, ref: ref(), pay: PAY, booking: B, who: details(), at: Date.now() }, data = JSON.stringify(order), page = PAY === 'online' ? 'thank-you.html' : 'thank-you-enquiry.html';
+  const order = { v: 1, ref: ref(), pay: PAY, booking: B, who: details(), at: Date.now() }; if (PAY === 'wa') order.waText = waText(order);
+  const data = JSON.stringify(order), page = PAY === 'online' ? 'thank-you.html' : PAY === 'wa' ? 'thank-you-whatsapp.html' : 'thank-you-enquiry.html';
+  if (PAY === 'wa') window.open(A.waLink(order.waText), '_blank', 'noopener');   // the chat opens with the whole booking; this tab goes on to the WhatsApp Thank You page
   let kept = true; try { sessionStorage.setItem(ORDER, data); sessionStorage.removeItem(A.BKEY); sessionStorage.removeItem(KEEP); } catch (er) { kept = false; }
   location.href = page + (kept ? '' : '#o=' + encodeURIComponent(data)); });
 
