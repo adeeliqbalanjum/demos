@@ -50,11 +50,23 @@
 .cjump a b{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:#FFF1E8;color:var(--orange);font-size:11.5px;font-weight:800}
 .cgrp{scroll-margin-top:96px}
 .cgrp+.cgrp{margin-top:clamp(30px,4.4vw,48px)}
-.cgrp__head{display:flex;justify-content:space-between;align-items:baseline;gap:14px;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--line2)}
-.cgrp__h{font-family:Fraunces,Georgia,serif;font-size:clamp(22px,2.6vw,30px);font-weight:600;line-height:1.15;color:var(--navy);min-width:0}
-.cgrp__head p{flex:none;font-family:Inter,system-ui,sans-serif;font-size:13px;color:var(--soft);white-space:nowrap}
-.cgrp__head p b{color:var(--navy);font-weight:700}
+/* 24 Dec 2026 (client: "give each category heading its own attractive box ... a short descriptive line below each heading") */
+.cgrp__head{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px 16px;margin-bottom:18px;padding:16px 18px;border-radius:20px;background:#fff;border:1px solid var(--line2);box-shadow:0 10px 30px -22px rgba(5,7,60,.35)}
+.cgrp__ic{display:grid;place-items:center;width:52px;height:52px;border-radius:16px;background:#FFF1E8;color:var(--orange)}
+.cgrp__ic .i{width:24px;height:24px}
+.cgrp__t{min-width:0}
+.cgrp__h{font-family:Fraunces,Georgia,serif;font-size:clamp(22px,2.6vw,30px);font-weight:600;line-height:1.15;color:var(--navy)}
+.cgrp__d{margin-top:4px;font-family:Inter,system-ui,sans-serif;font-size:14px;line-height:1.45;color:var(--soft)}
+.cgrp__m{display:flex;align-items:center;gap:14px;flex:none}
+.cgrp__n{font-family:Inter,system-ui,sans-serif;font-size:13px;color:var(--soft);white-space:nowrap}
+.cgrp__n b{color:var(--navy);font-weight:700}
+.cgrp__all{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 16px;border-radius:999px;background:var(--navy);color:#fff;font-family:Inter,system-ui,sans-serif;font-size:13px;font-weight:700;white-space:nowrap;transition:background .2s}
+.cgrp__all:hover,.cgrp__all:focus-visible{background:var(--orange)}
+.cgrp__all .i{width:14px;height:14px}
+.cgrp .catmore .btn{gap:8px}.cgrp .catmore .btn .i{width:15px;height:15px}
+.cat .chip--back{gap:6px}.cat .chip--back .i{width:14px;height:14px}
+@media (max-width:700px){.cgrp__head{grid-template-columns:auto minmax(0,1fr);padding:14px}.cgrp__ic{width:46px;height:46px;border-radius:14px}.cgrp__m{grid-column:1/-1;justify-content:space-between;padding-top:12px;border-top:1px solid var(--line2)}.cgrp__d{font-size:13.5px}}
 .cgrp .catmore{margin-top:18px}
 .cat .chip--page{gap:6px}.cat .chip--page .i{width:14px;height:14px}
 @media (max-width:860px){.cjump{flex-wrap:nowrap;overflow-x:auto;margin-inline:-20px;padding-inline:20px;scrollbar-width:none}.cjump::-webkit-scrollbar{display:none}.cjump a{flex:none}}
-@media (max-width:420px){.cgrp__head{display:block}.cgrp__head p{margin-top:4px}}
+

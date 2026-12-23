@@ -51,7 +51,13 @@
     if (CI() && !s.city) s.city = TS.defaults(slug).city;
     return s; }
   function open(k) { slug = k; const got = TS.load(k); saved = !!got; S = fit(got || TS.defaults(k)); dirty = false; say(); drawAll();
-    history.replaceState(null, '', 'product-settings.html?t=' + k); }
+    history.replaceState(null, '', 'product-settings.html?t=' + k); drawLabel(); }
+  /* 24 Dec 2026 (client): the label of the product card (Bestseller, Recommended, New, or none), one field per product. Saved in this
+     browser at once (localStorage 'aet-card-labels': slug -> label key, '' = no label); the engine reads it for every card. */
+  const LABKEY = 'aet-card-labels', labAll = () => { try { return JSON.parse(localStorage.getItem(LABKEY) || '{}') || {}; } catch (e) { return {}; } };
+  function drawLabel() { const el = document.getElementById('cardLabel'); if (!el) return; const v = labAll()[slug]; el.value = typeof v === 'string' ? v : 'default'; }
+  document.getElementById('cardLabel').addEventListener('change', (e) => { const all = labAll(); if (e.target.value === 'default') delete all[slug]; else all[slug] = e.target.value; let ok = true; try { localStorage.setItem(LABKEY, JSON.stringify(all)); } catch (er) { ok = false; }
+    document.getElementById('cardLabelSay').textContent = ok ? 'Saved. Open a list to see the card of this product.' : 'This browser did not let the page save it.'; });
   function touch() { dirty = true; drawState(); drawSum(); drawCounts(); }
   function say(kind, html) { const m = $('#msg'); m.hidden = !html; m.className = 'notice' + (kind ? ' notice--' + kind : ''); m.innerHTML = html || ''; if (html) m.scrollIntoView({ block: 'nearest' }); }
 

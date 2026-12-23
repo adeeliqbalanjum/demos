@@ -3,7 +3,8 @@
    this page. Here: the summary of that booking, the customer's details (the fields of the company's Desert Safari form), the way
    to complete it, and then the Thank You page that belongs to it:
      pay online                       -> thank-you.html          (successful payment)
-     instant enquiry, pay on arrival  -> thank-you-enquiry.html  (enquiry)
+     send enquiry, or instant enquiry -> thank-you-enquiry.html  (enquiry)
+     WhatsApp                         -> WhatsApp opens with the whole booking; this page stays (no Thank You page, 24 Dec 2026)
    The order (booking + details + reference) travels on in the session storage under ORDER. Nothing is sent, nothing is charged:
    this is the preview of the design. In WordPress the form posts to the booking plugin and "pay online" opens the payment service.
    22 Dec 2026 (client, the Airport Transfer page): a booking with "air" = { kind: 'arrival' | 'departure', port } is an airport
@@ -60,11 +61,12 @@ function waText(o) { const b = o.booking, w = o.who, rows = (Array.isArray(b.row
   const fly = !AIR ? [] : [['Flight number', w.flight], [ARR ? 'Flight arrival time' : 'Flight departure time', w.flightTime]].concat(ARR ? [['Pickup', AIR.port + ', arrivals'], ['Drop-off address', w.drop]] : [['Pickup time', w.pickupTime], ['Pickup location', w.pick], ['Drop-off', AIR.port + ', departures']]).filter((r) => r[1]);
   return ['*New booking request*', 'Reference: ' + o.ref, '', '*' + b.name + '*', 'Date: ' + day.long].concat(b.time ? ['Time: ' + b.time] : [], rows.map((r) => r[0] + ': ' + r[1]), parts.map((r) => r[0] + ': ' + A.AEDS(r[1])),
     ['*' + (b.label || 'Total') + ': ' + A.AEDS(b.amount) + '*', '', '*Customer*', 'Name: ' + w.name, 'Contact number: ' + w.tel, 'WhatsApp: ' + w.wa], w.mail ? ['E-mail: ' + w.mail] : [], fly.map((r) => r[0] + ': ' + r[1]), w.pick && !AIR ? ['Pickup location: ' + w.pick] : [], w.note ? ['Special requests: ' + w.note] : []).join('\n'); }
+let WAREF = '', WASENT = false;   /* one reference for the booking sent on WhatsApp, however often the button is pressed */
 function drawPay() {
   $$('[data-cpay]').forEach((b) => { const on = b.dataset.cpay === PAY; b.classList.toggle('is-on', on); b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; });
   const on = PAY === 'online', enq = PAY === 'enquiry' || PAY === 'wa', go = OPTS[PAY][3];
   $('#cGo').textContent = go; $('#cBarGo').textContent = go;
-  $('#cNoteT').innerHTML = on ? '<b>Preview of the design:</b> no payment is taken here. On the live site this button opens the secure payment page, and a paid booking ends on its own Thank You page.' : PAY === 'wa' ? '<b>WhatsApp opens with your whole booking.</b> Press Send there and a person answers you in the chat. Nothing is charged.'
+  $('#cNoteT').innerHTML = on ? '<b>Preview of the design:</b> no payment is taken here. On the live site this button opens the secure payment page, and a paid booking ends on its own Thank You page.' : PAY === 'wa' ? (WASENT ? '<b>WhatsApp opened with your booking.</b> Press Send there and a person answers you in the chat. If WhatsApp did not open, press the button again.' : '<b>WhatsApp opens with your whole booking.</b> Press Send there and a person answers you in the chat. Nothing is charged.')
     : PAY === 'enquiry' ? '<b>Nothing is charged.</b> Your enquiry reaches our team at once and we confirm your booking with you on WhatsApp.'
     : '<b>Nothing is charged now.</b> Your booking reaches us at once, we confirm it on WhatsApp, and you pay on the day.';
   const label = B.label || 'Total';
@@ -125,9 +127,12 @@ $('#cForm').addEventListener('submit', (e) => { e.preventDefault(); syncWa();
   const bad = Object.keys(CHECK).filter((n) => { const m = CHECK[n](F[n].value); mark(n, m); return !!m; });
   if (bad.length) { const f = F[bad[0]]; f.closest('.fld').scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'center' }); f.focus({ preventScroll: true });
     toast(bad.length === 1 ? 'One field still needs you.' : bad.length + ' fields still need you.'); return; }
-  const order = { v: 1, ref: ref(), pay: PAY, booking: B, who: details(), at: Date.now() }; if (PAY === 'wa') order.waText = waText(order);
-  const data = JSON.stringify(order), page = PAY === 'online' ? 'thank-you.html' : PAY === 'wa' ? 'thank-you-whatsapp.html' : 'thank-you-enquiry.html';
-  if (PAY === 'wa') window.open(A.waLink(order.waText), '_blank', 'noopener');   // the chat opens with the whole booking; this tab goes on to the WhatsApp Thank You page
+  const order = { v: 1, ref: PAY === 'wa' ? (WAREF = WAREF || ref()) : ref(), pay: PAY, booking: B, who: details(), at: Date.now() };
+  /* 24 Dec 2026 (client: "I don't think we need a separate WhatsApp Thank You page"): WhatsApp opens with the whole booking and
+     this page stays as it is, with one line that says what to do there. No Thank You page for this way. */
+  if (PAY === 'wa') { window.open(A.waLink(waText(order)), '_blank', 'noopener'); keep(); WASENT = true; drawPay();
+    $('#cNote').scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'center' }); toast('WhatsApp opened with your booking. Press Send there.'); return; }
+  const data = JSON.stringify(order), page = PAY === 'online' ? 'thank-you.html' : 'thank-you-enquiry.html';
   let kept = true; try { sessionStorage.setItem(ORDER, data); sessionStorage.removeItem(A.BKEY); sessionStorage.removeItem(KEEP); } catch (er) { kept = false; }
   location.href = page + (kept ? '' : '#o=' + encodeURIComponent(data)); });
 

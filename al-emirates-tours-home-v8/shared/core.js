@@ -19,6 +19,7 @@ const TOURS = (window.AET_TOURS || []).map((t) => Object.assign({}, t, { unit: t
    LABELS = the labels that exist. TOUR_LABELS = which tour carries which label (any tour, any number of labels, or none).
    PICKUP = whether hotel pickup is included in the tour; the line on the card shows only when it is. */
 const LABELS = { bestseller: ['Bestseller', 'thumbs-up'], recommended: ['Recommended', 'badge-check'], fresh: ['New', 'sparkles'] };
+const LABSET = (() => { try { return JSON.parse(localStorage.getItem('aet-card-labels') || '{}') || {}; } catch (e) { return {}; } })();
 const TOUR_LABELS = { 'desert-safari-dubai-in-99-aed': ['bestseller'], 'dhow-cruise-marina': ['bestseller'], 'dubai-city-tour': ['recommended'], 'book-abu-dhabi-city-tour': ['recommended'], 'premium-desert-safari': ['recommended'], 'burj-khalifa-at-the-top-tickets': ['bestseller'], 'desert-safari-with-falcon-photo': ['fresh'] };
 /* 30 Nov 2026: "Hotel pickup included" follows the tour's own list on the live site (shared/pages.js): every desert safari, and any
    other tour whose list names a pick-up that is not optional. Before, every cruise carried the line; the company's cruise pages
@@ -32,7 +33,7 @@ const RIDES8 = (window.AET_RIDES || {}).products || {}, RIDE8 = {};   // 21 Dec 
 Object.keys(RIDES8).forEach((k) => { if (!window.AET_ONLY || window.AET_ONLY.indexOf(k) > -1) RIDE8[k] = 'per ' + RIDES8[k].per; });
 const PICKUP = (t) => !RIDE8[t.slug] && (t.cat === 'safari' || !!(PGS[t.slug] || {}).pu || ((PGS[t.slug] || {}).inc || []).some((x) => /pick.?up|hotel transfer/i.test(x) && !/optional|if included/i.test(x)));
 const PLACE = (t) => /abu dhabi|qasr al watan|al qana|yas |ferrari|warner|seaworld/i.test(t.name) ? 'Abu Dhabi' : /ras al khaimah|jebel jais/i.test(t.name) ? 'Ras Al Khaimah' : /sharjah/i.test(t.name) ? 'Sharjah' : /musandam/i.test(t.name) ? 'Musandam' : 'Dubai';
-TOURS.forEach((t) => { t.place = PLACE(t); t.labels = TOUR_LABELS[t.slug] || []; t.pickup = PICKUP(t); });
+TOURS.forEach((t) => { t.place = PLACE(t); t.labels = typeof LABSET[t.slug] === 'string' ? (LABELS[LABSET[t.slug]] ? [LABSET[t.slug]] : []) : TOUR_LABELS[t.slug] || []; t.pickup = PICKUP(t); });
 const CATICO = { safari: 'sun', cruise: 'sailboat', tickets: 'ticket', private: 'car', visa: 'globe' };
 // units checked on the client's own booking form (28 Nov 2026): "Private 4x4 Vehicle (Max 6 Adults per car) AED 699.00"
 const UNIT8 = Object.assign({ 'private-desert-safari': 'per car' }, RIDE8);
@@ -177,15 +178,14 @@ function renderBar() {
 const FEATURED = ['desert-safari-dubai-in-99-aed', 'dhow-cruise-marina', 'dubai-city-tour', 'burj-khalifa-at-the-top-tickets', 'book-abu-dhabi-city-tour', 'dinner-dhow-cruise-canal', 'desert-safari-with-falcon-photo', 'museum-of-the-future-tickets', 'overnight-desert-safari', '5-star-mega-yacht-dinner-cruise', 'private-city-tour-by-fortuner'];
 const PCT = 'private-city-tour-by-fortuner', isPCT = (t) => /^private-city-tour/.test(t.slug), isDup = (t) => isPCT(t) && t.slug !== PCT;
 const ORDER = FEATURED.map(bySlug).filter(Boolean).concat(TOURS.filter((t) => !FEATURED.includes(t.slug) && t.cat !== 'visa')).filter((t) => !isDup(t));
-const FILTERS = [['all', 'All'], ['safari', 'Desert safari'], ['cruise', 'Cruises'], ['private', 'City tours'], ['tickets', 'Tickets'], ['dubai', 'Dubai'], ['abudhabi', 'Abu Dhabi']];
+const FILTERS = [['all', 'All'], ['safari', 'Desert safari'], ['cruise', 'Cruises'], ['yacht', 'Yachts'], ['private', 'City tours'], ['tickets', 'Tickets'], ['dubai', 'Dubai'], ['abudhabi', 'Abu Dhabi']];
 const isYacht8 = (t) => t.cat === 'cruise' && (t.unit === 'per hour' || /yacht party/i.test(t.name));
-const inFilter = (t, k) => isDup(t) ? false : k === 'all' ? true : isPCT(t) ? k === 'privatecar' : k === 'privatecar' ? false : k === 'dubai' ? t.place === 'Dubai' : k === 'abudhabi' ? t.place === 'Abu Dhabi' : t.cat === k;
+const inFilter = (t, k) => isDup(t) ? false : k === 'all' ? true : isPCT(t) ? k === 'privatecar' : k === 'privatecar' ? false : k === 'dubai' ? t.place === 'Dubai' : k === 'abudhabi' ? t.place === 'Abu Dhabi' : k === 'yacht' ? isYacht8(t) : k === 'cruise' ? t.cat === 'cruise' && !isYacht8(t) : t.cat === k;
 const SERVICES = [['city', 'City Tours', (t) => t.cat === 'private'], ['tickets', 'Tickets', (t) => t.cat === 'tickets'], ['safari', 'Desert Safari', (t) => t.cat === 'safari'], ['cruise', 'Cruises', (t) => t.cat === 'cruise' && !isYacht8(t)], ['yacht', 'Yachts', isYacht8]];
 const PLACES8 = ['Dubai', 'Abu Dhabi', 'Ras Al Khaimah', 'Sharjah', 'Musandam'], gid = (x) => x.toLowerCase().replace(/[^a-z]+/g, '-');
 function groupsOf(k) { const l = ORDER.filter((t) => inFilter(t, k)), out = [], add = (id, title, list) => { if (list.length) out.push({ id, title, list }); };
   if (k === 'dubai' || k === 'abudhabi') { const pl = k === 'dubai' ? 'Dubai' : 'Abu Dhabi'; SERVICES.forEach((s) => add(s[0], s[0] === 'city' ? pl + ' City Tours' : s[1], l.filter(s[2]))); }
-  else if (k === 'cruise') { add('cruise', 'Cruises in Dubai', l.filter((t) => !isYacht8(t) && t.place === 'Dubai')); add('yacht', 'Yachts', l.filter(isYacht8)); PLACES8.slice(1).forEach((p) => add(gid(p), p, l.filter((t) => !isYacht8(t) && t.place === p))); }
-  else if (k === 'safari' || k === 'tickets' || k === 'private') PLACES8.forEach((p) => add(gid(p), p, l.filter((t) => t.place === p)));
+  else if (k === 'safari' || k === 'tickets' || k === 'private' || k === 'cruise' || k === 'yacht') PLACES8.forEach((p) => add(gid(p), p, l.filter((t) => t.place === p)));
   else add('all', '', l);
   return out; }
 const listOf = (k) => (k === 'all' ? ORDER.slice() : [].concat.apply([], groupsOf(k).map((g) => g.list)));

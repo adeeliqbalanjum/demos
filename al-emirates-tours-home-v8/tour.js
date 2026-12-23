@@ -12,7 +12,7 @@ const FLAG = A.FLAGSHIP, ASK = new URLSearchParams(location.search).get('t');
 const THIS = ASK && bySlug(ASK) && A.hasPage(ASK) ? ASK : FLAG, T = bySlug(THIS), HOME = 'index.html', RICH = THIS === FLAG;
 const PG = (window.AET_PAGES || {})[THIS] || {};
 const NAME = RICH ? 'Desert Safari Dubai in 99 AED' : T.name;
-const KIND = { safari: ['Desert safaris', 'safari', 'More desert safaris', 'Same desert, a different day.'], cruise: ['Cruises and yachts', 'cruise', 'More cruises and yachts', 'Another way onto the water.'], tickets: ['Tickets and parks', 'tickets', 'More tickets and parks', 'More to see while you are here.'], private: ['City tours', 'tour', 'More city tours', 'Another way around the city.'], visa: ['Visas', 'visa', 'More visas', 'Other visas we arrange.'], transfer: ['Tours', 'transfer', 'City tours in a private vehicle', 'The same vehicles, for a day in the city.'] }[T.cat] || ['Tours', 'tour', 'More tours', 'You may also like.'];
+const KIND = { safari: ['Desert safaris', 'safari', 'More desert safaris', 'Same desert, a different day.'], cruise: ['Cruises', 'cruise', 'More cruises', 'Another way onto the water.'], yacht: ['Yachts', 'yacht', 'More yachts', 'Another boat for your group.'], tickets: ['Tickets and parks', 'tickets', 'More tickets and parks', 'More to see while you are here.'], private: ['City tours', 'tour', 'More city tours', 'Another way around the city.'], visa: ['Visas', 'visa', 'More visas', 'Other visas we arrange.'], transfer: ['Tours', 'transfer', 'City tours in a private vehicle', 'The same vehicles, for a day in the city.'] }[A.inFilter(T, 'yacht') ? 'yacht' : T.cat] || ['Tours', 'tour', 'More tours', 'You may also like.'];   /* 24 Dec 2026: the yachts are a list of their own */
 const busy = () => ['panel-open', 'menu-open', 'lb-open'].some((c) => document.body.classList.contains(c));
 
 /* ---------- small helpers ---------- */
@@ -361,7 +361,7 @@ function ctTimes() { const was = TIMES[TI], last = ctT().last, ok = CY.slots.fil
   TIMES = l.map((x) => x[1]); const at = TIMES.indexOf(was), nine = TIMES.indexOf('9:00 AM'); TI = at > -1 ? at : nine > -1 ? nine : 0; }
 // a vehicle without a tour in this location is never left standing: the first tour that fits is taken
 function ctPick(l, v, t) { cL = l; cV = v; let fit = ctOf(cL, cV); if (!fit.length) { const i = CY.veh.findIndex((x, k) => ctOf(cL, k).length); if (i > -1) { cV = i; fit = ctOf(cL, cV); } } cT = fit.indexOf(t) > -1 ? t : fit[0]; ctTimes(); }
-if (CT) ctPick(0, 0, 0);
+if (CT) ctPick(Math.max(0, CY.locs.findIndex((l) => l.id === new URLSearchParams(location.search).get('loc'))), 0, 0);   /* 24 Dec 2026: a link from a place page opens the form on that location (tour.html?t=...&loc=abudhabi) */
 const ctG = (S) => { const m = ctMax(), a = Math.max(1, Math.min(S.adults, m)), c = Math.max(0, Math.min(S.children, m - a)); return { a, c, g: a + c }; };
 const ctWho = (k) => gWords(k.g) + ' (' + k.a + (k.a === 1 ? ' adult' : ' adults') + (k.c ? ', ' + k.c + (k.c === 1 ? ' child' : ' children') : '') + ')';
 // 20 Dec 2026: rows = the lines of the summary on the checkout page, bar = the words of the bar under the page, pickup = the checkout asks for the pickup place
@@ -478,7 +478,7 @@ lb.addEventListener('click', (e) => { if (e.target === lb || e.target.id === 'lb
 
 /* ---------- name, labels, facts ---------- */
 $('#tName').textContent = NAME; $('#crumbName').textContent = NAME; document.title = NAME + ' · Al Emirates Tours · tour page concept';
-$('#crumbCat').textContent = KIND[0]; $('#crumbCat').href = A.catPage(T.cat === 'transfer' ? 'all' : T.cat); $('#rowUnit').textContent = 'from, ' + T.unit;
+$('#crumbCat').textContent = KIND[0]; $('#crumbCat').href = A.catPage(T.cat === 'transfer' ? 'all' : A.inFilter(T, 'yacht') ? 'yacht' : T.cat); $('#rowUnit').textContent = 'from, ' + T.unit;
 $('#tLabels').innerHTML = T.labels.map((k) => '<span class="lab lab--' + k + '">' + ICO(LABELS[k][1]) + LABELS[k][0] + '</span>').join('') + (T.save ? '<span class="lab lab--save">' + ICO('badge-percent') + 'Save ' + T.save + '%</span>' : '') + '<span class="lab lab--place">' + ICO('map-pin') + esc(CT ? CY.locs.map((l) => l.n).join(' and ') : T.place) + '</span>';
 $('#tFacts').innerHTML = FACTS.map(([ic, s, b]) => '<li class="tfact"><i class="ic">' + ICO(ic) + '</i><span><small>' + s + '</small><b>' + b + '</b></span></li>').join('');
 const FROM = RD ? Math.min.apply(null, RD.main.map((o) => o.v)) : CT ? (SHR ? Math.min(SHR.a, SHR.c) : Math.min.apply(null, CY.tours[0].p.filter((x) => x != null))) : YA ? Y.rate : PS ? Math.min.apply(null, TK.types.map((o) => o[1])) : T.price;   // a yacht: its hourly price   // saved product settings: "from" = the cheapest ticket option
@@ -851,7 +851,7 @@ if (RD && KNOW.length) { $('#knowEb').textContent = 'Before you go'; $('#knowH')
 $('#tHlList').innerHTML = HL.map((x) => '<li>' + ICO('circle-check') + '<span>' + esc(x) + '</span></li>').join(''); $('#highlights').hidden = !HL.length;
 if (!RICH) { const hl = PG.k === 'h' && !TKT; $('#incEb').textContent = hl ? 'On this tour' : 'In the price'; $('#incYesH').textContent = hl ? 'Highlights' : 'What\'s included'; $('#incH').innerHTML = hl ? 'What you see and do.' : EXCLUDED.length ? 'What is in the price, <span class="soft">and what is not.</span>' : 'What is in the price.';
   $('#faqH').textContent = 'The questions guests ask before they book.'; $('#faqWa').href = waLink('Hi, I have a question about ' + NAME);
-  $('#alsoEb').textContent = KIND[2]; $('#alsoH').textContent = KIND[3]; $('#alsoAllT').textContent = 'All ' + KIND[0].toLowerCase(); $('#alsoAll').href = A.catPage(T.cat === 'transfer' ? 'all' : T.cat); $('#also').hidden = !ALSO.length; }
+  $('#alsoEb').textContent = KIND[2]; $('#alsoH').textContent = KIND[3]; $('#alsoAllT').textContent = 'All ' + KIND[0].toLowerCase(); $('#alsoAll').href = A.catPage(T.cat === 'transfer' ? 'all' : A.inFilter(T, 'yacht') ? 'yacht' : T.cat); $('#also').hidden = !ALSO.length; }
 if (TKT) {                                          // the tickets page: the names of its parts are the client's (4 Dec 2026)
   $('#incEb').textContent = 'Inclusions & Exclusions'; $('#incH').innerHTML = EXCLUDED.length ? 'What the ' + (CRU ? 'cruise' : YA ? 'hire' : 'ticket') + ' includes, <span class="soft">and what it does not.</span>' : 'What the ' + (CRU ? 'cruise' : YA ? 'hire' : 'ticket') + ' includes.';
   $('#knowEb').textContent = 'Know before you go'; $('#knowH').textContent = CRU ? 'What to know before you board.' : YA ? 'What to know before you sail.' : 'What to know before your visit.'; $('#faqEb').textContent = 'FAQs';

@@ -16,44 +16,69 @@ const money = (v, pre) => '<span data-aed="' + v + '"' + (pre ? ' data-pre="' + 
 const KINDS = {
   all: ['All tours', 'Every desert safari, cruise, city tour and ticket we run in the UAE. Open a tour for its details and its booking form.'],
   safari: ['Desert safaris', 'Evening, morning, overnight and private safaris in the dunes, with pickup by 4x4.'],
-  cruise: ['Cruises and yachts', 'Dhow dinner cruises on the Creek, the Canal and the Marina, speedboats, and private yachts by the hour.'],
+  cruise: ['Cruises', 'Dhow dinner cruises on the Creek, the Canal and the Marina, and boat tours on the water.'],
+  yacht: ['Yachts', 'Private yachts by the hour, for your group only, and the yacht party on the Marina.'],
   private: ['City tours', 'Guided city tours, sorted by city. Your own car and guide for the day is the Private City Tour: it has its own page.'],
   tickets: ['Tickets and parks', 'Burj Khalifa, the theme parks, the water parks and the sky: tickets confirmed on WhatsApp.'],
-  dubai: ['Tours in Dubai', 'Only what happens in Dubai, sorted by service: city tours, tickets, desert safaris, cruises and yachts.'],
+  dubai: ['Tours in Dubai', 'Only what happens in Dubai, sorted by service. Four of each are here; "View all" opens the whole list of that service.'],
   abudhabi: ['Tours in Abu Dhabi', 'Only Abu Dhabi: the city tours of the capital, the tickets of its parks and sights, and its desert safari.'],
 };
 /* 23 Dec 2026 (client): each list holds one place or one service only, in sections (the engine's groupsOf). The Private City Tour and
    the Airport Transfer are pages of their own: the old "private" list leads to the first, and both stand as links beside the chips. */
-const ask = new URLSearchParams(location.search).get('c'); if (ask === 'privatecar') { location.replace(A.pageOf(A.PCT)); return; }
-const KEY = KINDS[ask] ? ask : 'all', K = KINDS[KEY];
-const GROUPS = A.groupsOf(KEY), LIST = A.listOf(KEY), MANY = GROUPS.length > 1;
-const OWN = [[A.PCT, 'Private city tour'], ['airport-transfer', 'Airport transfer']].filter((p) => A.hasPage(p[0]));
+/* 24 Dec 2026 (client): (1) the top links of a place page are the place, the Private City Tour and the Airport Transfer only: the
+   services stand in the sections below and are not repeated above them. (2) A place page shows four of each service, then
+   "View all", which opens the page of that service in that place (category.html?c=tickets&p=dubai): the same design, every product,
+   no other place mixed in. (3) Every section heading is a box with an icon and one line that says what the section holds
+   (SECT: the client sends his own lines; in WordPress one field per category). (4) Yachts are a list of their own (?c=yacht). */
+const Q = new URLSearchParams(location.search), ask = Q.get('c'); if (ask === 'privatecar') { location.replace(A.pageOf(A.PCT)); return; }
+const KEY = KINDS[ask] ? ask : 'all';
+const PLACES = { dubai: 'Dubai', abudhabi: 'Abu Dhabi' }, SVC = { private: 'city', tickets: 'tickets', safari: 'safari', cruise: 'cruise', yacht: 'yacht' }, CATOF = { city: 'private', tickets: 'tickets', safari: 'safari', cruise: 'cruise', yacht: 'yacht' };
+const SECT = {   // icon, the line under the heading (drafts: the client sends his own), the word for "View all 27 ..."
+  city: ['building-2', 'Guided tours of the landmarks, with pickup and a guide.', 'city tours'],
+  tickets: ['ticket', 'Entry tickets for attractions, theme parks and water parks.', 'tickets'],
+  safari: ['sun', 'Dune drives, camp evenings and rides in the desert.', 'desert safaris'],
+  cruise: ['sailboat', 'Dhow dinner cruises and boat tours on the water.', 'cruises'],
+  yacht: ['ship', 'Private yachts by the hour, for your group only.', 'yachts'] };
+const ISPLACE = !!PLACES[KEY], inPlace = (p, k) => ((A.groupsOf(p).find((g) => g.id === SVC[k]) || {}).list || []);
+const PL = SVC[KEY] && PLACES[Q.get('p')] && inPlace(Q.get('p'), KEY).length ? Q.get('p') : null;   // a service inside one place
+const K = PL ? [KINDS[KEY][0].replace(/ and parks$/, '') + ' in ' + PLACES[PL], SECT[SVC[KEY]][1] + ' Every one of them is in ' + PLACES[PL] + '.'] : KINDS[KEY];
+const GROUPS = PL ? [{ id: 'all', title: '', list: inPlace(PL, KEY) }] : A.groupsOf(KEY), LIST = PL ? GROUPS[0].list : A.listOf(KEY), MANY = GROUPS.length > 1;
+const HERE = ISPLACE ? KEY : PL, LOC = HERE === 'abudhabi' ? '&loc=abudhabi' : '';   // the Private City Tour opens on the location of the page
+const OWN = [[A.PCT, 'Private City Tour'], ['airport-transfer', 'Airport Transfer']].filter((p) => A.hasPage(p[0]));
 document.title = K[0] + ' · Al Emirates Tours · category page concept';
 $('#catName').textContent = K[0]; $('#catLede').textContent = K[1];
 $('#crumbName').textContent = K[0]; if (KEY === 'all') { $('#crumbName').hidden = true; $('#crumbSep').style.display = 'none'; $('#crumbAll').outerHTML = '<b>Tours</b>'; }
-$('#catChips').innerHTML = A.FILTERS.map(([k, l]) => '<a class="chip' + (k === KEY ? ' is-on' : '') + '" href="' + A.catPage(k) + '"' + (k === KEY ? ' aria-current="page"' : '') + '>' + l + '</a>').join('')
-  + OWN.map(([s, l]) => '<a class="chip chip--page" href="' + A.pageOf(s) + '" data-own="' + s + '">' + l + ICO('arrow-right') + '</a>').join('');
+if (PL) $('#crumbName').outerHTML = '<a href="' + A.catPage(PL) + '">' + PLACES[PL] + '</a>' + ICO('chevron-right') + '<b id="crumbName">' + esc(KINDS[KEY][0].replace(/ and parks$/, '')) + '</b>';
+const ownChips = OWN.map(([s, l]) => '<a class="chip chip--page" href="' + A.pageOf(s) + (s === A.PCT ? LOC : '') + '" data-own="' + s + '">' + l + ICO('arrow-right') + '</a>').join('');
+$('#catChips').innerHTML = (HERE
+  ? '<a class="chip' + (ISPLACE ? ' is-on' : ' chip--back') + '" href="' + A.catPage(HERE) + '"' + (ISPLACE ? ' aria-current="page"' : '') + '>' + (ISPLACE ? '' : ICO('arrow-left')) + PLACES[HERE] + '</a>'
+  : A.FILTERS.map(([k, l]) => '<a class="chip' + (k === KEY ? ' is-on' : '') + '" href="' + A.catPage(k) + '"' + (k === KEY ? ' aria-current="page"' : '') + '>' + l + '</a>').join('')) + ownChips;
+$('#catChips').setAttribute('aria-label', HERE ? PLACES[HERE] + ' and its two pages' : 'Kinds of tours');
 (function () { const box = $('#catChips'), on = $('.chip.is-on', box); if (on && box.scrollWidth > box.clientWidth) box.scrollLeft = Math.max(0, on.offsetLeft - 20); })();
-$('#catWa').href = waLink('Hi, I am looking at ' + K[0].toLowerCase() + ' and need help choosing');
+$('#catWa').href = waLink('Hi, I am looking at ' + K[0] + ' and need help choosing');
 
 /* ---------- the cards: 12 at first, sorted as asked ---------- */
-const PER = 12, PERG = 8; let shown = PER, sort = 'top'; const open = {};
+const PER = KEY === 'all' ? 12 : 999, LIMIT = ISPLACE ? 4 : 0; let shown = PER, sort = 'top';
 const cards = $('#catCards'), more = $('#catMore'), groups = $('#catGroups');
 const sorted = (x) => { const l = x.slice(); if (sort === 'low') l.sort((a, b) => a.price - b.price); else if (sort === 'high') l.sort((a, b) => b.price - a.price); return l; };
 const lowOfList = (l) => (l.length ? Math.min.apply(null, l.map((t) => t.price)) : 0), nTours = (n) => n + (n === 1 ? ' tour' : ' tours');
+// the heading of a section: on a place page a service (its icon and its line), on a service page a place
+const headOf = (g) => (ISPLACE ? { ic: SECT[g.id][0], text: SECT[g.id][1], all: 'category.html?c=' + CATOF[g.id] + '&p=' + KEY, word: SECT[g.id][2] }
+  : { ic: 'map-pin', text: '', title: KINDS[KEY][0].replace(/ and parks$/, '') + ' in ' + g.title });
 function draw() { const l = sorted(LIST);
   $('#catCount').innerHTML = '<b>' + nTours(l.length) + '</b>' + (l.length ? ' · ' + money(lowOfList(l), 'from ') : '');
-  if (MANY) {   // sections: a jump row, then each section with its heading, its count and its cards (eight at first)
+  if (MANY) {   // sections: a row of links to them, then each section with its boxed heading and its cards
     groups.hidden = false; cards.hidden = true; more.parentNode.hidden = true;
     groups.innerHTML = '<nav class="cjump" aria-label="On this page">' + GROUPS.map((g) => '<a href="#g-' + g.id + '">' + esc(g.title) + '<b>' + g.list.length + '</b></a>').join('') + '</nav>'
-      + GROUPS.map((g) => { const gl = sorted(g.list), n = open[g.id] ? gl.length : Math.min(PERG, gl.length);
-        return '<section class="cgrp" id="g-' + g.id + '" aria-labelledby="gh-' + g.id + '"><div class="cgrp__head"><h2 class="cgrp__h" id="gh-' + g.id + '">' + esc(g.title) + '</h2><p><b>' + nTours(gl.length) + '</b> · ' + money(lowOfList(gl), 'from ') + '</p></div>'
+      + GROUPS.map((g) => { const gl = sorted(g.list), h = headOf(g), n = LIMIT ? Math.min(LIMIT, gl.length) : gl.length, rest = n < gl.length;
+        return '<section class="cgrp" id="g-' + g.id + '" aria-labelledby="gh-' + g.id + '"><header class="cgrp__head"><span class="cgrp__ic">' + ICO(h.ic) + '</span>'
+          + '<div class="cgrp__t"><h2 class="cgrp__h" id="gh-' + g.id + '">' + esc(h.title || g.title) + '</h2>' + (h.text ? '<p class="cgrp__d">' + esc(h.text) + '</p>' : '') + '</div>'
+          + '<div class="cgrp__m"><p class="cgrp__n"><b>' + nTours(gl.length) + '</b> · ' + money(lowOfList(gl), 'from ') + '</p>' + (rest ? '<a class="cgrp__all" href="' + h.all + '" data-viewall="' + g.id + '">View all' + ICO('arrow-right') + '</a>' : '') + '</div></header>'
           + '<div class="cards catcards">' + gl.slice(0, n).map((t, i) => A.cardHTML(t, i)).join('') + '</div>'
-          + (n < gl.length ? '<p class="cards__more catmore"><button class="btn btn--ghost" type="button" data-all="' + g.id + '">Show all ' + gl.length + ' in ' + esc(g.title) + '</button></p>' : '') + '</section>'; }).join('');
+          + (rest ? '<p class="cards__more catmore"><a class="btn btn--ghost" href="' + h.all + '" data-viewall="' + g.id + '">View all ' + gl.length + ' ' + h.word + ICO('arrow-right') + '</a></p>' : '') + '</section>'; }).join('');
     return; }
   const n = Math.min(shown, l.length); cards.innerHTML = l.slice(0, n).map((t, i) => A.cardHTML(t, i)).join('');
-  more.hidden = n >= l.length; $('#catShown').textContent = n < l.length ? 'Showing ' + n + ' of ' + l.length : ''; }
-groups.addEventListener('click', (e) => { const b = e.target.closest('[data-all]'); if (b) { open[b.dataset.all] = true; draw(); A.paint(); } });
+  more.hidden = n >= l.length; more.parentNode.hidden = n >= l.length; $('#catShown').textContent = n < l.length ? 'Showing ' + n + ' of ' + l.length : ''; }
 more.addEventListener('click', () => { shown += PER; draw(); });
 $('#catSort').addEventListener('change', (e) => { sort = e.target.value; shown = PER; draw(); });
 draw();

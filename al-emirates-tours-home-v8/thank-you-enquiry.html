@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Thank you · we have your booking request · Al Emirates Tours · concept</title>
 <meta name="robots" content="noindex">
-<meta name="description" content="Concept prototype for Al Emirates Tours: the Thank You page after an enquiry.">
+<meta name="description" content="Concept prototype for Al Emirates Tours: the Thank You page after an enquiry, with the summary of the request.">
 <meta name="theme-color" content="#05073C">
 <link rel="icon" href="shared/img/favicon.png">
 <link rel="stylesheet" href="shared/base.css">
@@ -15,10 +15,13 @@
 </head>
 <body class="v8 thx thx--enq" data-thanks="enquiry">
 
-<!-- THANK YOU PAGE, INSTANT ENQUIRY (20 Dec 2026, client): "One Thank You page for successful payments. Another Thank You page
-     for instant enquiries." This is the one an enquiry ends on (checkout.html, Instant enquiry · pay on arrival). Its own address, so each
-     page can carry its own conversion tag in WordPress. The words and the booking are drawn by thanks.js from the order the
-     checkout page handed over; opened by itself the page shows its words without a booking. Nothing was sent or charged in this preview. -->
+<!-- THANK YOU PAGE, ENQUIRY (20 Dec 2026, client). The page an enquiry ends on (checkout.html, Send Enquiry, or Instant enquiry · pay on arrival).
+     24 Dec 2026 (client: "the current Thank You page is too simple ... a small, attractive voucher-style booking summary, similar to a
+     travel ticket"): a picture of the booked tour with the words on it, then the VOUCHER: the tour, the day, what was booked, the
+     guest, the price lines, the total and the payment status, and a tear-off part with the booking reference as a barcode.
+     Its own address, so the page carries its own conversion tag (Google Tag Manager); thanks.js also puts one event with the
+     reference and the amount into the dataLayer. The words and the voucher are drawn by thanks.js from the order the checkout page
+     handed over; opened by itself the page shows its words without a booking. Nothing was sent or charged in this preview. -->
 
 <header class="rnav is-solid" id="nav">
   <div class="rnav__left">
@@ -32,29 +35,44 @@
 <main id="top">
 <div class="wrap thx__in">
 
-  <section class="ccard thx__hero">
-    <span class="thx__tick"><svg class="i" aria-hidden="true"><use href="#i-send"/></svg></span>
-    <span class="thx__eb">Enquiry received</span>
-    <h1 class="thx__h1" id="tH1">Thank you. We have your booking request.</h1>
-    <p class="thx__p" id="tP">Nothing is charged now. Our team checks your date and confirms your booking on WhatsApp.</p>
-    <span class="thx__ref" id="tRef" hidden>Booking reference <b id="tRefN"></b></span>
+  <section class="thx__hero">
+    <img class="thx__pic" id="tPic" src="shared/img/aet-o-desert-safari.jpg" alt="" width="1200" height="800">
+    <div class="thx__heroin">
+      <span class="thx__tick"><svg class="i" aria-hidden="true"><use href="#i-send"/></svg></span>
+      <span class="thx__eb">Enquiry received</span>
+      <h1 class="thx__h1" id="tH1">Thank you. We have your booking request.</h1>
+      <p class="thx__p" id="tP">Nothing is charged now. Our team checks your date and confirms your booking on WhatsApp.</p>
+    </div>
   </section>
 
-  <div class="thx__cols">
-    <section class="ccard csum" id="tSum" aria-label="Your booking" hidden>
-      <div class="csum__top"><span id="tImg"></span><div><small>Your booking</small><b id="tName"></b></div></div>
+  <article class="vch" id="tSum" aria-label="Your booking request" hidden>
+    <div class="vch__main">
+      <header class="vch__top">
+        <img src="shared/img/logo-official.png" alt="Al Emirates Tours and Travels" width="132" height="36">
+        <div class="vch__kind"><small id="tKind">Booking request</small><span class="vch__status" id="tStatus"><svg class="i" aria-hidden="true"><use href="#i-hourglass"/></svg><b id="tStatusT">Awaiting confirmation</b></span></div>
+      </header>
+      <div class="vch__tour"><span id="tImg"></span><div><small>You have asked for</small><b id="tName"></b></div></div>
       <div class="csum__when" id="tWhen"></div>
-      <dl class="crows" id="tRows"></dl>
+      <div class="vch__cols" id="tRows"></div>
       <div class="ctot" id="tTot"></div>
-    </section>
-    <section class="ccard" aria-labelledby="tNextH">
-      <h2 class="ccard__h" id="tNextH"><i><svg class="i" aria-hidden="true"><use href="#i-list-checks"/></svg></i>What happens next</h2>
-      <ol class="thx__next" id="tNext"></ol>
-    </section>
-  </div>
+      <p class="vch__pay"><span>Payment status</span><b id="tPay"></b></p>
+    </div>
+    <aside class="vch__stub" id="tRef" aria-label="Booking reference">
+      <div class="vch__ref"><small>Booking reference</small><b id="tRefN"></b></div>
+      <div class="vch__bar" id="tBar" role="img" aria-label="Barcode of the booking reference"></div>
+      <dl class="vch__mini" id="tMini"></dl>
+      <p class="vch__fine" id="tFine">Not a voucher yet. Your voucher follows when we confirm.</p>
+    </aside>
+  </article>
+
+  <section class="ccard thx__nextcard" aria-labelledby="tNextH">
+    <h2 class="ccard__h" id="tNextH"><i><svg class="i" aria-hidden="true"><use href="#i-list-checks"/></svg></i>What happens next</h2>
+    <ol class="thx__next" id="tNext"></ol>
+  </section>
 
   <div class="thx__acts">
     <a class="btn btn--green" id="tWa" href="https://wa.me/971581320909" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#i-whatsapp"/></svg> <span id="tWaT">Message us on WhatsApp</span></a>
+    <button class="btn btn--ghost" type="button" id="tPrint" hidden><svg class="i" aria-hidden="true"><use href="#i-printer"/></svg> <span>Print or save this request</span></button>
     <a class="btn btn--ghost" href="category.html">Book another tour</a>
     <a class="btn btn--ghost" href="index.html">Back to the home page</a>
   </div>

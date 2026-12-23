@@ -193,6 +193,15 @@
             <button type="button" class="linkbtn" id="reset">Reset to the starting values</button>
           </div>
         </section>
+        <!-- 24 Dec 2026 (client: "can we manually add or change the labels from WordPress?"): the label of the product card is one field of the product -->
+        <section class="box" aria-labelledby="labH">
+          <h2 class="box__h" id="labH">Card label</h2>
+          <div class="pub__in">
+            <label class="lab8" for="cardLabel">The label on the product card</label>
+            <select id="cardLabel"><option value="default">As it is now</option><option value="">No label</option><option value="bestseller">Bestseller</option><option value="recommended">Recommended</option><option value="fresh">New</option></select>
+            <p class="pub__state" id="cardLabelSay" aria-live="polite">It shows on the card of this product in every list, at once.</p>
+          </div>
+        </section>
         <section class="box" aria-labelledby="sumH">
           <h2 class="box__h" id="sumH">On the booking form</h2>
           <ul class="sum" id="sum"></ul>
